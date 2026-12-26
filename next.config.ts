@@ -31,7 +31,9 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: securityHeaders },
       { source: "/app", headers: privateHeaders },
       { source: "/app/:path*", headers: privateHeaders },
-      { source: "/api/trips/:path*", headers: privateHeaders },
+      { source: "/api/:path*", headers: privateHeaders },
+      // 공유 링크(/s/<token>)는 토큰 소유자만 보는 비공개 페이지 — 캐시·색인 금지
+      { source: "/s/:path*", headers: [...privateHeaders] },
       { source: "/au/:path*", headers: publicCache },
     ];
   },

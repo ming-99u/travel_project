@@ -27,6 +27,8 @@ export interface TripMeta {
   city: Destination | null;
   status: "planning" | "active" | "past" | "archived";
   visibility: "private" | "unlisted" | "public";
+  /** N빵 인원(기본 1). 비용 1인당 계산에 쓴다 (V2) */
+  travelers?: number;
 }
 
 export interface ItineraryItem {
@@ -39,6 +41,11 @@ export interface ItineraryItem {
   publicNote: string;
   done: boolean;
   isPublic: boolean;
+  /** V2: 지도에서 검색·클릭으로 추가한 장소 좌표 (선택) */
+  lat?: number | null;
+  lng?: number | null;
+  placeName?: string;
+  address?: string;
 }
 
 export interface DayTip {
@@ -132,6 +139,63 @@ export interface Expense {
   categoryId: string;
   payer: string;
   spentOn: string; // YYYY-MM-DD (빈 문자열 허용)
+  /** V2: 결제 여부 체크 */
+  paid?: boolean;
+}
+
+/** V2: 여행별 블로그 글 (D1 tp_posts) */
+export interface TripPost {
+  id: string;
+  tripId: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  bodyMd: string;
+  coverUrl: string | null;
+  dayNo: number | null;
+  tags: string;
+  status: "draft" | "published";
+  affiliateDisclosure: boolean;
+  publishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** V2: 안(Option) 요약 */
+export interface TripOptionSummary {
+  id: string;
+  name: string;
+  isActive: boolean;
+  sortOrder: number;
+  updatedAt: string;
+  summary: {
+    title: string;
+    startDate: string;
+    endDate: string;
+    days: number;
+    nights: number;
+    items: number;
+    planKrw: number;
+    spentKrw: number;
+  };
+}
+
+/** V2: 내 여행 목록 카드 */
+export interface MyTripSummary {
+  id: string;
+  slug: string;
+  title: string;
+  startDate: string;
+  endDate: string;
+  days: number;
+  items: number;
+  nights: number;
+  planKrw: number;
+  spentKrw: number;
+  shareEnabled: boolean;
+  shareToken: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 
 export interface SourceLink {

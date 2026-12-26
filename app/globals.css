@@ -138,6 +138,18 @@ textarea.input {
   line-height: 1.85;
   font-size: 1rem;
 }
+.prose-trip h1,
+.prose-trip h3,
+.prose-trip h4 {
+  font-family: var(--font-serif);
+  font-weight: 800;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  color: var(--title);
+}
+.prose-trip h1 {
+  font-size: 1.6rem;
+}
 .prose-trip h2 {
   font-family: var(--font-serif);
   font-weight: 800;
@@ -145,6 +157,57 @@ textarea.input {
   margin-top: 1.75rem;
   margin-bottom: 0.65rem;
   color: var(--title);
+}
+.prose-trip ul {
+  list-style: disc;
+  padding-left: 1.35rem;
+  margin: 0.6rem 0;
+  line-height: 1.8;
+}
+.prose-trip ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+  margin: 0.6rem 0;
+  line-height: 1.8;
+}
+.prose-trip blockquote {
+  border-left: 4px solid var(--coral);
+  padding: 0.35rem 0.9rem;
+  margin: 0.8rem 0;
+  background: var(--paper);
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+.prose-trip pre {
+  background: #2b2a26;
+  color: #f6f1e8;
+  padding: 0.9rem 1rem;
+  border-radius: 0.75rem;
+  overflow-x: auto;
+  font-size: 0.8rem;
+  margin: 0.8rem 0;
+}
+.prose-trip code {
+  background: var(--paper);
+  padding: 0.1rem 0.3rem;
+  border-radius: 0.35rem;
+  font-size: 0.9em;
+}
+.prose-trip pre code {
+  background: transparent;
+  padding: 0;
+}
+.prose-trip hr {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: 1.4rem 0;
+}
+.prose-trip a {
+  color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose-trip p + p {
+  margin-top: 0.9rem;
 }
 
 table.trip-table {

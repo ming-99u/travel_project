@@ -1,0 +1,64 @@
+import { getD1 } from "@/lib/db";
+import { buildBlankState, cloneDemoState, createTripRow, ensureProfile, listMyTrips, normalizeState } from "@/lib/server/store";
+import { jsonFail, jsonOk, readJson } from "@/lib/server/route-helpers";
+import type { TripState } from "@/lib/types";
+
+export const dynamic = "force-dynamic";
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** GET /api/trips — 내 여행 목록 (게스트 쿠키 기준) */
+export async function GET(req: Request) {
+  const db = await getD1();
+  if (!db) return jsonFail("db_unavailable", 503);
+  const { profile, setCookie } = await ensureProfile(db, req);
+  const trips = await listMyTrips(db, profile.id);
+  return jsonOk({ profile: { id: profile.id, handle: profile.handle, displayName: profile.displayName, email: profile.email }, trips }, { setCookie });
+}
+
+interface CreateBody {
+  template?: "blank" | "demo" | "import";
+  title?: string;
+  startDate?: string;
+  endDate?: string;
+  destination?: string;
+  travelers?: number;
+  currency?: string;
+  state?: TripState;
+}
+
+/** POST /api/trips — 새 여행 만들기 (빈 여행 / 샘플 복제 / 불러온 state 가져오기) */
+export async function POST(req: Request) {
+  const db = await getD1();
+  if (!db) return jsonFail("db_unavailable", 503);
+  const body = await readJson<CreateBody>(req);
+  if (!body) return jsonFail("invalid_json", 400);
+  const { profile, setCookie } = await ensureProfile(db, req);
+  const template = body.template ?? "blank";
+
+  let state: TripState;
+  if (template === "demo") {
+    state = cloneDemoState();
+  } else if (template === "import") {
+    if (!body.state || typeof body.state !== "object" || !body.state.trip) return jsonFail("state_required", 400);
+    state = normalizeState(body.state);
+    if (!state.trip.startDate || !state.trip.endDate) return jsonFail("dates_required", 400);
+    if (!body.state.trip.title) state.trip.title = "불러온 여행";
+  } else {
+    const title = (body.title ?? "").trim();
+    const startDate = (body.startDate ?? "").trim();
+    const endDate = (body.endDate ?? startDate).trim();
+    if (!title) return jsonFail("title_required", 400);
+    if (!DATE_RE.test(startDate) || !DATE_RE.test(endDate)) return jsonFail("invalid_dates", 400);
+    if (endDate < startDate) return jsonFail("end_before_start", 400);
+    state = buildBlankState({ title, startDate, endDate, destination: body.destination, travelers: body.travelers, currency: body.currency });
+    const fx = typeof body.currency === "string" ? body.currency.toUpperCase() : "KRW";
+    if (state.trip.subtitle && body.travelers) state.trip.subtitle = `${Math.max(1, Math.floor(Number(body.travelers) || 1))}인 여행`;
+    void fx;
+  }
+
+  const title = (body.title ?? "").trim() || state.trip.title;
+  const currency = (body.currency ?? "KRW").toUpperCase();
+  const { id, slug } = await createTripRow(db, profile, state, { title, currency, slugSource: title });
+  return jsonOk({ id, slug, trip: { id, slug, title } }, { status: 201, setCookie });
+}

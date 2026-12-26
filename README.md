@@ -1,11 +1,12 @@
 # travel_project — 트립모아
 
-> 여행 계획(Plan) → 여행 중 관리(Live) → **동선지도 인포그래픽 · 날짜별 여행기 시리즈(Publish)** 를 한 데이터로 잇는 개인 여행 플래너 + 여행기 플랫폼 **1차 MVP**.
+> 여행 계획(Plan) → 여행 중 관리(Live) → **동선지도 인포그래픽 · 날짜별 여행기 시리즈(Publish)** 를 한 데이터로 잇는 개인 여행 플래너 + 여행기 플랫폼 — **1차 MVP + V2 고도화(2026-12-26)**.
+>
+> **라이브**: https://travel.mmiinngg.com (Cloudflare Workers · 커스텀 도메인 연결 완료)
 
-- 저장소: `ming-99u/travel_project` (Private)
-- 도메인 목표: `travel.mmiinngg.com` (Cloudflare DNS 연결은 아직 하지 않음 — [6장](#6-미연결-외부-리소스-설정-방법))
-- 스택: **Next.js 16.4.6 (App Router) + TypeScript + Tailwind CSS 4** · Cloudflare Workers(`@opennextjs/cloudflare`) · **D1**(`db/migrations/0001_init.sql`) · R2 바인딩 예약
-- 기획 문서: `reports/trip-blog-platform-mvp-spec-2026-12-26.md` (1차 MVP 범위만 구현)
+- 저장소: `ming-99u/travel_project` (Private 유지)
+- 스택: **Next.js 16.4.6 (App Router) + TypeScript + Tailwind CSS 4** · Cloudflare Workers(`@opennextjs/cloudflare`) · **D1**(`db/migrations/0001_init.sql` + `0002_v2.sql`) · R2 바인딩 · Leaflet + OpenStreetMap(무료)
+- 기획 문서: `reports/trip-blog-platform-mvp-spec-2026-12-26.md` · **V2 로드맵·백로그: `docs/V2-ROADMAP.md`**
 
 ---
 
@@ -23,7 +24,23 @@
 | 제휴 · 공정위 표기 | `"제공받습니다"` 자동 배지(제목 아래 18px 굵게) · `rel="sponsored nofollow noopener noreferrer"` 강제 · **쿠팡 도메인 차단 가드** | ✅ |
 | 시드 | `lib/data/demo-trip.json` — 멜버른 7박 8일 **비식별 데모**(일정 62 · 팁 17 · 예약 11 · 체크 60 · 예산 6 · 숙소 4 · 링크 18 · 구간 카드 5 · 이동수단 4 · 항공 2) | ✅ |
 
-**아직 없는 것(Phase 2)**: Google OAuth 로그인/다중 사용자, D1 전체 정규화 저장(지금은 `trips` 기본 행 upsert 스텁), R2 사진 업로드, 서버 측 `satori` 인포그래픽 자동 렌더, 시리즈 마크다운/HTML 내보내기, PWA, 애드센스(도메인 승인 전 OFF).
+**아직 없는 것(Phase 2)**: Google OAuth 로그인/다중 사용자, R2 사진 업로드, 서버 측 `satori` 인포그래픽 자동 렌더, 시리즈 마크다운/HTML 내보내기, PWA, 애드센스(도메인 승인 전 OFF).
+
+### V2 고도화 (2026-12-26 1차 구현 완료 — 상세 `docs/V2-ROADMAP.md`)
+
+| 영역 | 화면 · 기능 | 상태 |
+|---|---|---|
+| **내 여행** `/app` | 게스트 쿠키 세션(`tp_uid`)·프로필(핸들·표시 이름·비공개 이메일) · 새 여행 만들기(기간만큼 일차 생성) · 샘플 멜버른 복제 · 삭제 · 내 여행 카드 목록 | ✅ |
+| **한눈에(한 페이지 설계)** `/app/trips/[id]` 기본 탭 | 좌측 구간·일차 타임라인 + 우측 **실제 지도(Leaflet/OSM)** 구간 번호 핀·선택 일차 핀/경로 + 하단 항공·이동·비용·숙박/일정·체크리스트 요약 바 + 선택 일차 인라인 편집 | ✅ |
+| **지도·검색으로 설계** | 검색창 → `/api/geo/search`(Nominatim 프록시·D1 캐시·레이트리밋) → 결과 클릭 시 일차·시간에 핀+일정 저장 · 지도 클릭 → 역지오코딩 → 추가 · `GOOGLE_MAPS_API_KEY` 넣으면 Google 어댑터로 자동 전환(`lib/geo.ts`) | ✅ |
+| **비용 관리** | 예산 vs 실지출 · 통화 환산(추가/삭제) · 카테고리별/일자별/결제자별 · **N빵(인원별)** · 결제 여부(paid) · 더치페이 정산 · 카테고리 추가/삭제 | ✅ |
+| **여행 전체 공유** `/s/[token]` | 읽기 전용 한 페이지 공유 · 예약번호/PNR/전화/이메일/개인 메모/지출 내역 자동 제외 + 남은 문장 마스킹 · 공유 ON/OFF(토큰 유지) · 복사 버튼 | ✅ |
+| **여행 블로그 글** `/blog/[tripSlug]/[postSlug]` | 여행당 무제한 글 · 임시저장/공개 · 개별 slug 공개 URL · 시리즈 내비(이전/다음/목록) · 제휴 대가성 문구 배지 · 마크다운 렌더 · 공개 시 PII 마스킹 · `/blog` 전체 목록 | ✅ |
+| **안(Option)** | 현재 설계 복제(`+ 안 복제`) · 요약 비교 표 · 전환 · 삭제(활성 제외) | ✅ |
+| **D1 실제 API** | `/api/trips`(GET·POST) · `/api/trips/[id]`(GET·PUT·PATCH·DELETE) · `/items(/[itemId])` · `/bookings(/[bookingId]/secret)` · `/expenses` · `/checklist` · `/posts(/[postId])` · `/options` · `/share` · `/api/geo/search|reverse` · `/api/profile` | ✅ |
+| **예약 민감정보 분리** | `tp_booking_secrets` 테이블 + 전용 API (일반 목록·공유·블로그 경로에서 SELECT 안 함) | ✅ |
+
+> V2 앱이 쓰는 테이블은 `db/migrations/0002_v2.sql` 의 `tp_*` 6개(`tp_profiles`, `tp_trips`, `tp_trip_options`, `tp_booking_secrets`, `tp_posts`, `tp_geo_cache`). 기존 `0001_init.sql` 32테이블(공개 스냅샷용 DDL)은 그대로 둔다.
 
 ---
 
@@ -49,8 +66,13 @@ npm run dev          # http://localhost:3100
 ### 주요 경로
 
 ```
-/                                         랜딩 + 내 여행 대시보드 + HTML 플래너 임포터
-/app/trips/melbourne-2027                 플래너 워크스페이스 (?tab=days|stays|bookings|checks|budget|map|publish)
+/                                         랜딩 + HTML 플래너 임포터
+/app                                      내 여행 대시보드 (새 여행 · 샘플 복제 · 프로필)
+/app/trips/<tripId>                       플래너 (?tab=overview|days|map|budget|stays|bookings|checks|posts|share|publish)
+/s/<shareToken>                           여행 전체 공유(읽기 전용 · noindex)
+/blog · /blog/<tripSlug> · /blog/<tripSlug>/<postSlug>   여행 블로그 글 목록·글
+/app/trips/melbourne-2027                 샘플 복사 안내(옛 데모 주소)
+/app/trips/<tripId>?tab=days              일정/숙소/예약/체크/비용/동선지도/여행 블로그/공유/발행 센터
 /app/trips/melbourne-2027?tab=map         동선지도 인포그래픽 생성기(기본) / 지도 보기
 /au/melbourne/melbourne-2027-7n8d         공개 여행기 허브 (#0 전체 계획 · 동선 요약)
 /au/melbourne/melbourne-2027-7n8d/day/2   #2 2일차 여행기
@@ -191,8 +213,9 @@ npx wrangler r2 bucket create travel-project-private   # 비공개: 영수증·�
 ---
 
 ## 7. 알려진 한계 · 다음 단계
-- 인증 없음: `/app/*` 는 데모용 공개 워크스페이스다(noindex). Google OAuth(Better Auth)는 Phase 2.
-- D1 영속화는 `trips` 행 upsert 스텁. `days`·`itinerary_items` 등 정규화 저장과 발행 스냅샷(`blog_posts`·`blog_snapshots`·`trip_publications`)은 스키마만 준비되어 있다.
-- 공개 페이지는 데모 시드(`melbourne-2027`) 스냅샷이다. 임포트한 여행의 공개 발행은 D1 발행 파이프라인(Phase 2).
+- 로그인은 **게스트 쿠키 세션(`tp_uid`)** 만 있다. 다른 기기에서 이어 쓰는 로그인(이메일 매직링크/Google OAuth)은 로드맵 V2-19.
+- D1 저장은 V2의 문서 기반(`tp_trips.state_json` = 활성 안 TripState + `tp_trip_options.state_json`) 이다. 기존 `0001_init.sql` 정규화 DDL(32테이블)과 `blog_snapshots` 스냅샷 발행 파이프라인은 아직 쓰지 않는다.
+- 공개 시리즈 페이지(`/au/melbourne/...`)는 데모 시드 스냅샷이다. 새 여행의 공개는 공유(`/s/[token]`)와 여행 블로그(`/blog/...`)가 담당한다.
+- 백로그 큐(V2-08 ~ V2-23): `docs/V2-ROADMAP.md` — 매일 10:00·21:00 예약 작업이 위에서부터 1~2개씩 처리한다.
 - 인포그래픽 지도 배경은 빅토리아(멜버른·그레이트오션로드)만 들어 있다.
 - 한글 폰트는 시스템 폰트 스택(Noto Serif/Sans KR, Apple SD Gothic Neo…)을 쓴다. PNG 에 임의 웹폰트를 쓰려면 폰트를 SVG 안에 base64 로 넣어야 한다.

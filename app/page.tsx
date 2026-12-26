@@ -15,18 +15,33 @@ export const metadata: Metadata = {
 const FEATURES = [
   {
     no: "01",
-    title: "동선지도 인포그래픽 자동 생성",
-    text: "좌측 번호별 구간 카드, 우측 벡터 지도 위의 컬러 이동수단 경로와 소요시간 콜아웃, 하단 항공 카드·함께하는 기간 바까지. 웜 아이보리 · 다크 · 미니멀 3종 템플릿에서 고르고 PNG로 한 번에 내려받아요.",
+    title: "한눈에 보는 한 페이지 여행 설계",
+    text: "좌측 일차·구간·숙소 타임라인, 우측 실제 지도(OpenStreetMap) 동선과 번호 핀, 하단 항공·이동·비용·숙박·체크리스트 요약 바. 한 화면에서 바로 편집하고 저장돼요.",
   },
   {
     no: "02",
-    title: "허브 #0 · 일차별 #1~#N 시리즈",
-    text: "국가 > 도시 > 시리즈 허브(#0 전체 계획·동선 요약)가 동선지도·일정 표·숙소 비교 표·공개 체크리스트·목차를 담고, 1일차부터 N일차까지 날짜별 글이 이전/다음으로 이어져요.",
+    title: "지도에서 검색하고, 지도를 눌러서 일정 추가",
+    text: "검색창에 장소 이름을 치면 실제 지도 검색 결과가 나오고, 결과를 누르면 원하는 일차·시간에 핀과 일정으로 바로 저장돼요. 지도를 클릭하면 그 자리의 장소를 찾아 추가해요.",
   },
   {
     no: "03",
-    title: "민감정보는 애초에 분리",
-    text: "예약번호·PNR·탑승객 영문명은 예약 비밀 영역에만 따로 저장하고, 공개 빌더와 인포그래픽 모델은 그 값을 아예 읽지 않아요. 제휴 링크에는 “제공받습니다” 배지가 자동으로 붙어요.",
+    title: "비용 관리 · N빵 정산",
+    text: "예산 대비 실지출, KRW·AUD·EUR 등 통화 환산, 카테고리별·일자별·결제자별 합계, 인원별 N빵, 결제 여부 체크까지. 지출 내역은 D1에 바로 저장돼요.",
+  },
+  {
+    no: "04",
+    title: "개인정보 자동 제외 여행 전체 공유",
+    text: "공유 링크를 켜면 한 페이지 여행 설계가 읽기 전용 주소(/s/…)로 공개돼요. 예약번호·PNR·전화·이메일·개인 메모·지출 내역은 자동으로 빠지고 남은 문장도 마스킹해요.",
+  },
+  {
+    no: "05",
+    title: "여행별 무제한 블로그 글 · 개별 공유",
+    text: "여행 하나에서 글을 원하는 만큼 쓰고 임시저장·공개해요. 글이마다 /blog/<여행>/<글> 주소가 생기고 이전·다음 시리즈 내비게이션과 제휴 대가성 문구를 지원해요.",
+  },
+  {
+    no: "06",
+    title: "동선지도 인포그래픽 · 시리즈 · 민감정보 분리",
+    text: "좌측 구간 카드 + 우측 벡터 지도 + 항공 카드를 3종 템플릿 PNG로 내려받고, 시리즈 허브·일차별 글로 발행해요. 예약 민감정보는 별도 테이블에만 저장해 공개 경로가 아예 읽지 않아요.",
   },
 ];
 
@@ -45,7 +60,9 @@ export default function HomePage() {
         <a href="/" className="font-serif text-xl font-extrabold tracking-tight">
           트립모아<span className="ml-1.5 align-middle text-[11px] font-normal" style={{ color: "var(--muted)" }}>travel.mmiinngg.com</span>
         </a>
-        <nav className="flex items-center gap-1 text-sm">
+        <nav className="flex flex-wrap items-center gap-1 text-sm">
+          <a href="/app" className="rounded-full bg-[var(--ink)] px-3 py-1.5 font-bold text-white">내 여행</a>
+          <a href="/blog" className="rounded-full px-3 py-1.5 font-bold hover:bg-white">여행 블로그</a>
           <a href={DEMO_APP_PATH} className="rounded-full px-3 py-1.5 font-bold hover:bg-white">샘플 플래너</a>
           <a href={DEMO_HUB_PATH} className="rounded-full px-3 py-1.5 font-bold hover:bg-white">공개 여행기</a>
           <a href="#import" className="btn-ghost px-3 py-1.5 text-sm">불러오기</a>
@@ -65,10 +82,11 @@ export default function HomePage() {
               <span style={{ color: "var(--title)" }}>동선지도와 날짜별 여행기</span>가 됩니다.
             </h1>
             <p className="mt-4 max-w-xl text-[15px] leading-relaxed" style={{ color: "var(--muted)" }}>
-              여행을 계획(Plan)하고, 여행 중 관리(Live)하고, 동선지도 인포그래픽과 <b>국가 &gt; 도시 &gt; #0 허브 · #1~#N 일차별</b> 시리즈 블로그로 발행(Publish)까지 — 같은 데이터 하나로 이어지는 개인 여행 플래너예요.
+              들어와서 <b>내 여행을 설계하고 저장</b>하세요. 지도에서 검색하며 일정을 추가하면 <b>한눈에 보는 한 페이지</b>로 정리되고, 비용·예약·체크리스트를 채운 뒤 개인정보를 뺀 링크로 공유하거나 <b>여행 블로그 글</b>을 원하는 만큼 공개할 수 있어요.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
-              <a href={DEMO_APP_PATH} className="btn-primary">샘플 여행 플래너 열기 — 멜버른 7박 8일</a>
+              <a href="/app" className="btn-primary">내 여행 설계 시작하기 — 로그인 없이 바로</a>
+              <a href={DEMO_APP_PATH} className="btn-ghost">샘플 여행 플래너 열기 — 멜버른 7박 8일</a>
               <a href={DEMO_HUB_PATH} className="btn-ghost">공개 여행기 허브 #0 보기</a>
             </div>
 
@@ -158,10 +176,11 @@ export default function HomePage() {
                 </ul>
               </div>
               <div className="rounded-2xl border border-dashed p-4 text-xs leading-relaxed" style={{ borderColor: "var(--line)", color: "var(--muted)" }}>
-                <b style={{ color: "var(--ink)" }}>이 데모에서 확인할 수 있는 것</b>
-                <br />· 플래너 7탭(일정·숙소·예약·체크리스트·예산/환율·동선지도·발행/블로그) 인라인 편집 → 브라우저 자동 저장
-                <br />· 동선지도 3템플릿 전환 · 옵션 토글 · PNG 다운로드 · 대표 이미지 저장
-                <br />· 예약 민감정보 분리 저장 · 공개 빌더 화이트리스트 · 제휴 링크 쿠팡 차단과 대가성 배지
+                <b style={{ color: "var(--ink)" }}>V2에서 새로 생긴 것</b>
+                <br />· <a className="underline" href="/app">내 여행</a> — 게스트 세션으로 새 여행 만들기 · 샘플 복제 · 안(Option) 복제/비교/전환
+                <br />· 한눈에(한 페이지 설계: 타임라인 + 실제 지도 + 하단 요약) · 지도/검색으로 장소 추가
+                <br />· 비용: 통화 환산 · 일자별 · N빵 · 결제 여부 · 여행 전체 공유(/s/…) · 여행 블로그 글(/blog/…)
+                <br />· 예약 민감정보 분리 저장(tp_booking_secrets) · 공유 시 자동 제외/마스킹 · 제휴 대가성 배지
               </div>
             </div>
           </div>

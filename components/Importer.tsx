@@ -56,13 +56,31 @@ export default function Importer() {
     runParse(pasteText, "붙여넣은 JSON");
   };
 
-  const onSave = () => {
+  const onSave = async () => {
     if (!preview) return;
+    setBusy(true);
+    setError("");
     try {
-      window.localStorage.setItem(`travel-project:trip:${preview.state.trip.id}`, JSON.stringify(preview.state));
-      router.push(`/app/trips/${preview.state.trip.id}`);
+      const res = await fetch("/api/trips", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ template: "import", state: preview.state }),
+      });
+      const data = (await res.json()) as { ok: boolean; id?: string };
+      if (data.ok && data.id) {
+        router.push(`/app/trips/${data.id}`);
+        return;
+      }
+      throw new Error("server_save_failed");
     } catch {
-      setError("브라우저 저장 공간이 부족해 저장하지 못했어요.");
+      try {
+        window.localStorage.setItem(`travel-project:trip:${preview.state.trip.id}`, JSON.stringify(preview.state));
+        router.push(`/app/trips/${preview.state.trip.id}`);
+      } catch {
+        setError("저장하지 못했어요. 잠시 후 다시 시도해 주세요.");
+      }
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -174,9 +192,9 @@ export default function Importer() {
               </div>
 
               <div className="mt-4 flex flex-wrap items-center gap-2">
-                <button type="button" className="btn-primary" onClick={onSave}>이 브라우저에 저장하고 플래너 열기</button>
+                <button type="button" className="btn-primary" disabled={busy} onClick={() => void onSave()}>내 여행으로 저장하고 플래너 열기</button>
                 <button type="button" className="btn-ghost" onClick={() => { setPreview(null); if (fileRef.current) fileRef.current.value = ""; }}>취소</button>
-                <span className="text-xs" style={{ color: "var(--muted)" }}>저장 위치: 이 브라우저 localStorage (D1 연결 시 /api/trips 로 서버 저장)</span>
+                <span className="text-xs" style={{ color: "var(--muted)" }}>저장 위치: 내 여행(D1) — 게스트 세션 쿠키 기준</span>
               </div>
             </div>
           </div>

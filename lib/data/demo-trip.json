@@ -23,7 +23,8 @@
    "name": "멜버른"
   },
   "status": "planning",
-  "visibility": "public"
+  "visibility": "public",
+  "travelers": 2
  },
  "fx": {
   "AUD": 900
@@ -1447,7 +1448,8 @@
    "currency": "AUD",
    "categoryId": "g5",
    "payer": "본인",
-   "spentOn": "2027-02-19"
+   "spentOn": "2027-02-19",
+   "paid": true
   },
   {
    "id": "e2",
@@ -1457,7 +1459,8 @@
    "currency": "AUD",
    "categoryId": "g4",
    "payer": "동행",
-   "spentOn": "2027-02-24"
+   "spentOn": "2027-02-24",
+   "paid": true
   },
   {
    "id": "e3",
@@ -1467,7 +1470,8 @@
    "currency": "KRW",
    "categoryId": "g4",
    "payer": "본인",
-   "spentOn": "2026-12-20"
+   "spentOn": "2026-12-20",
+   "paid": true
   }
  ],
  "sources": [
