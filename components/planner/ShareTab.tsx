@@ -58,7 +58,7 @@ export default function ShareTab({ tripId, share, onChange, tripSlug }: Props) {
       <section className="card p-4 md:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="font-serif text-2xl font-extrabold">여행 전체 공유</h2>
+            <h3 className="font-serif text-xl font-extrabold">여행 전체 공유</h3>
             <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>
               한 페이지로 정리된 여행 전체를 읽기 전용 링크로 보여 줘요. 예약번호·이메일·전화번호·개인 메모는 자동으로 빠지고, 남은 문장에서도 이메일·전화·예약번호 형태는 <b>•••</b>로 가려요.
             </p>
@@ -129,9 +129,9 @@ export default function ShareTab({ tripId, share, onChange, tripSlug }: Props) {
       </div>
 
       <section className="card p-4">
-        <h3 className="label">여행별 블로그 글 공유</h3>
+        <h3 className="label">여행기 글마다 따로 주는 주소</h3>
         <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>
-          여행 전체 공유와 별개로, 이 여행에서 쓴 글은 글마다 주소가 따로 있어요: <code>/blog/{tripSlug}/&lt;글 주소&gt;</code>. [여행 블로그] 탭에서 쓰고 공개하면 바로 링크가 생겨요.
+          여행 전체 공유와 별개로, 이 여행에서 쓴 글은 글마다 주소가 따로 있어요: <code>/blog/{tripSlug}/&lt;글 주소&gt;</code>. [여행기] 탭에서 쓰고 공개하면 바로 링크가 생겨요.
         </p>
       </section>
     </div>

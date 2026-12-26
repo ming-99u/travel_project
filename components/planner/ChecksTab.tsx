@@ -22,7 +22,7 @@ export default function ChecksTab({ state, update }: TabProps) {
             <div className="h-full rounded-full bg-[var(--teal)]" style={{ width: `${pct}%` }} />
           </div>
           <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>
-            {pct}% · 공개 체크리스트로 내보낼 항목 {pubCount}개 (허브 #0에만 나가요)
+            {pct}% · 공유 페이지에 보여 줄 항목 {pubCount}개
           </p>
         </div>
         <button
@@ -74,7 +74,7 @@ export default function ChecksTab({ state, update }: TabProps) {
                     />
                     <button
                       type="button"
-                      title="허브(#0)의 공개 체크리스트로 내보내기"
+                      title="공유 페이지에도 보여 주기"
                       aria-pressed={it.isPublic}
                       className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-bold ${it.isPublic ? "border-[var(--teal)] bg-[var(--teal)] text-white" : "border-[var(--line)] text-[var(--muted)]"}`}
                       onClick={() => update((d) => { d.checklists[gi].items[ii].isPublic = !d.checklists[gi].items[ii].isPublic; })}

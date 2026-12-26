@@ -5,32 +5,34 @@ import { useRouter } from "next/navigation";
 import type { BookingSecrets, TripOptionSummary, TripState } from "@/lib/types";
 import { DEMO_APP_PATH, DEMO_TRIP_ID } from "@/lib/data/trip";
 import { dday, longDate, tripNights, formatKrw, formatManwon } from "@/lib/format";
-import { summarizeBudget } from "@/lib/budget";
-import DaysTab from "@/components/planner/DaysTab";
-import StaysTab from "@/components/planner/StaysTab";
-import BookingsTab from "@/components/planner/BookingsTab";
-import ChecksTab from "@/components/planner/ChecksTab";
-import BudgetTab from "@/components/planner/BudgetTab";
-import MapTab from "@/components/planner/MapTab";
-import PublishTab from "@/components/planner/PublishTab";
 import OverviewTab from "@/components/planner/OverviewTab";
-import PostsTab from "@/components/planner/PostsTab";
-import ShareTab, { type ShareState } from "@/components/planner/ShareTab";
+import BudgetTab from "@/components/planner/BudgetTab";
+import PrepTab from "@/components/planner/PrepTab";
+import JournalTab from "@/components/planner/JournalTab";
+import ShareModal from "@/components/planner/ShareModal";
+import type { ShareState } from "@/components/planner/ShareTab";
 
-type TabKey = "overview" | "days" | "map" | "budget" | "stays" | "bookings" | "checks" | "posts" | "share" | "publish";
+type TabKey = "map" | "budget" | "prep" | "posts";
 
 const TABS: { key: TabKey; label: string }[] = [
-  { key: "overview", label: "한눈에" },
-  { key: "days", label: "일정" },
-  { key: "map", label: "지도·동선" },
+  { key: "map", label: "여행 지도" },
   { key: "budget", label: "비용" },
-  { key: "stays", label: "숙소" },
-  { key: "bookings", label: "예약" },
-  { key: "checks", label: "체크리스트" },
-  { key: "posts", label: "여행 블로그" },
-  { key: "share", label: "공유" },
-  { key: "publish", label: "발행 센터" },
+  { key: "prep", label: "준비" },
+  { key: "posts", label: "여행기" },
 ];
+
+/** 예전 10개 탭 주소(?tab=stays 등)도 새 4개 탭으로 이어 준다 */
+const LEGACY_TAB_MAP: Record<string, TabKey> = {
+  overview: "map",
+  days: "map",
+  map: "map",
+  budget: "budget",
+  stays: "prep",
+  bookings: "prep",
+  checks: "prep",
+  posts: "posts",
+  publish: "posts",
+};
 
 const EMPTY_SECRETS: BookingSecrets = {};
 
@@ -45,21 +47,24 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
   const router = useRouter();
   const [state, setState] = useState<TripState | null>(null);
   const [secrets, setSecretsState] = useState<BookingSecrets>(EMPTY_SECRETS);
-  const [tab, setTab] = useState<TabKey>("overview");
+  const [tab, setTab] = useState<TabKey>("map");
   const [hydrated, setHydrated] = useState(false);
-  const [savedAt, setSavedAt] = useState<string>("");
   const [persist, setPersist] = useState<"local" | "d1" | "saving" | "error">("local");
   const [notFound, setNotFound] = useState(false);
   const [meta, setMeta] = useState<{ id: string; slug: string } | null>(null);
   const [options, setOptions] = useState<TripOptionSummary[]>([]);
   const [share, setShare] = useState<ShareState>({ enabled: false, token: null, path: null });
+  const [shareOpen, setShareOpen] = useState(false);
+  const [optionMenuOpen, setOptionMenuOpen] = useState(false);
   const [showCompare, setShowCompare] = useState(false);
   const [notice, setNotice] = useState("");
   const [cloning, setCloning] = useState(false);
+  const [postsCount, setPostsCount] = useState(0);
   const firstSave = useRef(true);
   const saveTimer = useRef<number | null>(null);
   const prevSecrets = useRef<BookingSecrets>(EMPTY_SECRETS);
   const noticeTimer = useRef<number | null>(null);
+  const optionMenuRef = useRef<HTMLDivElement | null>(null);
 
   const flash = useCallback((msg: string) => {
     setNotice(msg);
@@ -72,8 +77,9 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
     let alive = true;
     (async () => {
       const params = new URLSearchParams(window.location.search);
-      const q = params.get("tab") as TabKey | null;
-      if (q && TABS.some((t) => t.key === q)) setTab(q);
+      const q = params.get("tab");
+      if (q === "share") setShareOpen(true);
+      else if (q && LEGACY_TAB_MAP[q]) setTab(LEGACY_TAB_MAP[q]);
       // 옛 샘플 주소(/app/trips/melbourne-2027)는 개인 여행이 아니라 "복사해서 시작" 안내를 보여 준다
       if (tripId === DEMO_TRIP_ID) {
         setNotFound(true);
@@ -105,6 +111,13 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
           } catch {
             /* ignore */
           }
+          // 여행기 글 개수 (하단 요약 바용)
+          void fetch(`/api/trips/${encodeURIComponent(tripId)}/posts`)
+            .then((r) => r.json())
+            .then((pd: { ok: boolean; posts?: unknown[] }) => {
+              if (alive && pd.ok && Array.isArray(pd.posts)) setPostsCount(pd.posts.length);
+            })
+            .catch(() => undefined);
           // 예약 민감정보는 별도 경로로만 불러온다
           try {
             const secRes = await fetch(`/api/trips/${encodeURIComponent(tripId)}/bookings?secrets=1`);
@@ -175,7 +188,6 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
         });
         if (res.ok) {
           setPersist("d1");
-          setSavedAt(new Date().toLocaleTimeString("ko-KR", { hour12: false }));
         } else if (res.status === 404) {
           setPersist("error");
           flash("여행을 찾지 못해 저장하지 못했어요. 내 여행 목록에서 다시 열어 주세요.");
@@ -215,15 +227,49 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
     [tripId, meta],
   );
 
-  const changeTab = (k: TabKey) => {
+  // 안 메뉴 바깥 클릭 시 닫기
+  useEffect(() => {
+    if (!optionMenuOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (optionMenuRef.current && !optionMenuRef.current.contains(e.target as Node)) setOptionMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [optionMenuOpen]);
+
+  const changeTab = useCallback((k: TabKey) => {
     setTab(k);
     const url = new URL(window.location.href);
     url.searchParams.set("tab", k);
     window.history.replaceState(null, "", url.toString());
-  };
+  }, []);
+
+  const jumpTab = useCallback(
+    (k: TabKey, anchor?: string) => {
+      changeTab(k);
+      if (anchor) {
+        window.setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    },
+    [changeTab],
+  );
+
+  const refreshOptions = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/trips/${encodeURIComponent(tripId)}`);
+      if (!res.ok) return;
+      const data = (await res.json()) as { ok: boolean; options?: TripOptionSummary[] };
+      if (data.ok && data.options) setOptions(data.options);
+    } catch {
+      /* ignore */
+    }
+  }, [tripId]);
 
   const switchOption = async (optionId: string) => {
     setShowCompare(false);
+    setOptionMenuOpen(false);
     try {
       const res = await fetch(`/api/trips/${encodeURIComponent(tripId)}/options`, {
         method: "PATCH",
@@ -237,20 +283,21 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
         setState(data.state);
         firstSave.current = true;
         if (data.options) setOptions(data.options);
-        flash("안을 전환했어요.");
-      } else flash("안을 전환하지 못했어요.");
+        flash("안을 바꿨어요.");
+      } else flash("안을 바꾸지 못했어요.");
     } catch {
-      flash("네트워크 오류로 안을 전환하지 못했어요.");
+      flash("네트워크 오류로 안을 바꾸지 못했어요.");
     }
   };
 
   const cloneOption = async () => {
+    setOptionMenuOpen(false);
     try {
       const res = await fetch(`/api/trips/${encodeURIComponent(tripId)}/options`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
       const data = (await res.json()) as { ok: boolean; name?: string; options?: TripOptionSummary[] };
       if (data.ok && data.options) {
         setOptions(data.options);
-        flash(`현재 설계를 “${data.name}”으로 복제했어요. 위 칩에서 전환할 수 있어요.`);
+        flash(`지금 설계를 “${data.name}”으로 복제했어요. 위 안 메뉴에서 바꿀 수 있어요.`);
       } else flash("안을 복제하지 못했어요.");
     } catch {
       flash("네트워크 오류로 안을 복제하지 못했어요.");
@@ -263,7 +310,7 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
       const res = await fetch(`/api/trips/${encodeURIComponent(tripId)}/options?optionId=${encodeURIComponent(optionId)}`, { method: "DELETE" });
       const data = (await res.json()) as { ok: boolean; options?: TripOptionSummary[] };
       if (data.ok && data.options) setOptions(data.options);
-      else flash("활성 안은 삭제할 수 없어요.");
+      else flash("지금 쓰는 안은 삭제할 수 없어요.");
     } catch {
       flash("삭제하지 못했어요.");
     }
@@ -292,7 +339,7 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
   }, [state]);
 
   if (!hydrated) {
-    return <main className="mx-auto max-w-6xl px-4 py-16 text-sm" style={{ color: "var(--muted)" }}>여행 데이터를 불러오는 중…</main>;
+    return <main className="mx-auto max-w-6xl px-4 py-16 text-sm" style={{ color: "var(--muted)" }}>여행을 불러오는 중…</main>;
   }
   if (notFound || !state) {
     const isDemoId = tripId === DEMO_TRIP_ID;
@@ -301,7 +348,7 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
         <h1 className="font-serif text-3xl font-extrabold">{isDemoId ? "샘플 여행을 내 여행으로 시작해 볼까요?" : "여행을 찾지 못했어요"}</h1>
         <p className="mt-2 text-sm" style={{ color: "var(--muted)" }}>
           {isDemoId ? (
-            <>샘플 “멜버른 7박 8일”을 복사해 내 여행으로 시작하면 이 브라우저(게스트 세션)의 D1에 실제로 저장돼요. 원본 샘플은 그대로 남아 있어요.</>
+            <>샘플 “멜버른 7박 8일”을 복사하면 내 여행으로 바로 시작할 수 있어요. 원본 샘플은 그대로 남아 있어요.</>
           ) : (
             <>이 브라우저의 내 여행 목록에 없는 여행이에요. 새 여행을 만들거나 샘플로 시작해 보세요.</>
           )}
@@ -319,72 +366,108 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
     );
   }
 
-  const tabProps = { state, update };
   const activeOption = options.find((o) => o.isActive);
-  const budget = summarizeBudget(state);
+  const optionName = activeOption?.name ?? "기본안";
+  const saveLabel = persist === "d1" ? "자동 저장됨" : persist === "saving" ? "저장 중…" : persist === "error" ? "저장 실패 — 연결 확인" : "이 브라우저에만 저장됨";
 
   return (
-    <main className="mx-auto max-w-7xl px-4 pb-16 pt-5 md:px-6">
-      <header className="mb-4">
+    <main className="mx-auto max-w-7xl px-4 pb-16 pt-4 md:px-6">
+      <header className="mb-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <a href="/app" className="text-xs font-bold" style={{ color: "var(--muted)" }}>← 내 여행</a>
-            <div className="mt-1 flex flex-wrap items-center gap-2">
-              <h1 className="font-serif text-3xl font-extrabold tracking-tight md:text-4xl">{state.trip.title}</h1>
-              <span className="rounded-full bg-[var(--ink)] px-2.5 py-1 text-xs font-bold text-white">{ddayLabel}</span>
-              <span className="rounded-full border border-[var(--line)] px-2.5 py-1 text-xs" style={{ color: "var(--muted)" }}>
+            <a href="/app" className="text-xs font-bold hover:underline" style={{ color: "var(--muted)" }}>← 내 여행</a>
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <h1 className="font-serif text-2xl font-extrabold tracking-tight md:text-[32px] md:leading-tight">{state.trip.title}</h1>
+              <span className="rounded-full bg-[var(--ink)] px-2 py-0.5 text-[11px] font-bold text-white">{ddayLabel}</span>
+              <span className="text-xs" style={{ color: "var(--muted)" }}>
                 {longDate(state.trip.startDate)} ~ {longDate(state.trip.endDate)} · {tripNights(state.trip.startDate, state.trip.endDate)}박 {state.days.length}일
               </span>
             </div>
-            <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>
-              {state.trip.subtitle}{state.trip.tagline ? ` · ${state.trip.tagline}` : ""} · {formatManwon(budget.planKrw)} 계획 / {formatKrw(budget.spentKrw)} 지출
-            </p>
-          </div>
-          <div className="flex flex-col items-start gap-1 text-xs md:items-end">
-            <div className="flex flex-wrap items-center gap-2">
-              {share.enabled && share.path ? (
-                <a href={share.path} target="_blank" rel="noopener noreferrer" className="rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-1 font-bold text-emerald-900">공유 중 ↗</a>
-              ) : null}
-              <span
-                className={`rounded-full border px-2.5 py-1 ${persist === "d1" ? "border-emerald-300 bg-emerald-50 text-emerald-900" : persist === "error" ? "border-red-300 bg-red-50 text-red-800" : "border-[var(--line)]"}`}
-                data-testid="save-status"
-              >
-                {persist === "d1" ? "D1에 저장됨" : persist === "saving" ? "저장 중…" : persist === "error" ? "저장 실패 — 연결 확인" : "브라우저 임시 저장"}
-              </span>
-            </div>
-            <span style={{ color: "var(--muted)" }} aria-live="polite">{savedAt ? `자동 저장 ${savedAt}` : "편집하면 자동 저장돼요"}</span>
-          </div>
-        </div>
 
-        {/* 안(Option) 칩 + 복제/비교 */}
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-extrabold tracking-wide" style={{ color: "var(--muted)" }}>안(Option)</span>
-          {options.map((o) => (
-            <span key={o.id} className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs ${o.isActive ? "border-[var(--ink)] bg-[var(--ink)] text-white" : "border-[var(--line)] bg-white"}`}>
-              <button type="button" onClick={() => !o.isActive && void switchOption(o.id)} className="font-bold" aria-pressed={o.isActive} data-testid={`option-${o.name}`}>
-                {o.name}
+            {/* 안 드롭다운: 전환 · + 안 복제 · 안 비교 */}
+            <div className="relative mt-1.5 inline-block" ref={optionMenuRef}>
+              <button
+                type="button"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-white px-3 py-1 text-xs font-bold hover:bg-[var(--paper)]"
+                onClick={() => {
+                  setOptionMenuOpen((v) => !v);
+                  if (!optionMenuOpen) void refreshOptions();
+                }}
+                aria-haspopup="menu"
+                aria-expanded={optionMenuOpen}
+                data-testid="option-menu-button"
+              >
+                {optionName}
+                <span aria-hidden className="text-[10px]" style={{ color: "var(--muted)" }}>▾</span>
               </button>
-              {!o.isActive && options.length > 1 ? (
-                <button type="button" onClick={() => void deleteOption(o.id)} className="opacity-60 hover:opacity-100" aria-label={`${o.name} 삭제`}>×</button>
+              {optionMenuOpen ? (
+                <div className="absolute left-0 top-full z-40 mt-1 w-60 rounded-2xl border border-[var(--line)] bg-white p-1.5 shadow-xl" role="menu" data-testid="option-menu">
+                  {options.map((o) => (
+                    <div key={o.id} className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={o.isActive}
+                        onClick={() => (o.isActive ? setOptionMenuOpen(false) : void switchOption(o.id))}
+                        className={`flex min-w-0 grow items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-left text-xs hover:bg-[var(--paper)] ${o.isActive ? "font-extrabold" : ""}`}
+                        data-testid={`option-${o.name}`}
+                      >
+                        <span className="w-3 shrink-0" style={{ color: "var(--teal)" }}>{o.isActive ? "✓" : ""}</span>
+                        <span className="truncate">{o.name}</span>
+                      </button>
+                      {!o.isActive && options.length > 1 ? (
+                        <button type="button" onClick={() => void deleteOption(o.id)} className="shrink-0 rounded-full px-1.5 text-xs hover:bg-red-50 hover:text-red-700" style={{ color: "var(--muted)" }} aria-label={`${o.name} 삭제`}>
+                          ✕
+                        </button>
+                      ) : null}
+                    </div>
+                  ))}
+                  <div className="my-1 border-t border-[var(--line)]" />
+                  <button type="button" role="menuitem" className="block w-full rounded-xl px-2.5 py-1.5 text-left text-xs hover:bg-[var(--paper)]" onClick={() => void cloneOption()} data-testid="option-clone">
+                    + 안 복제 (지금 설계를 하나 더)
+                  </button>
+                  {options.length > 1 ? (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="block w-full rounded-xl px-2.5 py-1.5 text-left text-xs hover:bg-[var(--paper)]"
+                      onClick={() => {
+                        setOptionMenuOpen(false);
+                        setShowCompare(true);
+                        void refreshOptions();
+                      }}
+                      data-testid="option-compare"
+                    >
+                      안 비교하기
+                    </button>
+                  ) : null}
+                </div>
               ) : null}
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-3 pt-5 md:pt-6">
+            <span className="text-xs" style={{ color: "var(--muted)" }} data-testid="save-status" aria-live="polite">
+              {saveLabel}
             </span>
-          ))}
-          <button type="button" className="btn-ghost px-2.5 py-1 text-xs" onClick={() => void cloneOption()} data-testid="option-clone">+ 안 복제</button>
-          {options.length > 1 ? (
-            <button type="button" className="btn-ghost px-2.5 py-1 text-xs" onClick={() => setShowCompare((v) => !v)} data-testid="option-compare">
-              {showCompare ? "비교 닫기" : "안 비교"}
+            <button type="button" className="btn-primary px-4 py-2 text-sm" onClick={() => setShareOpen(true)} data-testid="share-open-button">
+              공유
             </button>
-          ) : null}
-          {activeOption ? <span className="text-[11px]" style={{ color: "var(--muted)" }}>현재: {activeOption.name} · 일정 {activeOption.summary.items}개 · 계획 {formatManwon(activeOption.summary.planKrw)}</span> : null}
+          </div>
         </div>
 
         {showCompare && options.length > 1 ? (
           <div className="card mt-3 overflow-x-auto p-3" data-testid="option-compare-table">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <h3 className="text-sm font-extrabold">안 비교</h3>
+              <button type="button" className="text-xs underline" style={{ color: "var(--muted)" }} onClick={() => setShowCompare(false)}>
+                닫기
+              </button>
+            </div>
             <table className="trip-table">
               <thead>
                 <tr>
                   <th>안</th>
-                  <th>제목</th>
                   <th>일정</th>
                   <th>기간</th>
                   <th>계획 예산</th>
@@ -395,15 +478,16 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
               <tbody>
                 {options.map((o) => (
                   <tr key={o.id} className={o.isActive ? "bg-[var(--paper)]" : ""}>
-                    <td><b>{o.name}</b>{o.isActive ? " (사용 중)" : ""}</td>
-                    <td>{o.summary.title}</td>
+                    <td><b>{o.name}</b>{o.isActive ? " (지금 쓰는 안)" : ""}</td>
                     <td>{o.summary.items}개 · {o.summary.days}일</td>
                     <td>{o.summary.startDate} ~ {o.summary.endDate} ({o.summary.nights}박)</td>
-                    <td>{formatKrw(o.summary.planKrw)}</td>
+                    <td>{formatManwon(o.summary.planKrw)}</td>
                     <td>{formatKrw(o.summary.spentKrw)}</td>
                     <td>
                       {!o.isActive ? (
-                        <button type="button" className="btn-ghost px-2.5 py-1 text-xs" onClick={() => void switchOption(o.id)}>이 안으로 전환</button>
+                        <button type="button" className="btn-ghost px-2.5 py-1 text-xs" onClick={() => void switchOption(o.id)}>
+                          이 안으로 바꾸기
+                        </button>
                       ) : null}
                     </td>
                   </tr>
@@ -413,16 +497,22 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
           </div>
         ) : null}
 
-        {notice ? <p className="mt-2 rounded-lg bg-[var(--paper)] px-3 py-2 text-xs" role="status" data-testid="workspace-notice">{notice}</p> : null}
+        {notice ? (
+          <p className="mt-2 rounded-xl bg-[var(--paper)] px-3 py-2 text-xs" role="status" data-testid="workspace-notice">
+            {notice}
+          </p>
+        ) : null}
 
-        <nav className="mt-4 flex flex-wrap gap-1.5 border-b border-[var(--line)] pb-2" aria-label="플래너 탭">
+        <nav className="mt-3 flex gap-6 border-b border-[var(--line)]" aria-label="플래너 탭">
           {TABS.map((t) => (
             <button
               key={t.key}
               type="button"
               onClick={() => changeTab(t.key)}
               aria-current={tab === t.key ? "page" : undefined}
-              className={`rounded-full px-3.5 py-1.5 text-sm font-bold transition ${tab === t.key ? "bg-[var(--ink)] text-white" : "border border-[var(--line)] bg-white text-[var(--ink)] hover:bg-[var(--paper)]"}`}
+              className={`-mb-px border-b-2 px-1 pb-2.5 text-[15px] font-bold transition ${
+                tab === t.key ? "border-[var(--ink)] text-[var(--ink)]" : "border-transparent text-[var(--muted)] hover:text-[var(--ink)]"
+              }`}
               data-testid={`tab-${t.key}`}
             >
               {t.label}
@@ -431,21 +521,33 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
         </nav>
       </header>
 
-      {tab === "overview" && <OverviewTab {...tabProps} />}
-      {tab === "days" && <DaysTab {...tabProps} />}
-      {tab === "map" && <MapTab {...tabProps} />}
-      {tab === "budget" && <BudgetTab {...tabProps} />}
-      {tab === "stays" && <StaysTab {...tabProps} />}
-      {tab === "bookings" && <BookingsTab {...tabProps} secrets={secrets} setSecrets={setSecrets} />}
-      {tab === "checks" && <ChecksTab {...tabProps} />}
-      {tab === "posts" && meta ? <PostsTab tripId={meta.id} tripSlug={meta.slug} dayCount={state.days.length} /> : null}
-      {tab === "share" && meta ? <ShareTab tripId={meta.id} tripSlug={meta.slug} share={share} onChange={setShare} /> : null}
-      {tab === "publish" && <PublishTab {...tabProps} />}
+      {tab === "map" ? <OverviewTab state={state} update={update} postsCount={postsCount} onOpenTab={jumpTab} /> : null}
+      {tab === "budget" ? <BudgetTab state={state} update={update} /> : null}
+      {tab === "prep" ? <PrepTab state={state} update={update} secrets={secrets} setSecrets={setSecrets} /> : null}
+      {tab === "posts" && meta ? <JournalTab state={state} update={update} tripId={meta.id} tripSlug={meta.slug} onCountChange={setPostsCount} /> : null}
+
+      {meta ? (
+        <ShareModal
+          open={shareOpen}
+          onClose={() => {
+            setShareOpen(false);
+            const url = new URL(window.location.href);
+            if (url.searchParams.get("tab") === "share") {
+              url.searchParams.set("tab", tab);
+              window.history.replaceState(null, "", url.toString());
+            }
+          }}
+          tripId={meta.id}
+          tripSlug={meta.slug}
+          share={share}
+          onChange={setShare}
+          state={state}
+          update={update}
+        />
+      ) : null}
 
       <footer className="mt-10 border-t border-[var(--line)] pt-4 text-xs" style={{ color: "var(--muted)" }}>
-        <p>
-          편집 내용은 D1에 자동 저장돼요(오프라인일 때만 브라우저에 임시 저장). 예약번호·탑승객 영문명 같은 민감정보는 다른 테이블(tp_booking_secrets)에만 따로 저장되고, 공유 페이지·인포그래픽·블로그 글에는 들어가지 않아요.
-        </p>
+        <p>편집 내용은 자동으로 저장돼요. 예약번호·탑승객 영문명 같은 민감정보는 공유 페이지와 여행기에 나가지 않아요.</p>
       </footer>
     </main>
   );

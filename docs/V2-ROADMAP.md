@@ -1,8 +1,31 @@
 # travel_project V2 고도화 로드맵 · 백로그 큐
 
-> 기준: 2026-12-26 (1차 구현·배포 완료) · 라이브 `https://travel.mmiinngg.com` · 저장소 `ming-99u/travel_project` (Private)
+> 기준: 2026-12-26 (1차 구현·배포 완료) · **2026-12-27 V3 UX 전면개편·한글 지도 검색 배포 완료** · 라이브 `https://travel.mmiinngg.com` · 저장소 `ming-99u/travel_project` (Private)
 > 반복 실행: 매일 **10:00 / 21:00** (예약 작업 `🗺️-travel-project-하루-2회-고도화·배포`)
 > 매회 규칙: 아래 **백로그 큐에서 위에서부터 미완료([ ]) 1~2개**를 골라 구현 → `typecheck` · `npm test` · `opennextjs-cloudflare build` → (필요 시) `wrangler d1 migrations apply --remote` → `wrangler deploy` → Playwright 라이브 검증(PC 1440×900 + 모바일 390×844) → 이 문서 체크 업데이트 → 커밋·푸시. 모든 항목이 [x]가 되면 실사용 버그·모바일 UX·성능 점검으로 전환.
+
+---
+
+## V3 (2026-12-27) — “쉽고 깔끔한 UX” 전면개편 · 한글 지도 검색
+
+사용자 피드백(10개 탭이 너무 복잡, 한글 검색이 잘 안 됨)에 따른 전면 단순화. **기존 내부 컴포넌트·데이터는 전부 보존·재사용**했다.
+
+- [x] **V3-01** 10개 탭 → **4개 핵심 탭**(`여행 지도`·`비용`·`준비`·`여행기`) + 우상단 `공유` 버튼/모달
+  - 헤더: `← 내 여행` · 여행 제목 + D-day + `날짜 · N박 M일` 한 줄 · `기본안 ▾` 드롭다운(안 전환 / `+ 안 복제` / `안 비교`) · 우측 `자동 저장됨` + `공유`
+  - `여행 지도`(기본, `OverviewTab.tsx` 전면 개편): 일차 칩(가로 스크롤 + 숙소 1줄 뱃지) · 선택 일차 일정 카드(시간·이름·한 줄 메모·삭제, 좌표 텍스트 제거 → 핀 아이콘) · 실시간 자동완성 검색 · 큰 Leaflet 지도(검색 결과 클릭 시 `flyTo`) · 지도 클릭 미니 팝오버 · 하단 sticky 요약 바(예산/지출·일정·체크·블로그 글, 클릭 시 해당 탭 이동)
+  - `준비`(`PrepTab.tsx`): 숙소(StaysTab)·예약(BookingsTab+민감정보)·체크리스트(ChecksTab)·여행 정보/메모(소개·나만 보는 메모·참고 안내·공식 링크·항공/이동 요약) 한 페이지
+  - `여행기`(`JournalTab.tsx`): PostsTab + 접힌 `공개 페이지 설정 · 제휴 링크`(구 발행 센터 = PublishTab)
+  - `공유` 모달(`ShareModal.tsx`): ShareTab(전체 공유 ON/OFF·링크 복사·개인정보 자동 숨김 안내) + `동선 지도 이미지로 저장`(InfographicStudio)
+  - 구 주소(`?tab=stays` 등)는 새 탭으로 매핑, `?tab=share`는 공유 모달을 연다.
+- [x] **V3-02** 한글 지도 검색 재설계 (`lib/geo.ts`, `/api/geo/search`)
+  - 무료 멀티 프로바이더 병렬 호출 + タイム아웃 가드: **Photon**(퍼지·영문) + **Nominatim**(한국어 표시 이름·`name:ko`·`namedetails`) + **Open-Meteo Geocoding**(GeoNames 한글 도시·동네)
+  - 한글→영문 **별칭 사전**(`KOREAN_PLACE_ALIASES` 장소 표현 + `KOREAN_PLACE_WORDS` 단어)으로 `십이사도`→`The Twelve Apostles Victoria`, `멜버른 스카이덱`→`Melbourne Skydeck`, `퍼핑빌리`→`Puffing Billy Railway`, `시드니 오페라하우스`→`Sydney Opera House`, `제주 협재해변`→`Hyeopjae Beach` 등 보정. 부분 번역은 원문 유지.
+  - 점수·순위·병합(`rankAndMerge`): 지명 유형(도시·동네·명소 > 버스정류장·식당), 이름 일치도, importance, `near` 거리 가중, 한글이름 가점. 같은 장소는 근접 좌표+이름으로 합쳐 한국어 이름을 대표로 선택. 잡음(낮은 점수)은 잘라 냄.
+  - D1 `tp_geo_cache` 7일 캐시 유지(캐시 키 접두사 `s3:`로 올려 예전의 부정확한 캐시 무시), IP당 30회/분 레이트리밋, Nominatim 초당 1회 간격 가드, 시간대별 타임아웃(5.5초) — **유료 API·키 없음**
+  - 프론트: **300ms 디바운스 실시간 자동완성** 드롭다운(엔터 불필요, 클릭 한 번 → 현재 일차에 `+ 추가` + 지도 이동), 한글 placeholder `장소 검색 (예: 멜버른 스카이덱, 성수동, 에펠탑)`
+  - 라이브 테스트 13종(`멜버른`, `십이사도`, `멜버른 스카이덱`, `퍼핑빌리`, `시드니 오페라하우스`, `에펠탑`, `로마 콜로세움`, `도쿄타워`, `성수동`, `경복궁`, `제주 협재해변`, `그레이트오션로드`, `필립아일랜드`) 모두 1위 정확.
+- [x] **V3-03** 버그·용어 정리: `2/19(금) (금)` 요일 중복 제거(OverviewTab·`/au/[country]/[city]`), 일정 추가 후 `일정 N개` 즉시 갱신(헤더의 stale 옵션 요약 제거 → state에서 직접 계산), `안(Option)`→`기본안 ▾`, `D1에 저장됨`→`자동 저장됨`, `booking_secrets`·`tp_*`·`게스트 세션`·`세션 ID`·`UTC` 같은 개발 용어 제거, `/app`·`/s/[token]` 톤 통일.
+- [x] **V3-04** 검증: `tsc --noEmit` · `npm test` 55/55(geo 테스트 10개 추가) · `check:sensitive` 0건 · `next build` · `opennextjs-cloudflare build` · `wrangler deploy` → 라이브 Playwright(PC 1440×900 + 모바일 390×844) pageerror 0 · console error 0 · 가로 넘침 0px · 체크 37/37 통과(정보 11) · 스크린샷 25장(`downloads/travel-project-v3/`).
 
 ---
 
@@ -11,12 +34,12 @@
 | # | 컨셉 (원문 요지) | V2 구현 위치 | 상태 |
 |---|---|---|---|
 | 1 | 각 사용자가 들어와서 **내 여행을 설계하고 저장** (비용·루트·호텔예약·체크리스트 등) | `/app` 내 여행 대시보드(새 여행·샘플 복제·삭제·프로필) · 게스트 쿠키 세션 `tp_uid` · D1 `tp_profiles`/`tp_trips`/`tp_trip_options` · 자동 저장 `PUT /api/trips/[id]` | ✅ 1차 |
-| 2 | **키포인트: 한눈에 보는 지도 동선** — 여행 전체가 한 페이지로 설계/요약 | `/app/trips/[id]` 기본 탭 **한눈에**(`components/planner/OverviewTab.tsx`): 좌측 구간·일차 타임라인 + 우측 Leaflet/OSM 지도(구간 번호 핀·선택 일차 일정 핀·경로선) + 하단 항공·이동·비용·숙박/일정·체크리스트 요약 바 + 선택 일차 인라인 편집 | ✅ 1차 |
-| 3 | **지도에서 검색하면서 / 검색창에서 서치하면서 설계** | 한눈에 탭 검색창 → `GET /api/geo/search`(Nominatim 프록시·D1 캐시 `tp_geo_cache`·레이트리밋·초당 1회 가드) → 결과 클릭 시 선택 일차·시간에 핀+일정 저장. 지도 클릭 → `GET /api/geo/reverse` → 이름 확인 후 추가 | ✅ 1차 |
+| 2 | **키포인트: 한눈에 보는 지도 동선** — 여행 전체가 한 페이지로 설계/요약 | `/app/trips/[id]` 기본 탭 **여행 지도**(`components/planner/OverviewTab.tsx`, V3 개편): 일차 칩+선택 일차 일정 카드 + Leaflet/OSM 지도(구간 번호 핀·선택 일차 일정 핀·경로선) + 하단 요약 바 + 지도 클릭 미니 팝오버 | ✅ V3 |
+| 3 | **지도에서 검색하면서 / 검색창에서 서치하면서 설계** | `여행 지도` 탭 실시간 자동완성(300ms) → `GET /api/geo/search`(Photon+Nominatim+Open-Meteo·한글 별칭·순위 병합·D1 캐시·레이트리밋) → 결과 클릭 시 현재 일차에 핀+일정 저장 & 지도 `flyTo`. 지도 클릭 → `GET /api/geo/reverse` → 미니 팝오버에서 추가 | ✅ V3 |
 | 4 | **비용 관리** | `components/planner/BudgetTab.tsx` + `lib/budget.ts` + `/api/trips/[id]/expenses`: 예산 vs 실지출·잔액, 통화 환산(KRW/AUD/EUR 등 추가·삭제), 카테고리별·일자별·결제자별 합계, **인원별 N빵**, 결제 여부(paid) 체크, 더치페이 정산, 카테고리 추가·삭제 | ✅ 1차 |
 | 5 | 원본 **MVP HTML 기능 전부 지원** | §1 전수 대조표 참고 — 핵심 6탭+예산 페이지 기능 대부분 완료. 드래그 정렬·태그 메모·JSON 내보내기·오늘 강조 등은 백로그(V2-10·11·12·13·14) | 🔶 대부분(1차) |
-| 6 | 설계한 여행 **전체 공유**(개인정보 자동 제외) | `components/planner/ShareTab.tsx` + `/api/trips/[id]/share` + `/s/[token]`(읽기 전용 한 페이지: 지도·일차 타임라인·숙소·예약 이름/상태·항공·체크리스트·비용 합계·공개 글 목록) · `lib/share.ts` 화이트리스트 + `redactDeep` 마스킹 · 공유 ON/OFF(꺼도 토큰 유지) · 복사 버튼 | ✅ 1차 |
-| 7 | 여행별 **블로그 글 무제한 생성 + 개별 공유** | `components/planner/PostsTab.tsx` + `tp_posts` + `/api/trips/[id]/posts(/[postId])` + `/blog` · `/blog/[tripSlug]` · `/blog/[tripSlug]/[postSlug]`: 임시저장/공개, slug 개별 URL, 시리즈 내비(이전·다음·목록), 제휴 대가성 문구 배지, 마크다운 렌더(`lib/markdown.ts`), 공개 시 민감정보 마스킹 | ✅ 1차 |
+| 6 | 설계한 여행 **전체 공유**(개인정보 자동 제외) | 헤더 `공유` 버튼 → `components/planner/ShareModal.tsx`(ShareTab + 동선 지도 이미지 저장 InfographicStudio) + `/api/trips/[id]/share` + `/s/[token]`(읽기 전용 한 페이지) · `lib/share.ts` 화이트리스트 + `redactDeep` 마스킹 · 공유 ON/OFF(꺼도 토큰 유지) · 복사 버튼 | ✅ V3 |
+| 7 | 여행별 **블로그 글 무제한 생성 + 개별 공유** | `여행기` 탭(`components/planner/JournalTab.tsx` = PostsTab + 접힌 PublishTab) + `tp_posts` + `/api/trips/[id]/posts(/[postId])` + `/blog` · `/blog/[tripSlug]` · `/blog/[tripSlug]/[postSlug]`: 임시저장/공개, slug 개별 URL, 시리즈 내비(이전·다음·목록), 제휴 대가성 문구 배지, 마크다운 렌더(`lib/markdown.ts`), 공개 시 민감정보 마스킹 | ✅ V3 |
 
 ### 이번 1차에서 추가로 넣은 것
 - **안(Option) 복제/비교/전환**: `tp_trip_options`, `POST/PATCH/DELETE /api/trips/[id]/options`, 플래너 헤더의 안 칩·`+ 안 복제`·`안 비교` 표.
@@ -131,7 +154,7 @@
 ### 다음 우선순위 (미완료)
 - [ ] **V2-08** 블로그 글 **커버 이미지 업로드(R2)** — `MEDIA_PUBLIC` 버킷 사용, 브라우저 리사이즈·WebP·EXIF 제거, 글 공개 페이지 대표 이미지·og:image 반영. (`app/api/trips/[id]/posts/[postId]/cover/route.ts`, R2 바인딩)
   - 완료 기준: 글 편집기에서 이미지 선택 → 업로드 → 공개 글 상단·`<meta property="og:image">`에 표시. 업로드 실패/용량 초과(예: 5MB) 오류 표시.
-- [ ] **V2-09** 지도·검색 UX 강화 — 검색 결과 카테고리 표시·결과 클릭 시 핀 미리보기, 구간/숙소 핀 색·모양 구분, 핀 클릭 시 해당 일정으로 이동·삭제, 일차별 핀 색상(일차 색).
+- [ ] **V2-09** 지도·검색 UX 강화 — 카테고리 표시·핀 클릭 이동 등 (V3에서 자동완성·`flyTo`·미니 팝오버·핀 아이콘·요약 바 클릭 이동은 반영됨; 남은 건 카테고리/핀 클릭 상세)
 - [ ] **V2-10** 드래그 정렬(일정·팁·숙소·예약·체크리스트) — HTML 프로토타입 패리티. 포인터 이벤트 기반, 모바일 동작 포함.
 - [ ] **V2-11** 여행 중 모드 — 오늘 강조(`todayIdx`), "오늘 일정" 빠른 보기, `+ 날짜 추가`(기존 여행 기간 늘리기), 오늘 지출 빠른 기록.
 - [ ] **V2-12** JSON 내보내기(복사/다운로드) + 원본 되돌리기 — 프로토타입·V2 왕복 호환, 민감정보 제외 옵션.
@@ -143,7 +166,7 @@
 - [ ] **V2-18** 공개 글·공유 페이지 OG 이미지 자동 생성(인포그래픽 모델 재사용) + 공유 카드 미리보기.
 - [ ] **V2-19** 다기기 동기화 로그인(이메일 매직링크 또는 Google OAuth, 무료 범위) — 선택 과제, 비용·권한 검토 후.
 - [ ] **V2-20** 인포그래픽 지도 배경 다국가 확장(이탈리아·일본 등 Natural Earth 클립 데이터) + 공개 글 대표 이미지 자동 삽입.
-- [ ] **V2-21** 모바일 UX 다듬기 — 탭 가로 스크롤, 한눈에 카드 순서(지도 먼저/타임라인 먼저), 지도 높이, 하단 요약 바 가독성.
+- [ ] **V2-21** 모바일 UX 다듬기 — 탭 가로 스크롤, 한눈에 카드 순서(지도 먼저/타임라인 먼저), 지도 높이, 하단 요약 바 가독성. (V3에서 탭 4개·모바일 지도 360px·요약 바 compact·가로 넘침 0px 반영; 남은 건 세부 폴리시)
 - [ ] **V2-22** 성능·접근성 점검 — 공개 페이지·공유 페이지 캐시 정책, Lighthouse, 키보드 포커스·대비.
 - [ ] **V2-23** API 통합 테스트 자동화 — 로컬 `wrangler` + miniflare D1로 전체 엔드포인트 회귀 스크립트(현재는 단위 테스트 49개 + 라이브 Playwright).
 
@@ -156,15 +179,21 @@
 - **여행 문서 = TripState JSON** (`lib/types.ts`). 개별 REST 엔드포인트(`/items` `/bookings` `/expenses` `/checklist`)는 문서 안의 배열을 읽고 고쳐 `tp_trips.state_json`과 활성 `tp_trip_options.state_json`에 함께 저장한다(`lib/trip-mutations.ts` 순수 함수 + `lib/server/store.ts`).
 - **세션**: 쿠키 `tp_uid`(HttpOnly, SameSite=Lax, 1년) — `ensureProfile()`이 첫 요청에 게스트 프로필 생성. 소유자 확인은 모든 `/api/trips/*`에서 `getOwnedTripRow`.
 - **PII 경계**: 공유(`lib/share.ts`)·블로그 공개 페이지(`redactSensitive` 후 마크다운 렌더)는 화이트리스트만 읽는다. `tp_booking_secrets`는 `GET /api/trips/[id]/bookings?secrets=1`(소유자)와 `.../secret` 경로에서만 조회.
-- **지도**: `components/TripMap.tsx`(Leaflet 동적 import, divIcon 번호 핀, OSM 타일). 지도 로드가 비동기라 `ready` 상태가 올라오면 핀·경로를 다시 그린다(초기 로드 버그 수정 이력).
-- **검색**: `app/api/geo/search|reverse/route.ts` → `lib/geo.ts` `pickProvider(env)`. D1 캐시 TTL(검색 7일·역지오 30일), 인메모리 레이트리밋(IP당 30회/분), Nominatim 초당 1회 가드.
-- **검증 스크립트**: `downloads/travel-project-v2/verify-v2-live.py`(라이브 PC+모바일, pageerror/console error 0 체크, 스크린샷 15장). 실행: `LD_LIBRARY_PATH=/workspace/.local/chrome-deps/extract/usr/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH python3 downloads/travel-project-v2/verify-v2-live.py`
+- **지도**: `components/TripMap.tsx`(Leaflet 동적 import, divIcon 번호 핀, OSM 타일). 지도 로드가 비동기라 `ready` 상태가 올라오면 핀·경로를 다시 그린다(초기 로드 버그 수정 이력). `focus` prop(키가 바뀌면 `flyTo`)으로 검색 결과 위치로 이동.
+- **검색(V3)**: `app/api/geo/search/route.ts` → `lib/geo.ts` `searchPlaces`(Google 키 없으면 `searchMulti`). Photon(원문+번역문)·Nominatim(번역문 우선, 0건이면 원문)·Open-Meteo(원문) 병렬 호출 → `rankAndMerge`(유형·이름·importance·near·한글 가점, 근접 중복 병합). 별칭 사전은 `lib/geo.ts` 상단 `KOREAN_PLACE_ALIASES`·`KOREAN_PLACE_WORDS`. D1 캐시 TTL(검색 7일·역지오 30일), 캐시 키 접두사 `s3:`, IP당 30회/분 레이트리밋, Nominatim 초당 1회 간격 가드, 타임아웃 5.5초.
+- **검증 스크립트**: `downloads/travel-project-v3/verify-v3-live.py`(라이브 PC+모바일, pageerror/console error 0 체크, 스크린샷 25장, 끝에 검증용 여행 DELETE). 실행: `LD_LIBRARY_PATH=/workspace/.local/chrome-deps/extract/usr/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH python3 downloads/travel-project-v3/verify-v3-live.py` (V2 것은 `downloads/travel-project-v2/verify-v2-live.py` — 구 UI 기준이라 현재 셀렉터와 다름)
 - **배포**: `cd travel_project && npx opennextjs-cloudflare build && CLOUDFLARE_API_TOKEN=$CLOUDFLARE_TRAVEL_API_TOKEN CLOUDFLARE_ACCOUNT_ID=85f3233a755ca20261742bdf3a5302b6 npx wrangler deploy` (node PATH: `/workspace/.tools/node-v22.14.0-linux-x64/bin`).
-- **테스트**: `npm test` (49개: sensitive · settle · affiliate · importer · model-public · share · markdown · budget · mutations · posts · geo), `npm run check:sensitive`.
+- **테스트**: `npm test` (55개: sensitive · settle · affiliate · importer · model-public · share · markdown · budget · mutations · posts · geo 10개), `npm run check:sensitive`.
 
 ---
 
 ## 4. 실행 로그
+
+### 2026-12-27 (V3 UX 전면개편 · 한글 검색)
+- 10개 탭 → 4개(`여행 지도`·`비용`·`준비`·`여행기`) + `공유` 모달 + `기본안 ▾` 드롭다운. `OverviewTab` 개편, `PrepTab`·`JournalTab`·`ShareModal` 추가. 기존 Stays/Bookings/Checks/Budget/Posts/Publish/Share 컴포넌트·API·데이터 그대로 재사용.
+- `/api/geo/search`: Photon+Nominatim+Open-Meteo 멀티 프로바이더 + 한글 별칭 번역 + 점수·병합. 라이브 한글 테스트 13종 모두 정확(이전: 11종 중 6종 0건·성수동 오답).
+- 검증: `tsc --noEmit` OK · `npm test` 55/55 · `check:sensitive` 0건 · `next build`·`opennextjs-cloudflare build` OK · `wrangler deploy`(Version `d0973593-80dd-489e-9fd9-cff530f28180`) · 라이브 Playwright pageerror 0 · console error 0 · 체크 37/37 통과(정보 11) · 가로 넘침 0px · 스크린샷 25장 `downloads/travel-project-v3/`.
+- 검증용 여행 2개·게스트 프로필 13개는 API 삭제·D1에서 정리(사용자 본인의 여행 `로로`·`멜버른 7박 8일`은 그대로 둠).
 
 ### 2026-12-26 (1차 구현·배포)
 - V2-01 ~ V2-07 구현 → 마이그레이션 `0002_v2.sql` 원격 적용 → `wrangler deploy` (`travel.mmiinngg.com`).

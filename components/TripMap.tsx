@@ -32,6 +32,8 @@ interface Props {
   interactive?: boolean;
   className?: string;
   ariaLabel?: string;
+  /** 이 값이 바뀌면 지도가 그 위치로 부드럽게 이동한다(검색 결과 선택 등) */
+  focus?: { lat: number; lng: number; zoom?: number; key: string | number } | null;
 }
 
 /**
@@ -39,7 +41,7 @@ interface Props {
  * 핀은 외부 이미지 없이 divIcon(번호 원)으로 그려 번들러 문제를 피한다.
  * 추후 Google Maps 키를 넣으면 같은 핀/경로 데이터를 GoogleMapPanel 로 갈아끼우면 된다.
  */
-export default function TripMap({ pins, paths = [], height = 420, onMapClick, interactive = true, className = "", ariaLabel = "여행 동선 지도" }: Props) {
+export default function TripMap({ pins, paths = [], height = 420, onMapClick, interactive = true, className = "", ariaLabel = "여행 동선 지도", focus = null }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletNS.Map | null>(null);
   const layerRef = useRef<LeafletNS.LayerGroup | null>(null);
@@ -54,6 +56,7 @@ export default function TripMap({ pins, paths = [], height = 420, onMapClick, in
   pathsRef.current = paths;
   // Leaflet 비동기 로드가 끝나 지도·레이어가 준비되면 1 올려 핀/경로를 다시 그린다
   const [ready, setReady] = useState(0);
+  const focusSig = focus ? `${focus.key}:${focus.lat.toFixed(5)},${focus.lng.toFixed(5)}` : "";
 
   const sig = useMemo(
     () =>
@@ -151,6 +154,14 @@ export default function TripMap({ pins, paths = [], height = 420, onMapClick, in
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sig, ready]);
+
+  // 검색 결과·선택한 장소로 부드럽게 이동 (핀 갱신 fitBounds 뒤에 실행되도록 이 효과를 뒤에 둔다)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!focus || !map) return;
+    map.flyTo([focus.lat, focus.lng], focus.zoom ?? 15, { duration: 0.8 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusSig, ready]);
 
   return (
     <div

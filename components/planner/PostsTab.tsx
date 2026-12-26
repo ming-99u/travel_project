@@ -8,6 +8,7 @@ interface Props {
   tripId: string;
   tripSlug: string;
   dayCount: number;
+  onCountChange?: (n: number) => void;
 }
 
 interface Draft {
@@ -39,13 +40,18 @@ function toDraft(p: TripPost): Draft {
 }
 
 /** 여행별 블로그 글 — 여행 하나에 글을 원하는 만큼 만들고 개별 공유 URL(/blog/<tripSlug>/<postSlug>)로 공개 */
-export default function PostsTab({ tripId, tripSlug, dayCount }: Props) {
+export default function PostsTab({ tripId, tripSlug, dayCount, onCountChange }: Props) {
   const [posts, setPosts] = useState<TripPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    onCountChange?.(posts.length);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [posts.length]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -149,9 +155,9 @@ export default function PostsTab({ tripId, tripSlug, dayCount }: Props) {
       <section className="card p-4 md:p-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h2 className="font-serif text-2xl font-extrabold">여행 블로그 글</h2>
+            <h2 className="font-serif text-2xl font-extrabold">여행기</h2>
             <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>
-              이 여행에 대한 글을 <b>원하는 만큼</b> 만들 수 있어요. 공개한 글은 <code>/blog/{tripSlug}/&lt;글 주소&gt;</code>로 따로 공유돼요.
+              이 여행에 대한 글을 <b>원하는 만큼</b> 쓸 수 있어요. 공개한 글은 주소가 따로 생겨 <code>/blog/{tripSlug}/&lt;글 주소&gt;</code>로 공유돼요.
               예약번호·이메일·전화번호·개인 메모는 공개되지 않아요.
             </p>
           </div>

@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
-import type { TabProps } from "@/components/planner/types";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { TripState } from "@/lib/types";
 import TripMap, { type TripMapPin, type TripMapPath } from "@/components/TripMap";
 import type { GeoPlace } from "@/lib/geo";
-import { summarizeBudget, formatMoney } from "@/lib/budget";
-import { formatKrw, formatManwon, shortDate, weekdayKo } from "@/lib/format";
+import { summarizeBudget } from "@/lib/budget";
+import { formatKrw, formatManwon, shortDate } from "@/lib/format";
 
 interface PendingPin {
   lat: number;
@@ -15,26 +15,77 @@ interface PendingPin {
   address: string;
 }
 
+interface Props {
+  state: TripState;
+  update: (mutator: (draft: TripState) => void) => void;
+  postsCount?: number;
+  onOpenTab?: (tab: "map" | "budget" | "prep" | "posts", anchor?: string) => void;
+}
+
 function todayKst(): string {
   return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
 }
 
-export default function OverviewTab({ state, update }: TabProps) {
+function PinIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} width="15" height="15" fill="currentColor" aria-hidden="true">
+      <path d="M12 2.2c-3.9 0-7 3.1-7 7 0 5.2 7 12.6 7 12.6s7-7.4 7-12.6c0-3.9-3.1-7-7-7Zm0 9.6a2.7 2.7 0 1 1 0-5.4 2.7 2.7 0 0 1 0 5.4Z" />
+    </svg>
+  );
+}
+
+function SearchIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="6.8" />
+      <path d="m20 20-3.6-3.6" />
+    </svg>
+  );
+}
+
+/**
+ * 여행 지도 탭 (V3 키포인트)
+ * 좌: 일차 선택 칩 + 선택 일차 일정 카드 / 우: 실시간 자동완성 검색 + 큰 지도 (지도 클릭 → 미니 팝오버)
+ * 하단: 아주 얇은 요약 바
+ */
+export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }: Props) {
   const days = useMemo(() => [...state.days].sort((a, b) => a.no - b.no), [state.days]);
   const [selectedDayId, setSelectedDayId] = useState<string>(() => {
     const today = todayKst();
     return (days.find((d) => d.date === today) ?? days[0])?.id ?? "";
   });
   const day = days.find((d) => d.id === selectedDayId) ?? days[0];
+  const dayIdx = day ? state.days.findIndex((d) => d.id === day.id) : -1;
 
-  // ── 장소 검색 (서버 프록시 · Nominatim) ───────────────────────────────
+  // ── 지도 높이 (모바일은 낮게, 데스크톱은 크게) ──────────────────────
+  const [mapHeight, setMapHeight] = useState(540);
+  useEffect(() => {
+    const apply = () => setMapHeight(window.innerWidth < 1024 ? 360 : 540);
+    apply();
+    window.addEventListener("resize", apply);
+    return () => window.removeEventListener("resize", apply);
+  }, []);
+
+  // ── 일차별 숙소 1줄 뱃지 ────────────────────────────────────────────
+  const stayByDay = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const d of days) {
+      const hit = state.stays.find((s) => s.periodStart && s.periodEnd && s.periodStart <= d.date && d.date < s.periodEnd);
+      const label = (hit ? hit.namePrivate || hit.area : "") || (d.stay || "").trim();
+      if (label) map[d.id] = label;
+    }
+    return map;
+  }, [days, state.stays]);
+
+  // ── 장소 검색 (300ms 디바운스 · 실시간 자동완성) ────────────────────
   const [q, setQ] = useState("");
   const [results, setResults] = useState<GeoPlace[]>([]);
   const [searching, setSearching] = useState(false);
   const [searchMsg, setSearchMsg] = useState("");
-  const [addTime, setAddTime] = useState("");
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [toast, setToast] = useState("");
   const [pending, setPending] = useState<PendingPin | null>(null);
+  const [focus, setFocus] = useState<{ lat: number; lng: number; zoom?: number; key: number } | null>(null);
   const toastTimer = useRef<number | null>(null);
 
   const showToast = useCallback((msg: string) => {
@@ -44,41 +95,70 @@ export default function OverviewTab({ state, update }: TabProps) {
   }, []);
 
   const near = useMemo(() => {
+    if (day) {
+      const it = day.items.find((i) => typeof i.lat === "number" && typeof i.lng === "number");
+      if (it) return { lat: it.lat as number, lng: it.lng as number };
+    }
     const seg = state.segments.find((s) => typeof s.lat === "number" && typeof s.lng === "number");
     if (seg) return { lat: seg.lat as number, lng: seg.lng as number };
-    const it = days.flatMap((d) => d.items).find((i) => typeof i.lat === "number" && typeof i.lng === "number");
-    if (it) return { lat: it.lat as number, lng: it.lng as number };
     return undefined;
-  }, [state.segments, days]);
+  }, [day, state.segments]);
 
-  const runSearch = async (e?: React.FormEvent) => {
-    e?.preventDefault();
+  useEffect(() => {
     const term = q.trim();
     if (term.length < 2) {
-      setSearchMsg("두 글자 이상 입력해 주세요.");
+      setResults([]);
+      setSearchMsg("");
+      setSearching(false);
+      setDropdownOpen(false);
       return;
     }
     setSearching(true);
     setSearchMsg("");
-    setResults([]);
-    try {
-      const params = new URLSearchParams({ q: term, limit: "6" });
-      if (near) params.set("near", `${near.lat},${near.lng}`);
-      const res = await fetch(`/api/geo/search?${params.toString()}`);
-      const data = (await res.json()) as { ok: boolean; results?: GeoPlace[]; error?: string };
-      if (res.status === 429) setSearchMsg("검색이 너무 잦아요. 잠시 후 다시 시도해 주세요.");
-      else if (!data.ok) setSearchMsg("장소 검색 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.");
-      else if (!data.results || data.results.length === 0) setSearchMsg("검색 결과가 없어요. 다른 이름으로 찾아보세요.");
-      else setResults(data.results);
-    } catch {
-      setSearchMsg("네트워크 오류로 검색하지 못했어요.");
-    } finally {
-      setSearching(false);
-    }
-  };
+    const ctrl = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const params = new URLSearchParams({ q: term, limit: "7" });
+        if (near) params.set("near", `${near.lat.toFixed(4)},${near.lng.toFixed(4)}`);
+        const res = await fetch(`/api/geo/search?${params.toString()}`, { signal: ctrl.signal });
+        if (res.status === 429) {
+          setSearchMsg("검색이 너무 잦아요. 잠시 후 다시 시도해 주세요.");
+          setResults([]);
+          setDropdownOpen(false);
+          return;
+        }
+        const data = (await res.json()) as { ok: boolean; results?: GeoPlace[] };
+        if (!data.ok) {
+          setSearchMsg("장소 검색 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.");
+          setResults([]);
+          setDropdownOpen(false);
+        } else if (!data.results || data.results.length === 0) {
+          setSearchMsg(`“${term}” 검색 결과가 없어요. 다른 이름으로 찾아보세요.`);
+          setResults([]);
+          setDropdownOpen(false);
+        } else {
+          setResults(data.results);
+          setSearchMsg("");
+          setDropdownOpen(true);
+        }
+      } catch (e) {
+        if ((e as Error).name !== "AbortError") {
+          setSearchMsg("네트워크 오류로 검색하지 못했어요.");
+          setResults([]);
+          setDropdownOpen(false);
+        }
+      } finally {
+        if (!ctrl.signal.aborted) setSearching(false);
+      }
+    }, 300);
+    return () => {
+      ctrl.abort();
+      window.clearTimeout(timer);
+    };
+  }, [q, near]);
 
   const addPlaceToDay = useCallback(
-    (place: { name: string; address?: string; lat?: number | null; lng?: number | null }, dayId: string, time: string) => {
+    (place: { name: string; address?: string; lat?: number | null; lng?: number | null }, dayId: string) => {
       const target = state.days.find((d) => d.id === dayId) ?? state.days.find((d) => d.id === days[0]?.id);
       if (!target) return;
       update((d) => {
@@ -86,7 +166,7 @@ export default function OverviewTab({ state, update }: TabProps) {
         if (di < 0) return;
         const item: (typeof d.days)[number]["items"][number] = {
           id: `i-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`,
-          time: time.trim(),
+          time: "",
           text: place.name,
           note: "",
           publicNote: "",
@@ -101,14 +181,16 @@ export default function OverviewTab({ state, update }: TabProps) {
         }
         d.days[di].items.push(item);
       });
-      showToast(`${target.no}일차 일정에 “${place.name}”을(를) 추가했어요.`);
+      showToast(`D${target.no} 일차에 ‘${place.name}’ 추가했어요.`);
+      setFocus({ lat: place.lat as number, lng: place.lng as number, zoom: 15, key: Date.now() });
     },
     [state.days, days, update, showToast],
   );
 
   const onPickResult = (place: GeoPlace) => {
-    addPlaceToDay(place, selectedDayId, addTime);
+    addPlaceToDay(place, selectedDayId);
     setResults([]);
+    setDropdownOpen(false);
     setQ("");
   };
 
@@ -126,12 +208,12 @@ export default function OverviewTab({ state, update }: TabProps) {
 
   const confirmPending = () => {
     if (!pending) return;
-    const name = pending.name.trim() || `지도 핀 (${pending.lat.toFixed(4)}, ${pending.lng.toFixed(4)})`;
-    addPlaceToDay({ name, address: pending.address, lat: pending.lat, lng: pending.lng }, selectedDayId, addTime);
+    const name = pending.name.trim() || `지도에서 고른 곳`;
+    addPlaceToDay({ name, address: pending.address, lat: pending.lat, lng: pending.lng }, selectedDayId);
     setPending(null);
   };
 
-  // ── 지도 핀 · 경로 ────────────────────────────────────────────────────
+  // ── 지도 핀 · 경로 ──────────────────────────────────────────────────
   const segPins: TripMapPin[] = useMemo(
     () =>
       state.segments
@@ -154,295 +236,351 @@ export default function OverviewTab({ state, update }: TabProps) {
     return pts.length >= 2 ? [{ points: pts, color: "#0f6b73" }] : [];
   }, [day]);
 
-  const pins = useMemo(() => [...segPins, ...(pending ? [{ id: "pending", lat: pending.lat, lng: pending.lng, label: "+", color: "#0f6b73", tooltip: "추가할 위치", kind: "item" as const }] : []), ...dayItemPins], [segPins, dayItemPins, pending]);
+  const pins = useMemo(
+    () => [...segPins, ...(pending ? [{ id: "pending", lat: pending.lat, lng: pending.lng, label: "+", color: "#0f6b73", tooltip: "추가할 위치", kind: "item" as const }] : []), ...dayItemPins],
+    [segPins, dayItemPins, pending],
+  );
 
-  // ── 요약 숫자 ─────────────────────────────────────────────────────────
+  // ── 요약 숫자 (state에서 바로 계산 → 추가 즉시 반영) ────────────────
   const budget = useMemo(() => summarizeBudget(state), [state]);
-  const totalItems = days.reduce((a, d) => a + d.items.length, 0);
+  const totalItems = state.days.reduce((a, d) => a + d.items.length, 0);
   const checkTotal = state.checklists.reduce((a, g) => a + g.items.length, 0);
   const checkDone = state.checklists.reduce((a, g) => a + g.items.filter((i) => i.done).length, 0);
-  const totalNights = state.stays.reduce((a, s) => a + (s.nights || 0), 0);
-  const movingLabels = [...new Set(state.transfers.map((t) => t.durationLabel).filter(Boolean))];
 
-  if (!day) return <p className="text-sm">일정이 없어요. [일정] 탭에서 날짜를 추가해 주세요.</p>;
+  if (!day) {
+    return (
+      <p className="card p-6 text-sm" style={{ color: "var(--muted)" }}>
+        일정이 없어요. 날짜를 가진 여행을 먼저 만들어 주세요.
+      </p>
+    );
+  }
+
+  const addEmptyRow = () =>
+    update((d) => {
+      const di = d.days.findIndex((x) => x.id === day.id);
+      if (di >= 0) d.days[di].items.push({ id: `i-${Date.now().toString(36)}`, time: "", text: "", note: "", publicNote: "", done: false, isPublic: true });
+    });
+
+  const EditableDayTitle = (
+    <input
+      className="mt-0.5 w-full rounded-md bg-transparent font-serif text-xl font-extrabold leading-tight outline-none focus:bg-[var(--paper)]"
+      value={day.title}
+      placeholder={`${day.no}일차`}
+      aria-label="일차 제목"
+      onChange={(e) =>
+        update((d) => {
+          if (dayIdx >= 0) d.days[dayIdx].title = e.target.value;
+        })
+      }
+    />
+  );
 
   return (
-    <div className="space-y-4">
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
-        {/* 좌측: 구간 · 일차 타임라인 */}
-        <aside className="card flex max-h-[720px] flex-col overflow-hidden">
-          <div className="border-b border-[var(--line)] px-4 py-3">
-            <p className="text-xs font-extrabold tracking-[0.14em]" style={{ color: "var(--coral)" }}>
-              ONE-PAGE ROUTE
-            </p>
-            <h3 className="mt-0.5 font-serif text-xl font-extrabold">한눈에 보는 여행 설계</h3>
-            <p className="mt-0.5 text-xs" style={{ color: "var(--muted)" }}>
-              {state.trip.startDate} ~ {state.trip.endDate} · {days.length}일 · 일정 {totalItems}개
-            </p>
-          </div>
-          <div className="overflow-y-auto px-3 py-3">
-            {state.segments.length > 0 ? (
-              <>
-                <p className="label mb-2">구간 · 숙소</p>
-                <ol className="mb-4 space-y-2">
-                  {state.segments.map((s, i) => (
-                    <li key={s.id} className="flex items-start gap-2.5 rounded-xl border border-[var(--line)] px-2.5 py-2">
-                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold text-white" style={{ background: s.color || "#1f3a5f" }}>
-                        {i + 1}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-sm font-extrabold leading-tight">
-                          {s.title} <span className="ml-1 text-xs font-bold" style={{ color: "var(--coral)" }}>{s.nights}박</span>
-                        </p>
-                        <p className="text-[11px]" style={{ color: "var(--muted)" }}>
-                          {s.daysLabel || (s.startDate ? `${shortDate(s.startDate)} ~ ${shortDate(s.endDate)}` : "")}
-                          {s.region ? ` · ${s.region}` : ""}
-                          {s.audience ? ` · ${s.audience}` : ""}
-                        </p>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              </>
-            ) : null}
+    <div className="space-y-4" data-testid="overview-tab">
+      {/* 일차 선택 칩 (한 줄 가로 스크롤 · 각 일차 옆에 숙소 1줄 뱃지) */}
+      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="일차 선택">
+        {days.map((d) => {
+          const active = d.id === day.id;
+          const stay = stayByDay[d.id];
+          return (
+            <button
+              key={d.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => {
+                setSelectedDayId(d.id);
+                setPending(null);
+              }}
+              data-testid={`overview-day-${d.no}`}
+              className={`min-w-[96px] shrink-0 rounded-2xl border px-3 py-2 text-left transition ${
+                active ? "border-[var(--ink)] bg-[var(--ink)] text-white shadow-sm" : "border-[var(--line)] bg-white text-[var(--ink)] hover:bg-[var(--paper)]"
+              }`}
+            >
+              <span className="flex items-baseline gap-1.5">
+                <b className="text-sm">D{d.no}</b>
+                <span className={`text-[11px] ${active ? "text-white/70" : ""}`} style={active ? undefined : { color: "var(--muted)" }}>
+                  {shortDate(d.date)}
+                </span>
+              </span>
+              <span className={`mt-0.5 flex items-center gap-1 text-[11px] ${active ? "text-white/80" : ""}`} style={active ? undefined : { color: "var(--muted)" }}>
+                <span className="truncate">{stay ? `숙소 · ${stay}` : d.title || `${d.no}일차`}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
 
-            <p className="label mb-2">날짜별 타임라인</p>
-            <ol className="space-y-1.5">
-              {days.map((d) => {
-                const active = d.id === day.id;
-                const withPin = d.items.filter((it) => typeof it.lat === "number").length;
+      {toast ? (
+        <p className="rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-900" role="status" data-testid="overview-toast">
+          {toast}
+        </p>
+      ) : null}
+
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,370px)_minmax(0,1fr)]">
+        {/* 좌측: 선택 일차 일정 카드 */}
+        <aside className="order-2 lg:order-1">
+          <div className="card p-4" data-testid="overview-day-editor">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0 grow">
+                <p className="text-xs font-bold" style={{ color: "var(--coral)" }}>
+                  D{day.no} · {shortDate(day.date)}
+                </p>
+                {EditableDayTitle}
+              </div>
+              <button type="button" className="btn-ghost shrink-0 px-3 py-1.5 text-xs" onClick={addEmptyRow} data-testid="overview-add-item">
+                + 일정
+              </button>
+            </div>
+
+            <ul className="mt-3 space-y-2">
+              {day.items.map((it, ii) => {
+                const hasPin = typeof it.lat === "number" && typeof it.lng === "number";
                 return (
-                  <li key={d.id}>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedDayId(d.id)}
-                      aria-pressed={active}
-                      data-testid={`overview-day-${d.no}`}
-                      className={`w-full rounded-xl border px-2.5 py-2 text-left transition ${active ? "border-[var(--ink)] bg-[var(--ink)] text-white" : "border-[var(--line)] bg-white hover:bg-[var(--paper)]"}`}
-                    >
-                      <span className="flex items-center gap-2">
-                        <span className={`flex h-6 w-8 shrink-0 items-center justify-center rounded-md text-[11px] font-extrabold ${active ? "bg-white/20" : "bg-[var(--paper)]"}`}>D{d.no}</span>
-                        <span className="text-xs opacity-80">{shortDate(d.date)} ({weekdayKo(d.date)})</span>
-                        <span className="ml-auto text-[11px] opacity-75">
-                          {d.items.length}개{withPin ? ` · 핀 ${withPin}` : ""}
+                  <li key={it.id} className="rounded-xl border border-[var(--line)] bg-white px-2.5 py-2" data-testid="overview-item">
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="checkbox"
+                        checked={it.done}
+                        aria-label="완료"
+                        onChange={(e) =>
+                          update((d) => {
+                            if (dayIdx >= 0) d.days[dayIdx].items[ii].done = e.target.checked;
+                          })
+                        }
+                      />
+                      <input
+                        className="input w-[88px] shrink-0 px-1.5 py-1 text-[11px]"
+                        value={it.time}
+                        placeholder="시간"
+                        aria-label="일정 시간"
+                        onChange={(e) =>
+                          update((d) => {
+                            if (dayIdx >= 0) d.days[dayIdx].items[ii].time = e.target.value;
+                          })
+                        }
+                      />
+                      <input
+                        className={`input min-w-0 grow basis-0 py-1 text-sm font-bold ${it.done ? "line-through opacity-60" : ""}`}
+                        value={it.text}
+                        placeholder="일정 이름"
+                        aria-label="일정 내용"
+                        onChange={(e) =>
+                          update((d) => {
+                            if (dayIdx >= 0) d.days[dayIdx].items[ii].text = e.target.value;
+                          })
+                        }
+                      />
+                      {hasPin ? (
+                        <span className="shrink-0" style={{ color: "var(--coral)" }} title={it.address || "지도에 표시된 장소"} aria-label="지도에 표시된 장소" data-testid="overview-item-pin">
+                          <PinIcon />
                         </span>
-                      </span>
-                      <span className="mt-1 block truncate text-sm font-bold">{d.title || d.summary || `${d.no}일차`}</span>
-                      {d.summary ? <span className={`mt-0.5 block truncate text-[11px] ${active ? "text-white/75" : ""}`} style={active ? undefined : { color: "var(--muted)" }}>{d.summary}</span> : null}
-                    </button>
+                      ) : null}
+                      <button
+                        type="button"
+                        className="shrink-0 rounded-full px-1.5 py-1 text-xs hover:bg-red-50 hover:text-red-700"
+                        style={{ color: "var(--muted)" }}
+                        aria-label={`${it.text || "일정"} 삭제`}
+                        onClick={() =>
+                          update((d) => {
+                            if (dayIdx >= 0) d.days[dayIdx].items.splice(ii, 1);
+                          })
+                        }
+                      >
+                        ✕
+                      </button>
+                    </div>
+                    <input
+                      className="mt-1 w-full rounded-md bg-transparent px-1 py-0.5 text-xs outline-none placeholder:text-[var(--muted)]/70 focus:bg-[var(--paper)]"
+                      value={it.note}
+                      placeholder="한 줄 메모 (나만 보기)"
+                      aria-label="일정 메모"
+                      onChange={(e) =>
+                        update((d) => {
+                          if (dayIdx >= 0) d.days[dayIdx].items[ii].note = e.target.value;
+                        })
+                      }
+                    />
                   </li>
                 );
               })}
-            </ol>
+              {day.items.length === 0 ? (
+                <li className="rounded-xl border border-dashed border-[var(--line)] px-3 py-4 text-xs leading-relaxed" style={{ color: "var(--muted)" }}>
+                  아직 일정이 없어요.
+                  <br />
+                  오른쪽 검색창에서 장소를 찾아 클릭하면 이 일차에 바로 추가돼요.
+                </li>
+              ) : null}
+            </ul>
+            <p className="mt-2 text-[11px]" style={{ color: "var(--muted)" }}>
+              일정 이름·시간·메모는 여기서 바로 고치고, 바꾸면 자동으로 저장돼요.
+            </p>
           </div>
         </aside>
 
-        {/* 우측: 검색 + 지도 + 선택 일차 편집 */}
-        <section className="space-y-3">
-          <div className="card p-3">
-            <form onSubmit={runSearch} className="flex flex-wrap items-center gap-2">
+        {/* 우측: 실시간 자동완성 검색 + 큰 지도 + 지도 클릭 미니 팝오버 */}
+        <section className="order-1 space-y-3 lg:order-2">
+          <div className="relative z-30">
+            <div className="card flex items-center gap-2 px-3 py-1.5">
+              <span style={{ color: "var(--muted)" }}>
+                <SearchIcon />
+              </span>
               <input
-                className="input min-w-0 grow basis-52"
-                placeholder="장소 검색 (예: Melbourne Skydeck, Port Campbell)"
+                className="min-w-0 grow bg-transparent py-2 text-[15px] outline-none placeholder:text-[var(--muted)]/80"
+                placeholder="장소 검색 (예: 멜버른 스카이덱, 성수동, 에펠탑)"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
+                onFocus={() => {
+                  if (results.length > 0) setDropdownOpen(true);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") setDropdownOpen(false);
+                }}
                 aria-label="장소 검색"
+                autoComplete="off"
+                spellCheck={false}
                 data-testid="place-search-input"
               />
-              <button type="submit" className="btn-primary text-sm" disabled={searching} data-testid="place-search-submit">
-                {searching ? "검색 중…" : "지도에서 찾기"}
-              </button>
-              <label className="flex items-center gap-1 text-xs">
-                <span style={{ color: "var(--muted)" }}>일차</span>
-                <select className="input w-28" value={selectedDayId} onChange={(e) => setSelectedDayId(e.target.value)} aria-label="추가할 일차">
-                  {days.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      D{d.no} {d.date.slice(5)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <input className="input w-24" placeholder="시간" value={addTime} onChange={(e) => setAddTime(e.target.value)} aria-label="추가할 시간" data-testid="place-add-time" />
-            </form>
-            {searchMsg ? <p className="mt-2 text-xs text-amber-800" role="status">{searchMsg}</p> : null}
-            {results.length > 0 ? (
-              <ul className="mt-2 max-h-56 divide-y divide-[var(--line)] overflow-y-auto rounded-xl border border-[var(--line)]" data-testid="place-search-results">
-                {results.map((r) => (
-                  <li key={r.id}>
-                    <button type="button" onClick={() => onPickResult(r)} className="flex w-full items-start gap-2 px-3 py-2 text-left text-sm hover:bg-[var(--paper)]" data-testid="place-result">
-                      <span className="mt-0.5 text-[var(--coral)]" aria-hidden>＋</span>
-                      <span className="min-w-0">
-                        <b className="block truncate">{r.name}</b>
-                        <span className="block truncate text-xs" style={{ color: "var(--muted)" }}>{r.address}</span>
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            {pending ? (
-              <div className="mt-2 rounded-xl border border-[var(--teal)] bg-[#f0f8f8] px-3 py-2 text-sm" data-testid="map-click-panel">
-                <p className="text-xs font-bold" style={{ color: "var(--teal)" }}>
-                  지도에서 찍은 위치 ({pending.lat.toFixed(4)}, {pending.lng.toFixed(4)})
+              {searching ? (
+                <span className="shrink-0 pr-1 text-xs" style={{ color: "var(--muted)" }}>
+                  찾는 중…
+                </span>
+              ) : q ? (
+                <button
+                  type="button"
+                  className="shrink-0 rounded-full px-2 py-1 text-xs hover:bg-[var(--paper)]"
+                  style={{ color: "var(--muted)" }}
+                  aria-label="검색어 지우기"
+                  onClick={() => {
+                    setQ("");
+                    setResults([]);
+                    setDropdownOpen(false);
+                  }}
+                >
+                  ✕
+                </button>
+              ) : null}
+            </div>
+
+            {dropdownOpen && results.length > 0 ? (
+              <div className="absolute left-0 right-0 top-full z-40 mt-1.5 overflow-hidden rounded-2xl border border-[var(--line)] bg-white shadow-xl" data-testid="place-search-results">
+                <p className="px-3 pt-2 text-[11px]" style={{ color: "var(--muted)" }}>
+                  클릭하면 <b style={{ color: "var(--ink)" }}>D{day.no} 일차</b>에 바로 추가돼요
                 </p>
-                {pending.loading ? (
-                  <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>장소 이름을 찾는 중…</p>
-                ) : (
-                  <div className="mt-1 flex flex-wrap items-center gap-2">
-                    <input className="input min-w-0 grow basis-48" value={pending.name} placeholder="장소 이름" onChange={(e) => setPending({ ...pending, name: e.target.value })} aria-label="지도 클릭 장소 이름" />
-                    <button type="button" className="btn-primary text-sm" onClick={confirmPending} data-testid="map-click-add">
-                      {day.no}일차에 추가
-                    </button>
-                    <button type="button" className="btn-ghost text-xs" onClick={() => setPending(null)}>취소</button>
-                  </div>
-                )}
-                {pending.address ? <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>{pending.address}</p> : null}
+                <ul className="max-h-72 overflow-y-auto py-1">
+                  {results.map((r) => (
+                    <li key={r.id}>
+                      <button
+                        type="button"
+                        onClick={() => onPickResult(r)}
+                        className="flex w-full items-start gap-2.5 px-3 py-2 text-left hover:bg-[var(--paper)]"
+                        data-testid="place-result"
+                      >
+                        <span className="mt-0.5 shrink-0" style={{ color: "var(--coral)" }}>
+                          <PinIcon />
+                        </span>
+                        <span className="min-w-0 grow">
+                          <b className="block truncate text-sm">{r.name}</b>
+                          <span className="block truncate text-xs" style={{ color: "var(--muted)" }}>
+                            {r.address}
+                          </span>
+                        </span>
+                        <span className="shrink-0 pt-0.5 text-xs font-bold" style={{ color: "var(--teal)" }}>
+                          + 추가
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               </div>
             ) : null}
-            {toast ? (
-              <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-900" role="status" data-testid="overview-toast">{toast}</p>
+
+            {searchMsg ? (
+              <p className="mt-1.5 px-1 text-xs text-amber-800" role="status" data-testid="place-search-message">
+                {searchMsg}
+              </p>
             ) : null}
           </div>
 
-          <TripMap pins={pins} paths={paths} height={430} onMapClick={onMapClick} ariaLabel="한눈에 보는 여행 동선 지도" />
-          <p className="text-[11px]" style={{ color: "var(--muted)" }}>
-            지도를 <b>클릭</b>하면 그 자리 장소를 찾아 선택한 일차에 추가할 수 있어요 · 번호 원은 구간(진한 색)과 선택 일차 일정(코랄) · 지도 배경 © OpenStreetMap
-          </p>
+          <div className="relative">
+            <TripMap
+              pins={pins}
+              paths={paths}
+              height={mapHeight}
+              onMapClick={onMapClick}
+              focus={focus}
+              ariaLabel="여행 지도"
+            />
 
-          {/* 선택 일차 빠른 편집 */}
-          <div className="card p-3" data-testid="overview-day-editor">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h4 className="font-serif text-lg font-extrabold">
-                D{day.no} · {shortDate(day.date)} {day.title}
-              </h4>
-              <button
-                type="button"
-                className="btn-ghost text-xs"
-                onClick={() =>
-                  update((d) => {
-                    const di = d.days.findIndex((x) => x.id === day.id);
-                    if (di >= 0) d.days[di].items.push({ id: `i-${Date.now().toString(36)}`, time: "", text: "", note: "", publicNote: "", done: false, isPublic: true });
-                  })
-                }
+            {/* 지도 클릭 미니 팝오버 */}
+            {pending ? (
+              <div
+                className="absolute bottom-3 left-1/2 z-[800] w-[min(92%,340px)] -translate-x-1/2 rounded-2xl border border-[var(--line)] bg-white p-3 shadow-xl"
+                data-testid="map-click-panel"
               >
-                + 일정 한 줄 추가
-              </button>
-            </div>
-            <ul className="mt-2 space-y-1.5">
-              {day.items.map((it, ii) => (
-                <li key={it.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--line)] px-2.5 py-1.5">
-                  <input
-                    type="checkbox"
-                    checked={it.done}
-                    aria-label="완료"
-                    onChange={(e) =>
-                      update((d) => {
-                        const di = d.days.findIndex((x) => x.id === day.id);
-                        if (di >= 0) d.days[di].items[ii].done = e.target.checked;
-                      })
-                    }
-                  />
-                  <input
-                    className="input w-24 text-xs"
-                    value={it.time}
-                    placeholder="시간"
-                    aria-label="일정 시간"
-                    onChange={(e) =>
-                      update((d) => {
-                        const di = d.days.findIndex((x) => x.id === day.id);
-                        if (di >= 0) d.days[di].items[ii].time = e.target.value;
-                      })
-                    }
-                  />
-                  <input
-                    className={`input min-w-0 grow basis-40 text-sm ${it.done ? "line-through opacity-60" : ""}`}
-                    value={it.text}
-                    placeholder="일정 내용"
-                    aria-label="일정 내용"
-                    onChange={(e) =>
-                      update((d) => {
-                        const di = d.days.findIndex((x) => x.id === day.id);
-                        if (di >= 0) d.days[di].items[ii].text = e.target.value;
-                      })
-                    }
-                  />
-                  {typeof it.lat === "number" ? (
-                    <span className="rounded-full bg-[var(--paper)] px-2 py-0.5 text-[11px]" title={it.address || ""}>
-                      핀 {it.lat.toFixed(3)}, {typeof it.lng === "number" ? it.lng.toFixed(3) : ""}
-                    </span>
-                  ) : null}
-                  <button
-                    type="button"
-                    className="text-xs text-red-700 underline"
-                    onClick={() =>
-                      update((d) => {
-                        const di = d.days.findIndex((x) => x.id === day.id);
-                        if (di >= 0) d.days[di].items.splice(ii, 1);
-                      })
-                    }
-                  >
-                    삭제
-                  </button>
-                </li>
-              ))}
-              {day.items.length === 0 ? <li className="text-xs" style={{ color: "var(--muted)" }}>아직 일정이 없어요. 위에서 장소를 검색하거나 지도를 클릭해 추가해 보세요.</li> : null}
-            </ul>
+                {pending.loading ? (
+                  <p className="text-xs" style={{ color: "var(--muted)" }}>
+                    이 위치가 어디인지 찾는 중…
+                  </p>
+                ) : (
+                  <>
+                    <p className="text-[11px] font-bold" style={{ color: "var(--muted)" }}>
+                      지도에서 고른 위치
+                    </p>
+                    <input
+                      className="input mt-1"
+                      value={pending.name}
+                      placeholder="장소 이름"
+                      aria-label="지도 클릭 장소 이름"
+                      onChange={(e) => setPending({ ...pending, name: e.target.value })}
+                    />
+                    {pending.address ? (
+                      <p className="mt-1 truncate text-[11px]" style={{ color: "var(--muted)" }}>
+                        {pending.address}
+                      </p>
+                    ) : null}
+                    <div className="mt-2 flex items-center gap-2">
+                      <button type="button" className="btn-primary flex-1 py-1.5 text-xs" onClick={confirmPending} data-testid="map-click-add">
+                        여기에 일정 추가 (D{day.no})
+                      </button>
+                      <button type="button" className="btn-ghost px-3 py-1.5 text-xs" onClick={() => setPending(null)}>
+                        닫기
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            ) : null}
           </div>
+
+          <p className="text-[11px]" style={{ color: "var(--muted)" }}>
+            번호 핀: 진한 색 구간 · 선택한 일차 일정(코랄) · 지도를 클릭하면 그 자리를 이 일차에 추가할 수 있어요 · 지도 © OpenStreetMap
+          </p>
         </section>
       </div>
 
-      {/* 하단 요약 바: 항공 · 이동 · 비용 · 숙박/일정 · 체크리스트 */}
-      <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-5" aria-label="여행 전체 요약">
-        <article className="card p-4">
-          <p className="label">항공</p>
-          {state.flights.length === 0 ? (
-            <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>등록된 항공 요약이 없어요.</p>
-          ) : (
-            <ul className="mt-2 space-y-2">
-              {state.flights.map((f) => (
-                <li key={f.id} className="text-sm">
-                  <p className="font-extrabold">{f.label} <span className="font-normal" style={{ color: "var(--muted)" }}>{f.airline} {f.flightNo}</span></p>
-                  <p className="text-xs" style={{ color: "var(--muted)" }}>{[f.dep, f.arr].filter(Boolean).join(" → ")}{f.routeNote ? ` · ${f.routeNote}` : ""}</p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </article>
-
-        <article className="card p-4">
-          <p className="label">이동 · 교통</p>
-          <p className="mt-1 font-serif text-2xl font-extrabold">{state.transfers.length}구간</p>
-          <p className="mt-1 text-xs leading-relaxed" style={{ color: "var(--muted)" }}>
-            {state.transfers.map((t) => `${t.from}→${t.to} ${t.durationLabel || t.mode}`).join(" · ") || "이동 구간이 아직 없어요."}
-          </p>
-          {movingLabels.length ? <p className="mt-1 text-[11px]" style={{ color: "var(--muted)" }}>소요 {movingLabels.join(" / ")}</p> : null}
-        </article>
-
-        <article className="card p-4">
-          <p className="label">비용 (계획 / 지출)</p>
-          <p className="mt-1 font-serif text-2xl font-extrabold">{formatManwon(budget.planKrw)}</p>
-          <p className={`text-sm font-bold ${budget.spentKrw > budget.planKrw ? "text-red-700" : ""}`}>지출 {formatKrw(budget.spentKrw)}</p>
-          <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>
-            남은 예산 {formatKrw(budget.remainingKrw)} · {budget.travelers}인 기준 1인당 계획 {formatKrw(budget.planPerPersonKrw)} / 지출 {formatKrw(budget.spentPerPersonKrw)}
-          </p>
-          {budget.unpaidKrw > 0 ? <p className="mt-1 text-xs text-amber-800">미결제 {formatKrw(budget.unpaidKrw)} ({budget.unpaidCount}건)</p> : null}
-        </article>
-
-        <article className="card p-4">
-          <p className="label">숙소 · 일정</p>
-          <p className="mt-1 font-serif text-2xl font-extrabold">{state.stays.length}곳 · {totalNights}박</p>
-          <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>일정 {totalItems}개 / {days.length}일 · 구간 {state.segments.length}개</p>
-          {state.parties.length ? <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>함께하는 기간: {state.parties.map((p) => `${p.name} ${p.start.slice(5)}~${p.end.slice(5)}`).join(", ")}</p> : null}
-        </article>
-
-        <article className="card p-4">
-          <p className="label">체크리스트</p>
-          <p className="mt-1 font-serif text-2xl font-extrabold">{checkDone} / {checkTotal}</p>
-          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--line)]">
-            <div className="h-full rounded-full bg-[var(--teal)]" style={{ width: `${checkTotal ? Math.round((checkDone / checkTotal) * 100) : 0}%` }} />
-          </div>
-          <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>{checkTotal ? Math.round((checkDone / checkTotal) * 100) : 0}% 완료</p>
-        </article>
+      {/* 하단 아주 얇은 요약 바 — 숫자 클릭 시 해당 탭으로 이동 */}
+      <section className="card sticky bottom-2 z-20 flex flex-wrap items-center gap-x-5 gap-y-1.5 bg-[var(--card)]/95 px-4 py-2.5 text-xs shadow-sm backdrop-blur" aria-label="여행 요약" data-testid="overview-summary-bar">
+        <button type="button" className="flex items-center gap-1.5 hover:underline" onClick={() => onOpenTab?.("budget")} data-testid="summary-budget">
+          <span style={{ color: "var(--muted)" }}>예산 · 지출</span>
+          <b>{formatManwon(budget.planKrw)}</b>
+          <span style={{ color: "var(--muted)" }}>/</span>
+          <b className={budget.spentKrw > budget.planKrw ? "text-red-700" : ""}>{formatKrw(budget.spentKrw)}</b>
+        </button>
+        <button type="button" className="flex items-center gap-1.5 hover:underline" onClick={() => onOpenTab?.("map")} data-testid="summary-items">
+          <span style={{ color: "var(--muted)" }}>일정</span>
+          <b>{totalItems}개</b>
+        </button>
+        <button type="button" className="flex items-center gap-1.5 hover:underline" onClick={() => onOpenTab?.("prep", "prep-checks")} data-testid="summary-checks">
+          <span style={{ color: "var(--muted)" }}>체크리스트</span>
+          <b>
+            {checkDone}/{checkTotal}
+          </b>
+        </button>
+        <button type="button" className="flex items-center gap-1.5 hover:underline" onClick={() => onOpenTab?.("posts")} data-testid="summary-posts">
+          <span style={{ color: "var(--muted)" }}>블로그 글</span>
+          <b>{postsCount}개</b>
+        </button>
       </section>
     </div>
   );

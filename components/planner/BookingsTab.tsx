@@ -46,7 +46,7 @@ export default function BookingsTab({ state, update, secrets, setSecrets }: Prop
           className="btn-ghost ml-auto text-sm"
           onClick={() =>
             update((d) => {
-              d.bookings.push({ id: `b-${Date.now().toString(36)}`, name: "새 예약", dateLabel: "", prio: "2", status: 0, notePrivate: "" });
+              d.bookings.push({ id: `b-${Date.now().toString(36)}`, name: "", dateLabel: "", prio: "2", status: 0, notePrivate: "" });
             })
           }
         >
@@ -68,9 +68,9 @@ export default function BookingsTab({ state, update, secrets, setSecrets }: Prop
                 >
                   {STATUS_LABEL[b.status]}
                 </button>
-                <input className="input w-24" value={b.prio} onChange={(e) => update((d) => { d.bookings[i].prio = (["1", "2", "3"].includes(e.target.value) ? e.target.value : "2") as Booking["prio"]; })} aria-label="우선순위 (1 높음~3 낮음)" title="우선순위 1(높음)~3(낮음)" />
+                <input className="input w-14" value={b.prio} onChange={(e) => update((d) => { d.bookings[i].prio = (["1", "2", "3"].includes(e.target.value) ? e.target.value : "2") as Booking["prio"]; })} aria-label="우선순위 (1 높음~3 낮음)" title={`우선순위 ${PRIO_LABEL[b.prio]} (1 높음 · 2 보통 · 3 낮음)`} />
                 <span className="sr-only">우선순위 {PRIO_LABEL[b.prio]}</span>
-                <input className="input w-56 grow font-bold" value={b.name} aria-label="예약 이름" onChange={(e) => update((d) => { d.bookings[i].name = e.target.value; })} />
+                <input className="input w-56 grow font-bold" value={b.name} placeholder="예약 이름 (예: 멜버른행 비행기)" aria-label="예약 이름" onChange={(e) => update((d) => { d.bookings[i].name = e.target.value; })} />
                 <input className="input w-40" value={b.dateLabel} placeholder="2/19 · 2/26" aria-label="날짜" onChange={(e) => update((d) => { d.bookings[i].dateLabel = e.target.value; })} />
                 <button type="button" className="text-xs text-red-700 underline" onClick={() => update((d) => { d.bookings.splice(i, 1); })}>
                   삭제
@@ -93,7 +93,7 @@ export default function BookingsTab({ state, update, secrets, setSecrets }: Prop
           🔒 민감정보 — 예약번호·PNR·확인번호·탑승객 영문명·전화 ({Object.keys(secrets).filter((k) => Object.values(secrets[k] ?? {}).some(Boolean)).length}건 입력됨)
         </summary>
         <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
-          이 칸은 <b>booking_secrets</b>에 해당하는 별도 저장소에만 들어가요. 공개 페이지·인포그래픽·발행 스냅샷은 이 값을 아예 읽지 않습니다. (브라우저에서는 일반 상태와 다른 localStorage 키에 저장돼요)
+          이 칸의 내용은 <b>따로 분리된 저장소</b>에만 들어가요. 공유 페이지·동선 지도 이미지·여행기에는 절대 나가지 않아요. (브라우저에서도 일반 내용과 다른 곳에 저장돼요)
         </p>
         <div className="mt-3 space-y-3">
           {state.bookings.map((b) => {

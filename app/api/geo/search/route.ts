@@ -1,16 +1,18 @@
 import { NextResponse } from "next/server";
 import { getD1 } from "@/lib/db";
-import { normalizeQuery, pickProvider, type GeoPlace } from "@/lib/geo";
+import { GEO_USER_AGENT, normalizeQuery, searchPlaces, type GeoPlace } from "@/lib/geo";
 
 export const dynamic = "force-dynamic";
 
 const CACHE_TTL_MS = 7 * 24 * 3600 * 1000;
 const WINDOW_MS = 60_000;
 const MAX_PER_WINDOW = 30;
+/** Nominatim 사용 정책: 초당 1회 이하 — 전역 마지막 호출 시각 기준으로 간격을 둔다 */
+const NOMINATIM_MIN_GAP_MS = 1100;
 
-// 간단한 인메모리 레이트리밋 + Nominatim 예의(초당 1회 이하)용 마지막 호출 시각
+// 간단한 인메모리 레이트리밋 + Nominatim 예의용 마지막 호출 시각
 const hits = new Map<string, number[]>();
-let lastUpstreamAt = 0;
+let lastNominatimAt = 0;
 
 function rateLimited(key: string): boolean {
   const now = Date.now();
@@ -37,7 +39,29 @@ async function getEnv(): Promise<Record<string, unknown> | undefined> {
   }
 }
 
-/** GET /api/geo/search?q=...&near=lat,lng — 무료 OSM(Nominatim) 프록시 + D1 캐시 + 레이트리밋 */
+/** 업스트림 fetch 래퍼 — User-Agent 강제 + 요청 타임아웃 + Nominatim 초당 1회 간격 */
+function politeFetch(): typeof fetch {
+  const wrapped = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    const url = String(input instanceof Request ? input.url : input);
+    const headers = new Headers(init?.headers);
+    if (!headers.has("User-Agent")) headers.set("User-Agent", GEO_USER_AGENT);
+    if (url.includes("nominatim.openstreetmap.org")) {
+      const wait = NOMINATIM_MIN_GAP_MS - (Date.now() - lastNominatimAt);
+      if (wait > 0) await new Promise((r) => setTimeout(r, Math.min(wait, NOMINATIM_MIN_GAP_MS)));
+      lastNominatimAt = Date.now();
+    }
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5000);
+    try {
+      return await fetch(input, { ...init, headers, signal: ctrl.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  return wrapped as unknown as typeof fetch;
+}
+
+/** GET /api/geo/search?q=...&near=lat,lng — 무료 멀티 프로바이더(Photon·Nominatim·Open-Meteo) 한글 최적화 검색 + D1 캐시 + 레이트리밋 */
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const q = (url.searchParams.get("q") ?? "").trim().slice(0, 120);
@@ -52,7 +76,8 @@ export async function GET(req: Request) {
     if (Number.isFinite(lat) && Number.isFinite(lng)) near = { lat, lng };
   }
   const limit = Math.min(8, Math.max(1, Number(url.searchParams.get("limit")) || 6));
-  const cacheKey = `s:${normalizeQuery(q)}:${near ? `${near.lat.toFixed(1)},${near.lng.toFixed(1)}` : "-"}:${limit}`;
+  // V3: 검색 엔진·별칭이 바뀌었으므로 캐시 키 접두사를 올려 예전(부정확) 캐시를 쓰지 않는다
+  const cacheKey = `s3:${normalizeQuery(q)}:${near ? `${near.lat.toFixed(1)},${near.lng.toFixed(1)}` : "-"}:${limit}`;
   const db = await getD1();
   const nowIso = new Date().toISOString();
 
@@ -69,13 +94,8 @@ export async function GET(req: Request) {
   }
 
   const env = await getEnv();
-  const provider = pickProvider(env);
-  // Nominatim 사용 정책: 초당 1회 이하
-  const wait = 1100 - (Date.now() - lastUpstreamAt);
-  if (provider.name === "osm" && wait > 0) await new Promise((r) => setTimeout(r, Math.min(wait, 1200)));
-  lastUpstreamAt = Date.now();
   try {
-    const results = (await provider.search(q, { near, limit })).slice(0, limit);
+    const { results, provider } = await searchPlaces(q, { near, limit }, env, politeFetch());
     if (db && results.length > 0) {
       const expires = new Date(Date.now() + CACHE_TTL_MS).toISOString();
       await db
@@ -87,7 +107,7 @@ export async function GET(req: Request) {
         .run()
         .catch(() => undefined);
     }
-    return NextResponse.json({ ok: true, results, cached: false, provider: provider.name });
+    return NextResponse.json({ ok: true, results, cached: false, provider });
   } catch {
     return NextResponse.json({ ok: false, error: "upstream_failed", results: [] }, { status: 502 });
   }

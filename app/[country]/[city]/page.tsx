@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DEMO_CITY, DEMO_COUNTRY, getDemoTrip } from "@/lib/data/trip";
 import { buildHub } from "@/lib/public/build";
-import { shortDate, weekdayKo } from "@/lib/format";
+import { shortDate } from "@/lib/format";
 
 interface Params {
   country: string;
@@ -55,7 +55,7 @@ export default async function CityIndexPage({ params }: { params: Promise<Params
                 <span className="rounded-full bg-[var(--paper)] px-2 py-0.5 text-xs font-bold">#{t.no}</span>
                 <b>{t.no}일차</b>
                 <span>{t.title}</span>
-                <span className="ml-auto text-xs" style={{ color: "var(--muted)" }}>{shortDate(t.date)} ({weekdayKo(t.date)})</span>
+                <span className="ml-auto text-xs" style={{ color: "var(--muted)" }}>{shortDate(t.date)}</span>
               </a>
             </li>
           ))}

@@ -55,8 +55,8 @@ export default async function SharedTripPage({ params }: { params: Promise<{ tok
         <span>공유된 여행 계획 · 읽기 전용</span>
       </header>
 
-      <section className="mt-4">
-        <p className="text-xs font-extrabold tracking-[0.16em]" style={{ color: "var(--coral)" }}>SHARED TRIP · ONE-PAGE PLAN</p>
+      <section className="mt-5">
+        <p className="text-xs font-extrabold tracking-wide" style={{ color: "var(--coral)" }}>공유된 여행 계획 · 한 페이지</p>
         <h1 className="mt-1 font-serif text-3xl font-extrabold leading-tight tracking-tight md:text-4xl">{view.title}</h1>
         <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>
           {longDate(view.startDate)} ~ {longDate(view.endDate)} · {nights}박 {view.daysCount}일 · {view.travelers}인
@@ -246,7 +246,7 @@ export default async function SharedTripPage({ params }: { params: Promise<{ tok
       ) : null}
 
       <footer className="mt-10 border-t border-[var(--line)] pt-4 text-xs" style={{ color: "var(--muted)" }}>
-        <p>이 페이지는 공유 링크로만 볼 수 있고 검색에 노출되지 않아요. 예약번호·연락처·개인 메모·지출 내역은 자동으로 제외됐어요.</p>
+        <p>이 페이지는 공유 링크로만 볼 수 있고 검색에 노출되지 않아요. 예약번호·연락처·개인 메모·지출 내역은 자동으로 빠졌어요.</p>
         <p className="mt-1"><a href="/" className="underline">트립모아에서 내 여행 설계하기 →</a></p>
       </footer>
     </main>

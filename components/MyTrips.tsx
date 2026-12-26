@@ -21,6 +21,15 @@ function plusDays(iso: string, n: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** "2026-12-26T15:00:00" (UTC) → "12-27 00:00" (한국 시간) */
+function kstDateTime(iso: string): string {
+  const s = iso.endsWith("Z") || /[+-]\d\d:?\d\d$/.test(iso) ? iso : `${iso.replace(" ", "T")}Z`;
+  const d = new Date(s);
+  if (Number.isNaN(d.getTime())) return iso.slice(0, 16).replace("T", " ");
+  const k = new Date(d.getTime() + 9 * 3600 * 1000);
+  return k.toISOString().slice(5, 16).replace("T", " ");
+}
+
 export default function MyTrips() {
   const router = useRouter();
   const [profile, setProfile] = useState<ProfileLite | null>(null);
@@ -142,7 +151,7 @@ export default function MyTrips() {
         <div className="card p-4 md:p-5">
           <h1 className="font-serif text-2xl font-extrabold">내 여행 설계하기</h1>
           <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>
-            여행 제목과 기간을 넣으면 날짜만큼 일차가 생겨요. 만든 뒤 한 페이지(한눈에)에서 지도 검색으로 장소를 추가하고, 비용·예약·체크리스트를 채우면 돼요.
+            여행 제목과 기간을 넣으면 날짜만큼 일차가 생겨요. 만든 뒤 지도에서 장소를 검색해 일정을 넣고, 비용·준비·여행기를 차례로 채우면 돼요.
           </p>
           <form className="mt-3 grid gap-2 sm:grid-cols-2" onSubmit={create}>
             <label className="text-xs sm:col-span-2">
@@ -182,15 +191,15 @@ export default function MyTrips() {
             <button type="button" className="btn-ghost text-xs" disabled={busy} onClick={() => void startDemo()} data-testid="start-demo">
               샘플 “멜버른 7박 8일” 복사해서 시작
             </button>
-            <span>· 비용 0원, 무료 지도(OpenStreetMap)</span>
+            <span>· 무료 · 로그인 없이 바로</span>
           </div>
         </div>
 
         {/* 게스트 프로필 */}
         <div className="card p-4 md:p-5">
-          <h2 className="font-serif text-xl font-extrabold">내 프로필 (로그인 없이 시작)</h2>
+          <h2 className="font-serif text-xl font-extrabold">내 프로필 (선택)</h2>
           <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>
-            지금 이 브라우저에 자동으로 생긴 <b>게스트 세션</b>으로 내 여행이 저장돼요. 비밀번호가 없어서 바로 쓸 수 있고, 핸들·이메일은 나중에 내 여행을 알아보기 쉽게 적어 두는 식별 정보예요(어디에도 공개되지 않아요).
+            로그인 없이 이 브라우저에 내 여행이 자동으로 저장돼요. 핸들·이메일은 내가 알아보기 쉽게 적어 두는 메모예요. 어디에도 공개되지 않아요.
           </p>
           {profile ? (
             <form className="mt-3 grid gap-2 sm:grid-cols-2" onSubmit={saveProfile}>
@@ -208,7 +217,7 @@ export default function MyTrips() {
               </label>
               <div className="flex items-center gap-2 sm:col-span-2">
                 <button type="submit" className="btn-ghost text-sm" disabled={busy}>프로필 저장</button>
-                <span className="text-[11px]" style={{ color: "var(--muted)" }}>세션 ID: <code>{profile.id.slice(0, 10)}…</code> · 다른 기기에서도 이어서 쓰는 로그인은 다음 차수</span>
+                <span className="text-[11px]" style={{ color: "var(--muted)" }}>지금 쓰는 브라우저에만 저장돼요</span>
               </div>
             </form>
           ) : (
@@ -252,7 +261,7 @@ export default function MyTrips() {
                   <p className="mt-2 text-sm">
                     계획 <b>{formatManwon(t.planKrw)}</b> · 지출 <b>{formatKrw(t.spentKrw)}</b>
                   </p>
-                  <p className="mt-1 text-[11px]" style={{ color: "var(--muted)" }}>최근 수정 {t.updatedAt.slice(0, 16).replace("T", " ")} UTC</p>
+                  <p className="mt-1 text-[11px]" style={{ color: "var(--muted)" }}>최근 수정 {kstDateTime(t.updatedAt)}</p>
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     <a href={`/app/trips/${t.id}`} className="btn-primary px-3 py-1.5 text-xs">플래너 열기</a>
                     <a href={`/app/trips/${t.id}?tab=share`} className="btn-ghost px-3 py-1.5 text-xs">{t.shareEnabled ? "공유 중" : "공유"}</a>

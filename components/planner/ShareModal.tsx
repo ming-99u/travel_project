@@ -1,0 +1,84 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import type { TripState } from "@/lib/types";
+import ShareTab, { type ShareState } from "@/components/planner/ShareTab";
+import InfographicStudio from "@/components/InfographicStudio";
+
+interface Props {
+  open: boolean;
+  onClose: () => void;
+  tripId: string;
+  tripSlug: string;
+  share: ShareState;
+  onChange: (next: ShareState) => void;
+  state: TripState;
+  update: (mutator: (draft: TripState) => void) => void;
+}
+
+/** 공유 모달 — 여행 전체 공유 ON/OFF + 링크 복사 + 개인정보 자동 숨김 안내 + 동선 지도 이미지로 저장 */
+export default function ShareModal({ open, onClose, tripId, tripSlug, share, onChange, state, update }: Props) {
+  const [showImage, setShowImage] = useState(false);
+
+  useEffect(() => {
+    if (!open) {
+      setShowImage(false);
+      return;
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-3 md:p-6"
+      role="dialog"
+      aria-modal="true"
+      aria-label="여행 공유"
+      data-testid="share-modal"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="w-full max-w-3xl rounded-3xl border border-[var(--line)] bg-[var(--paper)] p-4 shadow-2xl md:p-6">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h2 className="font-serif text-2xl font-extrabold tracking-tight">공유</h2>
+          <button type="button" className="btn-ghost px-3 py-1.5 text-sm" onClick={onClose} data-testid="share-close">
+            닫기
+          </button>
+        </div>
+
+        <ShareTab tripId={tripId} tripSlug={tripSlug} share={share} onChange={onChange} />
+
+        <section className="card mt-4 p-4 md:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="font-serif text-xl font-extrabold">동선 지도 이미지로 저장</h3>
+              <p className="mt-0.5 text-xs" style={{ color: "var(--muted)" }}>
+                여행 동선을 카드 이미지(PNG)로 저장해 공유할 수 있어요. 예약번호·지출 금액은 들어가지 않아요.
+              </p>
+            </div>
+            <button type="button" className="btn-ghost text-sm" onClick={() => setShowImage((v) => !v)} data-testid="share-image-toggle" aria-expanded={showImage}>
+              {showImage ? "접기" : "동선 지도 열기"}
+            </button>
+          </div>
+          {showImage ? (
+            <div className="mt-4" data-testid="share-infographic">
+              <InfographicStudio state={state} update={update} />
+            </div>
+          ) : null}
+        </section>
+      </div>
+    </div>
+  );
+}

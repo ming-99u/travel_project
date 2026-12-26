@@ -8,7 +8,7 @@ export default function StaysTab({ state, update }: TabProps) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm" style={{ color: "var(--muted)" }}>
-          숙소 이름의 원래 표기(<b>비공개</b>)와 공개 글에 보여 줄 별칭을 나눠 둬요. 공개 표·허브에는 <b>공개</b>로 체크한 숙소의 별칭만 나갑니다.
+          머무는 숙소와 체크인·체크아웃을 적어 두면 일차별 칩에 숙소가 함께 보여요. ‘공유 표에 포함’을 켜고 <b>공개 별칭</b>을 넣으면 공유 페이지에는 그 이름만 보여요(실제 이름·메모는 나만 봐요).
         </p>
         <button
           type="button"
@@ -63,8 +63,8 @@ export default function StaysTab({ state, update }: TabProps) {
                 <span className="label">숙소 이름 (비공개)</span>
                 <input className="input mt-1" value={s.namePrivate} onChange={(e) => update((d) => { d.stays[i].namePrivate = e.target.value; })} />
               </label>
-              <div className="grid grid-cols-3 gap-2">
-                <label className="col-span-3 text-xs">
+              <div className="grid grid-cols-2 gap-2">
+                <label className="col-span-2 text-xs">
                   <span className="label">기간 표기</span>
                   <input className="input mt-1" value={s.period} placeholder="2/19 → 2/22" onChange={(e) => update((d) => { d.stays[i].period = e.target.value; })} />
                 </label>
@@ -111,8 +111,10 @@ export default function StaysTab({ state, update }: TabProps) {
               </label>
             </div>
 
-            <div className="mt-3 rounded-xl bg-[var(--paper)] p-3">
-              <p className="text-xs font-bold">공개 표에 보여 줄 내용</p>
+            <details className="mt-3 rounded-xl bg-[var(--paper)] p-3">
+              <summary className="cursor-pointer text-xs font-bold">
+                공유 페이지에 보여 줄 내용{s.namePublic ? ` · ${s.namePublic}` : " (비어 있음)"}
+              </summary>
               <div className="mt-2 grid gap-2">
                 <label className="text-xs">
                   <span className="label">공개 별칭</span>
@@ -132,7 +134,7 @@ export default function StaysTab({ state, update }: TabProps) {
                   <input className="input mt-1" value={s.publicNote} onChange={(e) => update((d) => { d.stays[i].publicNote = e.target.value; })} />
                 </label>
               </div>
-            </div>
+            </details>
           </article>
         ))}
       </div>
