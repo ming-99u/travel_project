@@ -1,0 +1,40 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // 여행 플래너 → 동선지도 인포그래픽 · 날짜별 여행기 시리즈 블로그
+  // 도메인 목표: travel.mmiinngg.com (Cloudflare DNS·커스텀 도메인 연결은 배포 후 대시보드에서 한다)
+  "name": "travel-project",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": {
+    "logs": { "enabled": true, "head_sampling_rate": 1, "invocation_logs": true, "persist": true }
+  },
+  // D1 — db/migrations/0001_init.sql 로 스키마를 만든다.
+  // database_id 는 `npx wrangler d1 create travel-project-db` 결과로 바꾼다 (README 3장).
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "travel-project-db",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "db/migrations"
+    }
+  ],
+  // 사진·인포그래픽 PNG 저장용 R2 (README 4장). 지금은 바인딩만 예약해 둔다.
+  "r2_buckets": [
+    { "binding": "MEDIA_PUBLIC", "bucket_name": "travel-project-media" },
+    { "binding": "MEDIA_PRIVATE", "bucket_name": "travel-project-private" }
+  ],
+  // 공개 변수(비밀 아님). Google Maps 브라우저 키는 HTTP 리퍼러로 제한해서 넣는다.
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://travel.mmiinngg.com"
+  },
+  "env": {
+    "preview": {
+      "name": "travel-project-preview",
+      "vars": {
+        "NEXT_PUBLIC_SITE_URL": "https://travel-project-preview.ming-99u.workers.dev"
+      }
+    }
+  }
+}

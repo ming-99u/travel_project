@@ -1,0 +1,1767 @@
+{
+ "schema": 1,
+ "trip": {
+  "id": "melbourne-2027",
+  "slug": "melbourne-2027-7n8d",
+  "handle": "demo",
+  "title": "멜버른 7박 8일",
+  "subtitle": "2인 여행 · 귀국 02.27 토",
+  "startDate": "2027-02-19",
+  "endDate": "2027-02-26",
+  "timezone": "Australia/Melbourne",
+  "tagline": "바다와 숲은 충분히. 이동 사이에는 여유를.",
+  "note": "모든 일정 시각은 현지 시각. 이동 시각은 계획용 추정이며 교통·날씨·예약편에 따라 달라짐.",
+  "budgetNote": "참고값: SkyBus 성인 왕복 A$43.40 (2인 A$86.80) · 퍼핑 빌리 왕복 2인 A$132 · ETA 수수료 2인 A$40",
+  "privateMemo": "",
+  "country": {
+   "slug": "au",
+   "name": "호주",
+   "code": "au"
+  },
+  "city": {
+   "slug": "melbourne",
+   "name": "멜버른"
+  },
+  "status": "planning",
+  "visibility": "public"
+ },
+ "fx": {
+  "AUD": 900
+ },
+ "days": [
+  {
+   "id": "d1",
+   "no": 1,
+   "date": "2027-02-19",
+   "title": "공항에서 호텔까지",
+   "summary": "인천 출발 · 멜버른 밤 도착",
+   "route": "인천 → 멜버른 공항 → 호텔",
+   "stay": "멜버른",
+   "food": "",
+   "intro": "저녁 비행기라 공항에 도착하면 밤이에요. 호텔에 짐만 풀고 바로 쉬는 날.",
+   "items": [
+    {
+     "id": "i11",
+     "time": "08:00",
+     "text": "인천 출발 KE409",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i12",
+     "time": "20:30",
+     "text": "멜버른 공항 도착 예정",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i13",
+     "time": "21:30~22:30",
+     "text": "입국·수하물 수령 후 SkyBus 또는 택시",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i14",
+     "time": "22:30~23:30",
+     "text": "호텔 도착 · 체크인 · 휴식",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    }
+   ],
+   "tips": [
+    {
+     "id": "t11",
+     "title": "도착 당일은 쉬기",
+     "text": "사우스뱅크 야경은 제외. 장보기는 여력이 있을 때만. 늦은 체크인·키 수령 방법을 먼저 확보. 항공 시각은 최종 발권 내역 기준.",
+     "isPublic": true
+    }
+   ]
+  },
+  {
+   "id": "d7",
+   "no": 2,
+   "date": "2027-02-20",
+   "title": "펭귄을 만나는 긴 하루",
+   "summary": "브라이튼 포함 필립 아일랜드 투어",
+   "route": "시내 픽업 → 브라이튼 → 필립 아일랜드 → 노비스 → 펭귄 퍼레이드 → 시내",
+   "stay": "멜버른",
+   "food": "Cumulus Inc. 아침 / 투어 중 저녁",
+   "intro": "필립 아일랜드 투어를 하루 종일 다녀오는 날. 오전은 일부러 비워 뒀어요.",
+   "items": [
+    {
+     "id": "i71",
+     "time": "09:00~10:00",
+     "text": "늦잠 후 아침 · Cumulus Inc. 등",
+     "note": "전날 밤 도착이라 오전은 천천히",
+     "publicNote": "전날 밤 도착이라 오전은 천천히",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i72",
+     "time": "픽업 15~20분 전",
+     "text": "지정 픽업 장소 도착",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i73",
+     "time": "11:30 전후",
+     "text": "투어 출발",
+     "note": "실제 상품에 따라 달라짐",
+     "publicNote": "실제 상품에 따라 달라짐",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i74",
+     "time": "오후",
+     "text": "브라이튼 비치 박스 및 투어별 경유지",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i75",
+     "time": "해 지기 전",
+     "text": "노비스 산책 · 이른 저녁",
+     "note": "노비스 센터·카페는 폐쇄 안내 → 저녁은 다른 곳에서",
+     "publicNote": "노비스 센터·카페는 폐쇄 안내 → 저녁은 다른 곳에서",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i76",
+     "time": "펭귄 1시간 전",
+     "text": "입장 · 좌석 이동",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i77",
+     "time": "일몰 무렵 이후",
+     "text": "펭귄 관람 · 보드워크 이동",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i78",
+     "time": "밤 늦게",
+     "text": "시내 복귀",
+     "note": "자정 전후까지 늦어질 수 있음",
+     "publicNote": "자정 전후까지 늦어질 수 있음",
+     "done": false,
+     "isPublic": true
+    }
+   ],
+   "tips": [
+    {
+     "id": "t71",
+     "title": "19:30은 펭귄 고정 시간이 아님",
+     "text": "펭귄은 일몰 무렵 올라옴. 예상 도착 1시간 전 입장 권고.",
+     "isPublic": true
+    },
+    {
+     "id": "t72",
+     "title": "오전은 비워 두기",
+     "text": "동물원 추가 제외. 점심 예약을 투어 출발과 겹치게 잡지 말고 아침으로.",
+     "isPublic": true
+    },
+    {
+     "id": "t73",
+     "title": "준비물",
+     "text": "겉옷·바람막이·편한 신발·보조배터리 / 촬영 제한 준수 / 입장권 포함 투어면 펭귄 티켓 별도 구매 금지",
+     "isPublic": true
+    },
+    {
+     "id": "t74",
+     "title": "왜 2/20로 옮겼나",
+     "text": "마지막 밤(2/25)을 고급 호텔에서 온전히 즐기기 위해 귀가가 늦는 펭귄 투어를 앞으로 옮김. 세인트 킬다 축제(2/20~21)는 2/21에 그대로.",
+     "isPublic": true
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "no": 3,
+   "date": "2027-02-21",
+   "title": "시장과 축제, 선택해서 즐기기",
+   "summary": "사우스 멜버른 마켓 · 세인트 킬다",
+   "route": "사우스 멜버른 마켓 → 선택 산책 → 세인트 킬다 → 시내",
+   "stay": "멜버른",
+   "food": "시장 딤섬·굴 등 / 세인트 킬다 Flour Child 또는 The Prince (축제 당일 대기 확인)",
+   "intro": "일요일이라 마켓과 세인트 킬다 축제 중에 기분 따라 고르기로 했어요.",
+   "items": [
+    {
+     "id": "i31",
+     "time": "10:00~11:30",
+     "text": "사우스 멜버른 마켓 브런치",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i32",
+     "time": "12:00~13:30",
+     "text": "선택: 왕립 식물원 짧은 산책 또는 카페·휴식",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i33",
+     "time": "14:30~15:00",
+     "text": "세인트 킬다 이동",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i34",
+     "time": "15:00~18:00",
+     "text": "축제·해변 구경 · 이른 저녁",
+     "note": "세인트 킬다 축제 2027.02.20~21",
+     "publicNote": "세인트 킬다 축제 2027.02.20~21",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i35",
+     "time": "18:30~19:30",
+     "text": "피로도에 따라 시내 복귀",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i36",
+     "time": "저녁",
+     "text": "물·아침거리·오션로드 간식 준비 · 일찍 취침",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    }
+   ],
+   "tips": [
+    {
+     "id": "t31",
+     "title": "축제 중심으로 갈 때",
+     "text": "일요일은 축제 분위기를 즐기는 날. 식물원·전쟁기념관을 모두 길게 보려 하지 않기.",
+     "isPublic": true
+    },
+    {
+     "id": "t32",
+     "title": "조용한 산책이 좋을 때",
+     "text": "식물원에 시간을 더 쓰고 축제는 짧게 보거나 생략.",
+     "isPublic": true
+    },
+    {
+     "id": "t33",
+     "title": "원안에서 덜어낸 부분",
+     "text": "루나 파크·앨버트 파크 제외. 피어 일몰은 다음 날 운전 컨디션이 괜찮을 때만.",
+     "isPublic": true
+    },
+    {
+     "id": "t34",
+     "title": "오늘 확인할 것",
+     "text": "축제 교통통제·임시 트램 정류장 / 장보기는 축제 전 또는 귀가 즉시 / 렌터카 지점까지 이동 방법 / 보냉 필요한 식재료 고려",
+     "isPublic": true
+    }
+   ]
+  },
+  {
+   "id": "d4",
+   "no": 4,
+   "date": "2027-02-22",
+   "title": "해안도로와 짧은 숲 산책",
+   "summary": "해안도로 · 숲 산책 · 12사도",
+   "route": "멜버른 → 메모리얼 아치 → 론 → 케넷 리버 → 아폴로 베이 → 메이츠 레스트 → 포트 캠벨 → 12사도",
+   "stay": "포트 캠벨",
+   "food": "론 점심 / 포트 캠벨 12 Rocks 이른 저녁 (예약·포장 가능 여부 확인)",
+   "intro": "렌터카를 빌려 그레이트오션로드로 내려가는 날. 점심은 론에서.",
+   "items": [
+    {
+     "id": "i41",
+     "time": "07:30~08:00",
+     "text": "Hertz Franklin 지점 인수 · 차량 확인",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i42",
+     "time": "08:00~08:30",
+     "text": "멜버른 출발 목표",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i43",
+     "time": "오전",
+     "text": "메모리얼 아치 사진 · 론 해변 산책",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i44",
+     "time": "11:30 전후",
+     "text": "론에서 이른 점심",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i45",
+     "time": "오후 초반",
+     "text": "케넷 리버 짧게 관찰 → 아폴로 베이 휴식·주유",
+     "note": "야생 코알라 관찰은 보장되지 않음",
+     "publicNote": "야생 코알라 관찰은 보장되지 않음",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i46",
+     "time": "오후",
+     "text": "메이츠 레스트 숲 산책 약 30분",
+     "note": "약 800m 완만한 코스",
+     "publicNote": "약 800m 완만한 코스",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i47",
+     "time": "17:00 전후",
+     "text": "포트 캠벨 체크인",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i48",
+     "time": "17:30~18:00",
+     "text": "이른 저녁 또는 포장 식사",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i49",
+     "time": "18:30~19:00",
+     "text": "예약된 도착 시간에 맞춰 12사도 방문",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    }
+   ],
+   "tips": [
+    {
+     "id": "t41",
+     "title": "12사도는 ‘예약 시간에 도착’",
+     "text": "현재 안내: 센터 08:00~20:00, 마지막 도착 19:00, 주차장 06:00~21:00. 도착 슬롯보다 늦지 않도록 저녁을 먼저.",
+     "isPublic": true
+    },
+    {
+     "id": "t42",
+     "title": "정차를 줄여야 여유가 생김",
+     "text": "토키·벨스 비치 제외. 케이프 오트웨이 등대·오트웨이 플라이 제외. 지연 시 생략 순서: 케넷 리버 → 메이츠 레스트. 일몰 후 귀가는 서두르지 않기.",
+     "isPublic": true
+    }
+   ]
+  },
+  {
+   "id": "d5",
+   "no": 5,
+   "date": "2027-02-23",
+   "title": "해안 절경을 보고 내륙으로 복귀",
+   "summary": "해안 명소 · 내륙길 복귀",
+   "route": "포트 캠벨 → 런던 브리지 → 로크 아드 고지 → 깁슨 스텝스(선택) → 콜락 → 멜버른",
+   "stay": "멜버른",
+   "food": "콜락 Lake View Cafe 후보 / 숙소 저녁",
+   "intro": "해안 절경을 마저 보고 콜락을 거쳐 시내로 돌아옵니다. 렌터카는 4시에 반납.",
+   "items": [
+    {
+     "id": "i51",
+     "time": "08:00",
+     "text": "아침 · 체크아웃",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i52",
+     "time": "08:30~09:10",
+     "text": "런던 브리지 전망",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i53",
+     "time": "09:40~10:30",
+     "text": "로크 아드 고지 산책",
+     "note": "해변 접근 2026.10 재개방 발표 · 최신 공지 우선",
+     "publicNote": "해변 접근 2026.10 재개방 발표 · 최신 공지 우선",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i54",
+     "time": "10:45~11:15",
+     "text": "선택: 깁슨 스텝스",
+     "note": "개방·파도 상태에 따라 생략",
+     "publicNote": "개방·파도 상태에 따라 생략",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i55",
+     "time": "11:15~11:30",
+     "text": "해안 관광 종료 · 내륙길 출발",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i56",
+     "time": "13:00 전후",
+     "text": "콜락에서 간단한 점심 · 늦으면 포장",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i57",
+     "time": "15:00~15:30",
+     "text": "시내 도착 · 짐 내리기·주유",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i58",
+     "time": "16:00",
+     "text": "렌터카 반납 목표",
+     "note": "Hertz Franklin 평일 07:30~17:00",
+     "publicNote": "Hertz Franklin 평일 07:30~17:00",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i59",
+     "time": "저녁",
+     "text": "장보기 · 숙소에서 식사 · 휴식",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    }
+   ],
+   "tips": [
+    {
+     "id": "t51",
+     "title": "추가 명소는 ‘더하기’ 대신 ‘교체’",
+     "text": "그로토를 보려면 깁슨 스텝스를 빼기. 베이 오브 아일랜즈·헬리콥터 추가 시 반납 여유가 줄어듦. 주유소·반납장 위치를 전날 저장.",
+     "isPublic": true
+    },
+    {
+     "id": "t52",
+     "title": "반납 체크",
+     "text": "반납 직전 연료·차량 사진·주행거리 촬영 / 반납 증빙 보관 / 지연 시 관광부터 줄이고 지점에 연락",
+     "isPublic": true
+    }
+   ]
+  },
+  {
+   "id": "d6",
+   "no": 6,
+   "date": "2027-02-24",
+   "title": "퍼핑 빌리와 수요일 야시장",
+   "summary": "퍼핑 빌리 · 서머 나이트 마켓",
+   "route": "시내 전철 → 벨그레이브 → 퍼핑 빌리 → 레이크사이드 → 벨그레이브 → 호텔 → 야시장",
+   "stay": "멜버른",
+   "food": "레이크사이드 도시락 / 서머 나이트 마켓",
+   "intro": "퍼핑 빌리 기차를 타고 레이크사이드까지. 저녁에는 퀸 빅토리아 야시장.",
+   "items": [
+    {
+     "id": "i61",
+     "time": "07:00~07:15",
+     "text": "시내에서 출발 가능한 전철편 선택",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i62",
+     "time": "08:40~09:00",
+     "text": "벨그레이브 도착 · 퍼핑 빌리 승차장 이동",
+     "note": "전철역과 승차장은 다름",
+     "publicNote": "전철역과 승차장은 다름",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i63",
+     "time": "09:00까지",
+     "text": "10시 출발 열차 체크인",
+     "note": "체크인 60분 전, 마감 30분 전",
+     "publicNote": "체크인 60분 전, 마감 30분 전",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i64",
+     "time": "10:00",
+     "text": "Belgrave → Lakeside 출발",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i65",
+     "time": "11:00 전후",
+     "text": "레이크사이드 도착 · 산책·점심",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i66",
+     "time": "예약된 귀편",
+     "text": "Lakeside → Belgrave 탑승",
+     "note": "게시 시간표상 13:20 벨그레이브 복귀 조합",
+     "publicNote": "게시 시간표상 13:20 벨그레이브 복귀 조합",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i67",
+     "time": "15:00~16:00",
+     "text": "시내 복귀 · 호텔 휴식",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i68",
+     "time": "17:30 이후",
+     "text": "퀸 빅토리아 서머 나이트 마켓",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    }
+   ],
+   "tips": [
+    {
+     "id": "t61",
+     "title": "예약 시 선택할 상품",
+     "text": "Belgrave → Lakeside RETURN / 성인 2명 / 2027.02.24 / 오전 10시 전후. Lakeside 출발·편도 상품과 혼동 금지.",
+     "isPublic": true
+    },
+    {
+     "id": "t62",
+     "title": "오늘 확인할 것",
+     "text": "전철 공사·대체버스 / 왕복 티켓·QR 오프라인 저장 / 귀편 시간 맞춰 산책 종료 / 스카이하이·사사프라스는 제외",
+     "isPublic": true
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "no": 7,
+   "date": "2027-02-25",
+   "title": "시내 산책 후 고급 호텔 체크인",
+   "summary": "마켓 · 골목 산책 · 고급 호텔에서 저녁",
+   "route": "기존 숙소 체크아웃 → 고급 호텔에 짐 맡기기 → 퀸 빅토리아 마켓 → 주립도서관 → 블록 아케이드 → 호시어 레인 → 호텔 체크인",
+   "stay": "고급 호텔",
+   "food": "퀸 빅토리아 마켓 / The Tea Rooms 1892 / 저녁은 호텔 레스토랑·룸서비스 또는 차이나타운",
+   "intro": "마켓과 골목을 천천히 걷고, 오후부터는 마지막 1박을 위해 예약한 호텔에서 쉬어요.",
+   "items": [
+    {
+     "id": "i21",
+     "time": "09:00",
+     "text": "기존 숙소 체크아웃 · 고급 호텔로 짐 이동",
+     "note": "체크인 전 짐 먼저 맡기기",
+     "publicNote": "체크인 전 짐 먼저 맡기기",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i22",
+     "time": "09:30",
+     "text": "퀸 빅토리아 마켓 · 아침 겸 간식",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i23",
+     "time": "11:00",
+     "text": "빅토리아 주립도서관",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i24",
+     "time": "12:00",
+     "text": "블록 아케이드 · 점심",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i25",
+     "time": "13:30",
+     "text": "호시어 레인 · 플린더스역",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i26",
+     "time": "15:00",
+     "text": "고급 호텔 체크인",
+     "note": "얼리 체크인 되면 더 일찍",
+     "publicNote": "얼리 체크인 되면 더 일찍",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i27",
+     "time": "15:30~18:00",
+     "text": "호텔 즐기기",
+     "note": "수영장·스파·라운지·창가에서 쉬기",
+     "publicNote": "수영장·스파·라운지·창가에서 쉬기",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i28",
+     "time": "18:30",
+     "text": "저녁",
+     "note": "호텔 레스토랑, 룸서비스 또는 차이나타운",
+     "publicNote": "호텔 레스토랑, 룸서비스 또는 차이나타운",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i29",
+     "time": "저녁 선택",
+     "text": "야라강변 야경 산책",
+     "note": "체력이 남으면",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    }
+   ],
+   "tips": [
+    {
+     "id": "t21",
+     "title": "오늘의 목적",
+     "text": "관광은 오후 3시 전에 끝내고, 나머지 시간은 호텔에서 보내기. 스카이덱은 날씨 좋고 여력이 있을 때만.",
+     "isPublic": true
+    }
+   ]
+  },
+  {
+   "id": "d8",
+   "no": 8,
+   "date": "2027-02-26",
+   "title": "호텔 조식 먹고 느긋하게 퇴실",
+   "summary": "호텔 조식 · 레이트 체크아웃 · 기념품 한 곳 · 밤 출국",
+   "route": "고급 호텔 → 기념품 한 곳 → 카페·휴식 → 서던 크로스역 → 공항",
+   "stay": "기내",
+   "food": "호텔 조식 / 공항에서 가벼운 저녁",
+   "intro": "조식 먹고 호텔 시설을 즐긴 뒤 밤 비행기로 출국하는 날.",
+   "items": [
+    {
+     "id": "i81",
+     "time": "08:00~09:30",
+     "text": "호텔 조식 천천히",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i82",
+     "time": "09:30~11:30",
+     "text": "수영장·스파 또는 객실에서 쉬기",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i83",
+     "time": "12:00",
+     "text": "레이트 체크아웃 · 짐 보관",
+     "note": "레이트 체크아웃 시간은 호텔에 미리 요청",
+     "publicNote": "레이트 체크아웃 시간은 호텔에 미리 요청",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i84",
+     "time": "12:30~14:00",
+     "text": "기념품 쇼핑 한 곳만",
+     "note": "퀸 빅토리아 마켓 또는 엠포리엄 중 택1 · TRS 영수증 챙기기",
+     "publicNote": "퀸 빅토리아 마켓 또는 엠포리엄 중 택1 · TRS 영수증 챙기기",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i85",
+     "time": "14:00~16:00",
+     "text": "카페 · 야라강변 산책",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i86",
+     "time": "16:30",
+     "text": "호텔에서 짐 찾기 · 출국 준비",
+     "note": "",
+     "publicNote": "",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i87",
+     "time": "17:00~17:30",
+     "text": "서던 크로스역 SkyBus 탑승",
+     "note": "금요일 퇴근길 고려해 일찍",
+     "publicNote": "금요일 퇴근길 고려해 일찍",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i88",
+     "time": "18:30 전후",
+     "text": "멜버른 공항 도착",
+     "note": "체크인·TRS 환급·면세점까지 여유 있게",
+     "publicNote": "체크인·TRS 환급·면세점까지 여유 있게",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "i89",
+     "time": "22:00",
+     "text": "KE410 출발",
+     "note": "인천 2/27 토 07:35 도착",
+     "publicNote": "인천 2/27 토 07:35 도착",
+     "done": false,
+     "isPublic": true
+    }
+   ],
+   "tips": [
+    {
+     "id": "t81",
+     "title": "마지막 날 원칙",
+     "text": "조식과 호텔 시설을 충분히 즐기고 퇴실. 쇼핑은 한 곳만, DFO·MCG 투어는 넣지 않기.",
+     "isPublic": true
+    }
+   ]
+  }
+ ],
+ "stays": [
+  {
+   "id": "s1",
+   "namePrivate": "멜버른 3박",
+   "namePublic": "시내 아파트",
+   "period": "2/19 → 2/22",
+   "periodStart": "2027-02-19",
+   "periodEnd": "2027-02-22",
+   "nights": 3,
+   "area": "멜버른 CBD",
+   "notePrivate": "늦은 체크인 · 주방 · 도보/트램 접근",
+   "publicNote": "늦은 체크인 가능 · 주방 있음 · 트램으로 이동",
+   "isPublic": true,
+   "features": [
+    "늦은 체크인",
+    "주방",
+    "트램 접근"
+   ]
+  },
+  {
+   "id": "s2",
+   "namePrivate": "포트 캠벨 1박",
+   "namePublic": "포트 캠벨 오션뷰 숙소",
+   "period": "2/22 → 2/23",
+   "periodStart": "2027-02-22",
+   "periodEnd": "2027-02-23",
+   "nights": 1,
+   "area": "포트 캠벨",
+   "notePrivate": "후보: Sea Foam Villas / Southern Ocean Villas / Port Campbell Parkview / Loch Ard Motor Inn",
+   "publicNote": "주차 가능 · 해변까지 도보",
+   "isPublic": true,
+   "features": [
+    "주차",
+    "해변 도보"
+   ]
+  },
+  {
+   "id": "s3",
+   "namePrivate": "멜버른 2박",
+   "namePublic": "시내 호텔",
+   "period": "2/23 → 2/25",
+   "periodStart": "2027-02-23",
+   "periodEnd": "2027-02-25",
+   "nights": 2,
+   "area": "멜버른 CBD",
+   "notePrivate": "기존 숙소 · 2/25 아침 체크아웃",
+   "publicNote": "중간 짐 보관 · 트램 접근",
+   "isPublic": true,
+   "features": [
+    "짐 보관",
+    "트램 접근"
+   ]
+  },
+  {
+   "id": "s4",
+   "namePrivate": "고급 호텔 1박",
+   "namePublic": "시내 5성급 호텔",
+   "period": "2/25 → 2/26",
+   "periodStart": "2027-02-25",
+   "periodEnd": "2027-02-26",
+   "nights": 1,
+   "area": "멜버른 CBD",
+   "notePrivate": "원래 2/20에 묵으려던 호텔 · 조식 포함 · 얼리 짐 맡김 · 레이트 체크아웃",
+   "publicNote": "조식 포함 · 레이트 체크아웃 · 수영장·스파",
+   "isPublic": true,
+   "features": [
+    "조식 포함",
+    "레이트 체크아웃",
+    "수영장·스파"
+   ]
+  }
+ ],
+ "bookings": [
+  {
+   "id": "b1",
+   "name": "항공",
+   "dateLabel": "2/19 · 2/26",
+   "prio": "1",
+   "status": 2,
+   "notePrivate": "원안에 결제 완료 표시 / e-ticket·이름·편명 재확인"
+  },
+  {
+   "id": "b2",
+   "name": "멜버른 숙소 3박+2박",
+   "dateLabel": "2/19~22 · 2/23~25",
+   "prio": "1",
+   "status": 0,
+   "notePrivate": "두 예약번호·늦은 체크인·중간 짐 보관 답변"
+  },
+  {
+   "id": "b11",
+   "name": "고급 호텔 1박",
+   "dateLabel": "2/25~26",
+   "prio": "1",
+   "status": 0,
+   "notePrivate": "조식 포함 · 체크인 전 짐 맡김 · 레이트 체크아웃 · 수영장/스파 운영시간"
+  },
+  {
+   "id": "b3",
+   "name": "포트 캠벨 1박",
+   "dateLabel": "2/22",
+   "prio": "1",
+   "status": 0,
+   "notePrivate": "객실·주차·체크인 조건 확보"
+  },
+  {
+   "id": "b4",
+   "name": "퍼핑 빌리",
+   "dateLabel": "2/24",
+   "prio": "1",
+   "status": 0,
+   "notePrivate": "오전 왕복·귀편 시간·성인 2명 (참고 A$66/인)"
+  },
+  {
+   "id": "b5",
+   "name": "필립 아일랜드 투어",
+   "dateLabel": "2/20",
+   "prio": "1",
+   "status": 0,
+   "notePrivate": "브라이튼·좌석·입장권·픽업 확인"
+  },
+  {
+   "id": "b6",
+   "name": "렌터카 (Hertz Franklin)",
+   "dateLabel": "2/22~23",
+   "prio": "2",
+   "status": 0,
+   "notePrivate": "인수·반납 시각·보험 포함 견적"
+  },
+  {
+   "id": "b7",
+   "name": "12사도 방문 예약",
+   "dateLabel": "2/22 저녁",
+   "prio": "2",
+   "status": 0,
+   "notePrivate": "성인 2명·도착 슬롯·일몰 접근 (2027.4까지 무료)"
+  },
+  {
+   "id": "b8",
+   "name": "ETA 2명",
+   "dateLabel": "출발 전",
+   "prio": "2",
+   "status": 0,
+   "notePrivate": "두 사람 모두 승인·여권 정보 일치 (A$20/인)"
+  },
+  {
+   "id": "b9",
+   "name": "12 Rocks 저녁",
+   "dateLabel": "2/22",
+   "prio": "3",
+   "status": 0,
+   "notePrivate": "이른 식사 또는 포장 대안"
+  },
+  {
+   "id": "b10",
+   "name": "공항 이동·보험·통신",
+   "dateLabel": "출발 전",
+   "prio": "3",
+   "status": 0,
+   "notePrivate": "티켓·증권·개통 방법 저장"
+  }
+ ],
+ "checklists": [
+  {
+   "id": "c1",
+   "title": "모든 예약 공통",
+   "items": [
+    {
+     "id": "c1a",
+     "text": "이름·날짜·인원·현지 시각·출발 장소가 정확한가",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c1b",
+     "text": "총액에 세금·카드 수수료·필수 옵션 포함 여부",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c1c",
+     "text": "무료취소 기한과 기준 시간대",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c1d",
+     "text": "변경·노쇼·지연·운영자 취소 시 환불 방식",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c1e",
+     "text": "결제 완료와 예약 확정 구분 · 확정 메일·QR 수신",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c1f",
+     "text": "두 사람 휴대폰에 예약서·주소·비상 연락처 저장",
+     "done": false,
+     "isPublic": false
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "title": "항공 / ETA",
+   "items": [
+    {
+     "id": "c2a",
+     "text": "KE409 2/19 08:00 · KE410 2/26 22:00, 도착일 +1 확인",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c2b",
+     "text": "여권 영문 이름·여권번호와 예약 정보 대조",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "c2c",
+     "text": "위탁·기내 수하물 허용량, 좌석·체크인·변경 조건",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c2d",
+     "text": "Australian ETA 앱으로 각자 신청",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "c2e",
+     "text": "‘승인 결과’와 여권 정보 일치 확인",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c2f",
+     "text": "ETA 신청을 출국 직전으로 미루지 않기",
+     "done": false,
+     "isPublic": false
+    }
+   ]
+  },
+  {
+   "id": "c3",
+   "title": "멜버른 숙소 (기존 숙소 + 고급 호텔)",
+   "items": [
+    {
+     "id": "c3a",
+     "text": "기존 숙소 2/19~22 3박, 2/23~25 2박 · 2인",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c3b",
+     "text": "2/19 밤 23시 전후 체크인 가능 여부",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c3c",
+     "text": "항공 지연 시 연락처·야간 키 수령 절차",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c3d",
+     "text": "2/22 체크아웃 후 2/23 재입실까지 짐 보관",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c3e",
+     "text": "고급 호텔 2/26 레이트 체크아웃 · 16:30까지 짐 보관",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c3f",
+     "text": "주방·세탁 시설 범위 확인",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c3g",
+     "text": "보증금·청소비·카드 수수료·취소 마감",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c3h",
+     "text": "고급 호텔 2/25 오전 짐 먼저 맡기기 · 얼리 체크인 가능 여부",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c3i",
+     "text": "고급 호텔 조식 포함 요금인지 확인",
+     "done": false,
+     "isPublic": false
+    }
+   ]
+  },
+  {
+   "id": "c4",
+   "title": "포트 캠벨 1박",
+   "items": [
+    {
+     "id": "c4a",
+     "text": "2/22 1박·성인 2명·객실 유형·주차비",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c4b",
+     "text": "17시 전후 체크인, 지연 시 키 수령 방법",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c4c",
+     "text": "야간 귀환 출입 제한 여부",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c4d",
+     "text": "08시 체크아웃 절차·조식 여부",
+     "done": false,
+     "isPublic": false
+    }
+   ]
+  },
+  {
+   "id": "c5",
+   "title": "렌터카",
+   "items": [
+    {
+     "id": "c5a",
+     "text": "인수·반납 모두 Franklin Street 지점",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c5b",
+     "text": "인수 07:30~08:00 / 반납 16:00 예약서에 명시",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c5c",
+     "text": "자동변속기·차급·트렁크·주행거리 제한",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c5d",
+     "text": "면책금 액수·경감 옵션·제외 항목",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c5e",
+     "text": "보증금 가승인·카드 명의·실물 카드",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c5f",
+     "text": "한국 면허 원본·국제운전면허증·여권 준비",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "c5g",
+     "text": "추가 운전자 등록",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c5h",
+     "text": "인수 시 외관·연료·주행거리 사진",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c5i",
+     "text": "유료도로·통행료 결제 방식",
+     "done": false,
+     "isPublic": false
+    }
+   ]
+  },
+  {
+   "id": "c6",
+   "title": "12사도 · 퍼핑 빌리",
+   "items": [
+    {
+     "id": "c6a",
+     "text": "12사도 2027.02.22·성인 2명 공식 사이트 예약",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c6b",
+     "text": "18:30~19:00 도착 슬롯 확인",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c6c",
+     "text": "일몰 후 출구·주차장 출차 방법",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c6d",
+     "text": "퍼핑 빌리 Belgrave → Lakeside RETURN 성인 2명",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c6e",
+     "text": "귀편 시각·최종 벨그레이브 도착 시각",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c6f",
+     "text": "바우처 → 현장 티켓 교환 필요 여부",
+     "done": false,
+     "isPublic": false
+    }
+   ]
+  },
+  {
+   "id": "c7",
+   "title": "필립 아일랜드 투어",
+   "items": [
+    {
+     "id": "c7a",
+     "text": "브라이튼 비치 박스 포함 상품인가",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c7b",
+     "text": "펭귄 입장권 포함 · 좌석 등급 확인",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c7c",
+     "text": "픽업 장소·시각·지각 시 연락처",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c7d",
+     "text": "저녁 식사 포함 여부·정차 장소",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c7e",
+     "text": "하차 장소에서 숙소까지 야간 이동",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c7f",
+     "text": "악천후·운영자 취소 시 환불 조건",
+     "done": false,
+     "isPublic": false
+    }
+   ]
+  },
+  {
+   "id": "c8",
+   "title": "출발 1~2주 전",
+   "items": [
+    {
+     "id": "c8a",
+     "text": "두 사람 ETA 승인·여권·항공 스케줄",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "c8b",
+     "text": "숙소·렌터카 조건 답변 확보",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c8c",
+     "text": "예약 QR·보험증권·비상 연락처 저장",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "c8d",
+     "text": "여행자보험 기간 2/27까지",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "c8e",
+     "text": "eSIM·로밍·해외 카드·I형 어댑터",
+     "done": false,
+     "isPublic": true
+    }
+   ]
+  },
+  {
+   "id": "c9",
+   "title": "각 일정 24~48시간 전",
+   "items": [
+    {
+     "id": "c9a",
+     "text": "오션로드: 기상·산불·도로·명소 통제",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c9b",
+     "text": "퍼핑 빌리: 전철 공사·대체버스·열차 공지",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c9c",
+     "text": "필립 아일랜드: 픽업 확정·노비스 공지",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c9d",
+     "text": "출국: 터미널·체크인·공항 이동",
+     "done": false,
+     "isPublic": false
+    }
+   ]
+  },
+  {
+   "id": "c10",
+   "title": "TRS 환급",
+   "items": [
+    {
+     "id": "c10a",
+     "text": "같은 ABN 사업자에서 GST 포함 A$300 이상",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c10b",
+     "text": "출국 전 60일 이내 구입 물품",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c10c",
+     "text": "세금계산서·여권·항공 정보·실물 준비",
+     "done": false,
+     "isPublic": true
+    },
+    {
+     "id": "c10d",
+     "text": "A$1,000 이상 영수증은 여권 이름과 동일",
+     "done": false,
+     "isPublic": false
+    },
+    {
+     "id": "c10e",
+     "text": "위탁 물품은 부치기 전 검사 필요 여부",
+     "done": false,
+     "isPublic": false
+    }
+   ]
+  }
+ ],
+ "budget": [
+  {
+   "id": "g1",
+   "name": "항공",
+   "planKrw": 2800000,
+   "note": "실제 결제액·수하물",
+   "color": "#e03131"
+  },
+  {
+   "id": "g2",
+   "name": "숙박",
+   "planKrw": 1500000,
+   "note": "7박 총액·청소비·보증금",
+   "color": "#2563eb"
+  },
+  {
+   "id": "g3",
+   "name": "식비",
+   "planKrw": 1550000,
+   "note": "술·커피·장보기 포함 범위",
+   "color": "#d97706"
+  },
+  {
+   "id": "g4",
+   "name": "투어·입장",
+   "planKrw": 470000,
+   "note": "퍼핑 빌리·펭귄 좌석·스카이덱",
+   "color": "#7c3aed"
+  },
+  {
+   "id": "g5",
+   "name": "교통·렌터카",
+   "planKrw": 470000,
+   "note": "보험·연료·주차·통행료·SkyBus",
+   "color": "#0f766e"
+  },
+  {
+   "id": "g6",
+   "name": "쇼핑·예비비",
+   "planKrw": 560000,
+   "note": "사용 한도와 비상 여유",
+   "color": "#64748b"
+  }
+ ],
+ "expenses": [
+  {
+   "id": "e1",
+   "dayId": "d1",
+   "name": "SkyBus 공항 왕복 (2인)",
+   "amount": 86.8,
+   "currency": "AUD",
+   "categoryId": "g5",
+   "payer": "본인",
+   "spentOn": "2027-02-19"
+  },
+  {
+   "id": "e2",
+   "dayId": "d6",
+   "name": "퍼핑 빌리 왕복 (2인)",
+   "amount": 132,
+   "currency": "AUD",
+   "categoryId": "g4",
+   "payer": "동행",
+   "spentOn": "2027-02-24"
+  },
+  {
+   "id": "e3",
+   "dayId": null,
+   "name": "필립 아일랜드 투어 예약금 (2인)",
+   "amount": 120000,
+   "currency": "KRW",
+   "categoryId": "g4",
+   "payer": "본인",
+   "spentOn": "2026-12-20"
+  }
+ ],
+ "sources": [
+  {
+   "id": "r1",
+   "title": "대한항공 멜버른 노선 안내",
+   "url": "https://www.koreanair.com/contents/promotion/list/2026/mel2026?pageNum=1",
+   "note": "편명·운항 시각"
+  },
+  {
+   "id": "r2",
+   "title": "St Kilda Festival",
+   "url": "https://www.stkildafestival.com.au/",
+   "note": "2027.02.20~21 개최"
+  },
+  {
+   "id": "r3",
+   "title": "Summer Night Market",
+   "url": "https://www.visitmelbourne.com/regions/melbourne/whats-on/markets-and-vintage/summer-night-market",
+   "note": "2027.02.24 개최일"
+  },
+  {
+   "id": "r4",
+   "title": "Twelve Apostles · Plan your visit",
+   "url": "https://www.twelveapostles.org.au/plan-your-visit/",
+   "note": "예약·센터/주차장 운영시간"
+  },
+  {
+   "id": "r5",
+   "title": "새 12사도 방문자센터 발표",
+   "url": "https://minister.infrastructure.gov.au/c-king/media-release/new-twelve-apostles-visitor-centre-opens",
+   "note": "2027년 4월까지 무료"
+  },
+  {
+   "id": "r6",
+   "title": "Puffing Billy · 요금·시간표",
+   "url": "https://puffingbillyrailway.org.au/visit-us/fares-timetables/",
+   "note": ""
+  },
+  {
+   "id": "r6b",
+   "title": "Puffing Billy · 도착·체크인",
+   "url": "https://puffingbillyrailway.org.au/visit-us/getting-here/",
+   "note": ""
+  },
+  {
+   "id": "r7",
+   "title": "Penguin Parade",
+   "url": "https://www.penguins.org.au/attractions/penguin-parade/",
+   "note": ""
+  },
+  {
+   "id": "r7b",
+   "title": "Nobbies 상태",
+   "url": "https://www.penguins.org.au/attractions/nobbies-centre/",
+   "note": ""
+  },
+  {
+   "id": "r8",
+   "title": "Hertz Franklin Street",
+   "url": "https://www.hertz.com.au/p/hire-a-car/australia/victoria/melbourne/melbourne-downtown-franklin-street",
+   "note": "지점 주소·영업시간"
+  },
+  {
+   "id": "r9",
+   "title": "Maits Rest Rainforest Walk",
+   "url": "https://www.greatoceanroadauthority.vic.gov.au/Stay-and-Explore/Walks-and-Attractions/Maits-Rest-Rainforest-Walk",
+   "note": "산책 거리·소요시간"
+  },
+  {
+   "id": "r10",
+   "title": "Loch Ard Gorge 재개방 공지",
+   "url": "https://www.greatoceanroadauthority.vic.gov.au/Latest-News/Loch-Ard-Gorge-Open-this-Weekend",
+   "note": "2026.10.28 발표"
+  },
+  {
+   "id": "r11",
+   "title": "SkyBus 요금",
+   "url": "https://www.skybus.com.au/fares",
+   "note": ""
+  },
+  {
+   "id": "r11b",
+   "title": "대중교통 카드 결제",
+   "url": "https://transport.vic.gov.au/tickets-and-payments/contactless",
+   "note": ""
+  },
+  {
+   "id": "r12",
+   "title": "호주 내무부 ETA",
+   "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/electronic-travel-authority-601",
+   "note": ""
+  },
+  {
+   "id": "r13",
+   "title": "VicRoads · 해외 면허",
+   "url": "https://www.vicroads.vic.gov.au/licences/convert-your-licence/driving-with-your-overseas-licence",
+   "note": ""
+  },
+  {
+   "id": "r14",
+   "title": "호주 국경수비대 TRS",
+   "url": "https://www.abf.gov.au/entering-and-leaving-australia/tourist-refund-scheme",
+   "note": ""
+  },
+  {
+   "id": "r14b",
+   "title": "멜버른 공항 TRS 안내",
+   "url": "https://www.melbourneairport.com.au/tourist-refund-scheme",
+   "note": ""
+  }
+ ],
+ "segments": [
+  {
+   "id": "seg-1",
+   "kind": "stay",
+   "title": "멜버른",
+   "region": "시티",
+   "startDate": "2027-02-19",
+   "endDate": "2027-02-22",
+   "nights": 3,
+   "daysLabel": "1~3일차",
+   "audience": "부부",
+   "lat": -37.815,
+   "lng": 144.963,
+   "color": "#e03131",
+   "stayId": "s1"
+  },
+  {
+   "id": "seg-2",
+   "kind": "stay",
+   "title": "포트 캠벨",
+   "region": "그레이트오션로드",
+   "startDate": "2027-02-22",
+   "endDate": "2027-02-23",
+   "nights": 1,
+   "daysLabel": "4일차",
+   "audience": "부부",
+   "lat": -38.62,
+   "lng": 142.995,
+   "color": "#d97706",
+   "stayId": "s2"
+  },
+  {
+   "id": "seg-3",
+   "kind": "stay",
+   "title": "멜버른",
+   "region": "시티",
+   "startDate": "2027-02-23",
+   "endDate": "2027-02-25",
+   "nights": 2,
+   "daysLabel": "5~6일차",
+   "audience": "부부",
+   "lat": -37.81,
+   "lng": 144.97,
+   "color": "#2563eb",
+   "stayId": "s3"
+  },
+  {
+   "id": "seg-4",
+   "kind": "stay",
+   "title": "멜버른",
+   "region": "고급 호텔",
+   "startDate": "2027-02-25",
+   "endDate": "2027-02-26",
+   "nights": 1,
+   "daysLabel": "7일차",
+   "audience": "부부",
+   "lat": -37.808,
+   "lng": 144.961,
+   "color": "#7c3aed",
+   "stayId": "s4"
+  },
+  {
+   "id": "seg-5",
+   "kind": "return",
+   "title": "귀국",
+   "region": "",
+   "startDate": "2027-02-26",
+   "endDate": "2027-02-27",
+   "nights": 0,
+   "daysLabel": "8일차",
+   "audience": "부부",
+   "lat": null,
+   "lng": null,
+   "color": "#e03131",
+   "stayId": null
+  }
+ ],
+ "transfers": [
+  {
+   "id": "tr-1",
+   "from": 1,
+   "to": 2,
+   "mode": "car",
+   "durationLabel": "약 3시간",
+   "distanceKm": 235,
+   "note": "그레이트오션로드 경유"
+  },
+  {
+   "id": "tr-2",
+   "from": 2,
+   "to": 3,
+   "mode": "car",
+   "durationLabel": "약 3시간",
+   "distanceKm": 235,
+   "note": "내륙 고속도로 복귀"
+  },
+  {
+   "id": "tr-3",
+   "from": 3,
+   "to": 4,
+   "mode": "bus",
+   "durationLabel": "약 10분",
+   "distanceKm": 1,
+   "note": "무료 트램 구역"
+  },
+  {
+   "id": "tr-4",
+   "from": 4,
+   "to": 5,
+   "mode": "flight",
+   "durationLabel": "약 10시간 35분",
+   "distanceKm": 8600,
+   "note": "KE410 직항"
+  }
+ ],
+ "flights": [
+  {
+   "id": "fl-1",
+   "label": "부부 가는 편",
+   "airline": "대한항공",
+   "flightNo": "KE409",
+   "routeNote": "직항",
+   "dep": "인천 2/19(금) 08:00",
+   "arr": "멜버른 2/19(금) 20:30",
+   "transfer": "인천 08:00 → 멜버른 20:30",
+   "pricePerPersonKrw": null
+  },
+  {
+   "id": "fl-2",
+   "label": "부부 오는 편",
+   "airline": "대한항공",
+   "flightNo": "KE410",
+   "routeNote": "직항",
+   "dep": "멜버른 2/26(금) 22:00",
+   "arr": "인천 2/27(토) 07:35",
+   "transfer": "멜버른 22:00 → 인천 07:35 (+1)",
+   "pricePerPersonKrw": null
+  }
+ ],
+ "parties": [
+  {
+   "id": "pt-1",
+   "name": "부부 2인",
+   "start": "2/19",
+   "end": "2/27",
+   "color": "#e46a4f"
+  }
+ ],
+ "affiliates": [
+  {
+   "id": "af-1",
+   "dayId": null,
+   "partner": "agoda",
+   "label": "멜버른 숙소 찾아보기",
+   "url": "https://www.agoda.com/ko-kr/",
+   "isActive": true
+  },
+  {
+   "id": "af-2",
+   "dayId": "d7",
+   "partner": "klook",
+   "label": "필립 아일랜드 투어 입장권 보기",
+   "url": "https://www.klook.com/ko/",
+   "isActive": true
+  },
+  {
+   "id": "af-3",
+   "dayId": "d6",
+   "partner": "myrealtrip",
+   "label": "퍼핑 빌리 기차표 예약 보기",
+   "url": "https://www.myrealtrip.com/",
+   "isActive": true
+  }
+ ],
+ "publication": {
+  "version": 1,
+  "publishedAt": "2026-12-26T06:00:00.000Z"
+ },
+ "hero": {
+  "templateKey": "ivory-editorial",
+  "preset": "editorial",
+  "savedAt": "2026-12-26T06:00:00.000Z"
+ },
+ "hubIntro": "멜버른 시내에 3박, 그레이트오션로드 포트 캠벨에 1박, 다시 멜버른으로 돌아와 3박 — 7박 8일 일정이에요. 바다와 숲, 도시를 나눠 담았고 마지막 날은 호텔에서 여유 있게 쉬다가 밤 비행기로 돌아와요."
+}

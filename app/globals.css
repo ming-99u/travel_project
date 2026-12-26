@@ -1,0 +1,172 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Noto Serif KR", "Noto Serif CJK KR", "Nanum Myeongjo", "AppleMyungjo", Georgia, "Times New Roman", serif;
+  --font-sans: "Pretendard", "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --color-paper: #f6f1e8;
+  --color-card: #fffdf9;
+  --color-ink: #2b2a26;
+  --color-title: #1f3a5f;
+  --color-muted: #7a756b;
+  --color-line: #e3ddd2;
+  --color-teal: #0f6b73;
+  --color-coral: #e46a4f;
+}
+
+:root {
+  --paper: #f6f1e8;
+  --card: #fffdf9;
+  --ink: #2b2a26;
+  --title: #1f3a5f;
+  --muted: #7a756b;
+  --line: #e3ddd2;
+  --teal: #0f6b73;
+  --coral: #e46a4f;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Pretendard", "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+}
+
+@layer components {
+/* ── 공용 UI ─────────────────────────────────────────── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  box-shadow: 0 1px 0 rgba(43, 42, 38, 0.03);
+}
+
+.label {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  padding: 0.4rem 0.6rem;
+  background: #fff;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--ink);
+  outline: none;
+}
+.input:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(15, 107, 115, 0.12);
+}
+textarea.input {
+  resize: vertical;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  padding: 0.55rem 1.15rem;
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1.2;
+  transition: background 0.15s ease;
+  cursor: pointer;
+}
+.btn-primary:hover {
+  background: var(--title);
+}
+.btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  transition: background 0.15s ease;
+  cursor: pointer;
+}
+.btn-ghost:hover {
+  background: var(--paper);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.chip-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+/* 공개 여행기 본문 타이포 */
+.prose-trip p {
+  line-height: 1.85;
+  font-size: 1rem;
+}
+.prose-trip h2 {
+  font-family: var(--font-serif);
+  font-weight: 800;
+  font-size: 1.35rem;
+  margin-top: 1.75rem;
+  margin-bottom: 0.65rem;
+  color: var(--title);
+}
+
+table.trip-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+table.trip-table th {
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  padding: 0.5rem 0.6rem;
+  white-space: nowrap;
+}
+table.trip-table td {
+  border-bottom: 1px solid var(--line);
+  padding: 0.6rem;
+  vertical-align: top;
+}
+table.trip-table tr:last-child td {
+  border-bottom: none;
+}
+}

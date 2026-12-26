@@ -1,0 +1,199 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import AffiliateSlot, { AffiliateBadge } from "@/components/AffiliateSlot";
+import JsonLd from "@/components/JsonLd";
+import { DEMO_CITY, DEMO_COUNTRY, DEMO_TRIP_SLUG, getDemoTrip } from "@/lib/data/trip";
+import { buildDay, buildHub } from "@/lib/public/build";
+import { shortDate, weekdayKo } from "@/lib/format";
+
+interface Params {
+  country: string;
+  city: string;
+  slug: string;
+  n: string;
+}
+
+function isDemo(p: Params): boolean {
+  return (
+    decodeURIComponent(p.country) === DEMO_COUNTRY &&
+    decodeURIComponent(p.city) === DEMO_CITY &&
+    decodeURIComponent(p.slug) === DEMO_TRIP_SLUG
+  );
+}
+
+export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
+  const p = await params;
+  if (!isDemo(p)) return { title: "여행기를 찾지 못했어요" };
+  const no = Number(p.n);
+  const state = getDemoTrip();
+  const day = Number.isInteger(no) ? buildDay(state, no) : null;
+  if (!day) return { title: "여행기를 찾지 못했어요" };
+  const path = `${day.basePath}/day/${day.seriesNo}`;
+  return {
+    title: `${day.heading} (${day.date} ${day.weekday}) | ${day.seriesTitle}`,
+    description: `${day.heading} — ${day.summary || day.intro}`.slice(0, 155),
+    alternates: { canonical: path },
+    openGraph: { type: "article", title: `${day.heading}`, description: day.summary || day.intro, url: path },
+  };
+}
+
+export default async function DayPage({ params }: { params: Promise<Params> }) {
+  const p = await params;
+  if (!isDemo(p)) notFound();
+  const no = Number(p.n);
+  const state = getDemoTrip();
+  const day = Number.isInteger(no) ? buildDay(state, no) : null;
+  if (!day) notFound();
+  const hub = buildHub(state);
+  const site = process.env.NEXT_PUBLIC_SITE_URL || "https://travel.mmiinngg.com";
+  const canonical = `${site}${day.basePath}/day/${day.seriesNo}`;
+
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: day.heading,
+      datePublished: day.date,
+      inLanguage: "ko-KR",
+      url: canonical,
+      articleSection: day.seriesTitle,
+      position: day.seriesNo,
+      description: day.summary,
+      isPartOf: {
+        "@type": "Blog",
+        name: `${day.seriesTitle} 시리즈`,
+        url: `${site}${day.basePath}`,
+      },
+      mainEntityOfPage: canonical,
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: day.breadcrumb.map((b, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: b.name,
+        item: `${site}${b.href}`,
+      })),
+    },
+  ];
+
+  return (
+    <main className="mx-auto max-w-3xl px-4 pb-20 pt-5 md:px-6">
+      <JsonLd data={jsonLd} />
+      <nav aria-label="breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs" style={{ color: "var(--muted)" }}>
+        <a href="/" className="hover:underline">홈</a>
+        <span aria-hidden>›</span>
+        <a href={`/${day.country.slug}`} className="hover:underline">{day.country.name}</a>
+        <span aria-hidden>›</span>
+        <a href={`/${day.country.slug}/${day.city.slug}`} className="hover:underline">{day.city.name}</a>
+        <span aria-hidden>›</span>
+        <a href={day.hubHref} className="hover:underline">{day.seriesTitle}</a>
+        <span aria-hidden>›</span>
+        <span className="font-bold" style={{ color: "var(--ink)" }}>#{day.seriesNo} {day.seriesNo}일차</span>
+      </nav>
+
+      <header className="mt-3">
+        <p className="text-xs font-extrabold tracking-[0.14em]" style={{ color: "var(--coral)" }}>
+          #{day.seriesNo} · {day.seriesNo}일차 ({day.date} {weekdayKo(day.date)}) · {day.seriesNo}/{day.total}
+        </p>
+        <h1 className="mt-2 font-serif text-3xl font-extrabold leading-tight tracking-tight md:text-4xl">{day.heading}</h1>
+        {day.summary ? <p className="mt-2 text-base" style={{ color: "var(--muted)" }}>{day.summary}</p> : null}
+        <ul className="mt-3 flex flex-wrap gap-1.5 text-xs">
+          {day.routeText ? <li className="rounded-full bg-white px-2.5 py-1 ring-1 ring-[var(--line)]">동선 · {day.routeText}</li> : null}
+          {day.stayLabel ? <li className="rounded-full bg-white px-2.5 py-1 ring-1 ring-[var(--line)]">숙소 · {day.stayLabel}</li> : null}
+          {day.food ? <li className="rounded-full bg-white px-2.5 py-1 ring-1 ring-[var(--line)]">먹거리 · {day.food}</li> : null}
+        </ul>
+      </header>
+
+      <div className="mt-5">
+        <AffiliateBadge show={day.hasAffiliate} />
+      </div>
+
+      <div className="prose-trip">
+        {day.intro ? <p className="text-[16px] leading-[1.9]">{day.intro}</p> : null}
+
+        <h2>오늘의 일정</h2>
+        <ol className="mt-3 space-y-0 border-l-2 border-[var(--line)] pl-4">
+          {day.items.map((it, i) => (
+            <li key={`${it.time}-${i}`} className="relative pb-4">
+              <span className="absolute -left-[23px] top-1.5 h-3 w-3 rounded-full border-2 border-white bg-[var(--teal)]" aria-hidden />
+              <p className="text-xs font-extrabold" style={{ color: "var(--teal)" }}>{it.time || "시간 미정"}</p>
+              <p className="mt-0.5 text-[15px] font-medium leading-relaxed">{it.text}</p>
+              {it.publicNote ? <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>{it.publicNote}</p> : null}
+            </li>
+          ))}
+        </ol>
+
+        {day.tips.length > 0 ? (
+          <>
+            <h2>이 날의 팁</h2>
+            <div className="mt-3 grid gap-2">
+              {day.tips.map((t) => (
+                <article key={t.title} className="card p-4">
+                  <h3 className="text-sm font-extrabold">{t.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed" style={{ color: "var(--muted)" }}>{t.text}</p>
+                </article>
+              ))}
+            </div>
+          </>
+        ) : null}
+      </div>
+
+      <div className="mt-8">
+        <AffiliateSlot links={day.affiliates} title="오늘 일정 예약 · 입장권" headingLevel="h2" />
+      </div>
+
+      {/* 이전 / 다음 */}
+      <nav className="mt-8 grid gap-2 sm:grid-cols-2" aria-label="이전 다음 글">
+        {day.prev ? (
+          <a href={day.prev.href} className="card flex flex-col gap-0.5 p-3 hover:bg-white">
+            <span className="text-xs" style={{ color: "var(--muted)" }}>← #{day.prev.no} {day.prev.no}일차</span>
+            <b>{day.prev.title}</b>
+          </a>
+        ) : <span />}
+        {day.next ? (
+          <a href={day.next.href} className="card flex flex-col items-end gap-0.5 p-3 text-right hover:bg-white">
+            <span className="text-xs" style={{ color: "var(--muted)" }}>#{day.next.no} {day.next.no}일차 →</span>
+            <b>{day.next.title}</b>
+          </a>
+        ) : null}
+      </nav>
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        <a href={day.hubHref} className="btn-primary">#0 전체 계획 · 동선지도로</a>
+        <a href="/" className="btn-ghost">트립모아 홈</a>
+      </div>
+
+      {/* 시리즈 목차 */}
+      <details className="card mt-6 p-4" open>
+        <summary className="cursor-pointer text-sm font-extrabold">{day.seriesTitle} 시리즈 목차</summary>
+        <ol className="mt-2 divide-y divide-[var(--line)] text-sm">
+          <li className="py-2">
+            <a href={day.hubHref} className="hover:underline">
+              <span className="mr-1.5 rounded-full bg-[var(--ink)] px-2 py-0.5 text-xs font-bold text-white">#0</span>
+              전체 계획 · 동선 요약
+            </a>
+          </li>
+          {day.toc.map((t) => (
+            <li key={t.no} className="py-2">
+              <a href={t.href} className={`hover:underline ${t.no === day.seriesNo ? "font-extrabold" : ""}`}>
+                <span className="mr-1.5 rounded-full bg-[var(--paper)] px-2 py-0.5 text-xs font-bold">#{t.no}</span>
+                {t.no}일차 · {t.title}
+                <span className="ml-1.5 text-xs" style={{ color: "var(--muted)" }}>{shortDate(t.date)}</span>
+                {t.no === day.seriesNo ? <span className="ml-1.5 text-xs" style={{ color: "var(--coral)" }}>지금 읽는 글</span> : null}
+              </a>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-2 text-xs" style={{ color: "var(--muted)" }}>
+          동선지도 인포그래픽은 <a href={day.hubHref} className="underline underline-offset-2">#0 전체 계획</a>에서 볼 수 있어요.
+        </p>
+      </details>
+
+      <footer className="mt-8 border-t border-[var(--line)] pt-4 text-xs" style={{ color: "var(--muted)" }}>
+        발행 v{day.version}{day.publishedAt ? ` · ${day.publishedAt.slice(0, 10)}` : ""} · {hub.title}
+      </footer>
+    </main>
+  );
+}

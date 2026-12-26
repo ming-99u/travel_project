@@ -1,0 +1,141 @@
+"use client";
+
+import type { TabProps } from "@/components/planner/types";
+import { diffDays } from "@/lib/format";
+
+export default function StaysTab({ state, update }: TabProps) {
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm" style={{ color: "var(--muted)" }}>
+          숙소 이름의 원래 표기(<b>비공개</b>)와 공개 글에 보여 줄 별칭을 나눠 둬요. 공개 표·허브에는 <b>공개</b>로 체크한 숙소의 별칭만 나갑니다.
+        </p>
+        <button
+          type="button"
+          className="btn-ghost text-sm"
+          onClick={() =>
+            update((d) => {
+              d.stays.push({
+                id: `s-${Date.now().toString(36)}`,
+                namePrivate: "새 숙소",
+                namePublic: "",
+                period: "",
+                periodStart: "",
+                periodEnd: "",
+                nights: 0,
+                area: "",
+                notePrivate: "",
+                publicNote: "",
+                isPublic: false,
+                features: [],
+              });
+            })
+          }
+        >
+          + 숙소 추가
+        </button>
+      </div>
+
+      <div className="grid gap-3 md:grid-cols-2">
+        {state.stays.map((s, i) => (
+          <article key={s.id} className={`card p-4 ${s.isPublic ? "ring-1 ring-[var(--teal)]" : ""}`}>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold" style={{ color: "var(--muted)" }}>
+                숙소 {i + 1} · {s.nights}박
+              </span>
+              <div className="flex items-center gap-2">
+                <label className="flex items-center gap-1.5 text-xs">
+                  <input
+                    type="checkbox"
+                    checked={s.isPublic}
+                    onChange={(e) => update((d) => { d.stays[i].isPublic = e.target.checked; })}
+                  />
+                  공개 표에 포함
+                </label>
+                <button type="button" className="text-xs text-red-700 underline" onClick={() => update((d) => { d.stays.splice(i, 1); })}>
+                  삭제
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-3 grid gap-2">
+              <label className="text-xs">
+                <span className="label">숙소 이름 (비공개)</span>
+                <input className="input mt-1" value={s.namePrivate} onChange={(e) => update((d) => { d.stays[i].namePrivate = e.target.value; })} />
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                <label className="col-span-3 text-xs">
+                  <span className="label">기간 표기</span>
+                  <input className="input mt-1" value={s.period} placeholder="2/19 → 2/22" onChange={(e) => update((d) => { d.stays[i].period = e.target.value; })} />
+                </label>
+                <label className="text-xs">
+                  <span className="label">체크인</span>
+                  <input
+                    type="date"
+                    className="input mt-1"
+                    value={s.periodStart}
+                    onChange={(e) =>
+                      update((d) => {
+                        d.stays[i].periodStart = e.target.value;
+                        if (d.stays[i].periodEnd) d.stays[i].nights = Math.max(0, diffDays(e.target.value, d.stays[i].periodEnd));
+                      })
+                    }
+                  />
+                </label>
+                <label className="text-xs">
+                  <span className="label">체크아웃</span>
+                  <input
+                    type="date"
+                    className="input mt-1"
+                    value={s.periodEnd}
+                    onChange={(e) =>
+                      update((d) => {
+                        d.stays[i].periodEnd = e.target.value;
+                        if (d.stays[i].periodStart) d.stays[i].nights = Math.max(0, diffDays(d.stays[i].periodStart, e.target.value));
+                      })
+                    }
+                  />
+                </label>
+                <label className="text-xs">
+                  <span className="label">박</span>
+                  <input type="number" min={0} className="input mt-1" value={s.nights} onChange={(e) => update((d) => { d.stays[i].nights = Number(e.target.value) || 0; })} />
+                </label>
+              </div>
+              <label className="text-xs">
+                <span className="label">지역</span>
+                <input className="input mt-1" value={s.area} onChange={(e) => update((d) => { d.stays[i].area = e.target.value; })} />
+              </label>
+              <label className="text-xs">
+                <span className="label">메모 (비공개)</span>
+                <textarea className="input mt-1 min-h-14" value={s.notePrivate} onChange={(e) => update((d) => { d.stays[i].notePrivate = e.target.value; })} />
+              </label>
+            </div>
+
+            <div className="mt-3 rounded-xl bg-[var(--paper)] p-3">
+              <p className="text-xs font-bold">공개 표에 보여 줄 내용</p>
+              <div className="mt-2 grid gap-2">
+                <label className="text-xs">
+                  <span className="label">공개 별칭</span>
+                  <input className="input mt-1" value={s.namePublic} placeholder="예: 시내 아파트" onChange={(e) => update((d) => { d.stays[i].namePublic = e.target.value; })} />
+                </label>
+                <label className="text-xs">
+                  <span className="label">공개 특징 (쉼표로 구분)</span>
+                  <input
+                    className="input mt-1"
+                    value={s.features.join(", ")}
+                    placeholder="늦은 체크인, 주방"
+                    onChange={(e) => update((d) => { d.stays[i].features = e.target.value.split(",").map((v) => v.trim()).filter(Boolean); })}
+                  />
+                </label>
+                <label className="text-xs">
+                  <span className="label">공개 메모</span>
+                  <input className="input mt-1" value={s.publicNote} onChange={(e) => update((d) => { d.stays[i].publicNote = e.target.value; })} />
+                </label>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
