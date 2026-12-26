@@ -6,6 +6,8 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // 커스텀 도메인 — mmiinngg.com 존은 Cloudflare 에 있다. 배포 시 DNS 레코드와 인증서가 자동으로 붙는다.
+  "routes": [{ "pattern": "travel.mmiinngg.com", "custom_domain": true }],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": {
     "logs": { "enabled": true, "head_sampling_rate": 1, "invocation_logs": true, "persist": true }
@@ -16,7 +18,7 @@
     {
       "binding": "DB",
       "database_name": "travel-project-db",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_id": "fa244f7b-6aef-49bf-9df0-a2b6a077f0d9",
       "migrations_dir": "db/migrations"
     }
   ],
