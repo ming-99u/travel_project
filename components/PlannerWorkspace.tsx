@@ -409,21 +409,21 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
                         role="menuitemradio"
                         aria-checked={o.isActive}
                         onClick={() => (o.isActive ? setOptionMenuOpen(false) : void switchOption(o.id))}
-                        className={`flex min-w-0 grow items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-left text-xs hover:bg-[var(--paper)] ${o.isActive ? "font-extrabold" : ""}`}
+                        className={`flex min-w-0 grow items-center gap-1.5 rounded-xl px-2.5 py-2.5 text-left text-sm hover:bg-[var(--paper)] ${o.isActive ? "font-extrabold" : ""}`}
                         data-testid={`option-${o.name}`}
                       >
                         <span className="w-3 shrink-0" style={{ color: "var(--teal)" }}>{o.isActive ? "✓" : ""}</span>
                         <span className="truncate">{o.name}</span>
                       </button>
                       {!o.isActive && options.length > 1 ? (
-                        <button type="button" onClick={() => void deleteOption(o.id)} className="shrink-0 rounded-full px-1.5 text-xs hover:bg-red-50 hover:text-red-700" style={{ color: "var(--muted)" }} aria-label={`${o.name} 삭제`}>
+                        <button type="button" onClick={() => void deleteOption(o.id)} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-sm hover:bg-red-50 hover:text-red-700" style={{ color: "var(--muted)" }} aria-label={`${o.name} 삭제`}>
                           ✕
                         </button>
                       ) : null}
                     </div>
                   ))}
                   <div className="my-1 border-t border-[var(--line)]" />
-                  <button type="button" role="menuitem" className="block w-full rounded-xl px-2.5 py-1.5 text-left text-xs hover:bg-[var(--paper)]" onClick={() => void cloneOption()} data-testid="option-clone">
+                  <button type="button" role="menuitem" className="block w-full rounded-xl px-2.5 py-2.5 text-left text-sm hover:bg-[var(--paper)]" onClick={() => void cloneOption()} data-testid="option-clone">
                     + 안 복제 (지금 설계를 하나 더)
                   </button>
                   {options.length > 1 ? (

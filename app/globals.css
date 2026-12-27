@@ -250,7 +250,7 @@ table.trip-table tr:last-child td {
     padding: 0.45rem 0.9rem;
   }
   .input {
-    min-height: 40px;
+    min-height: 44px;
     font-size: 16px; /* iOS 포커스 자동 확대 방지 */
   }
 }

@@ -407,6 +407,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                     <div className="flex items-center gap-1.5">
                       <input
                         type="checkbox"
+                        className="h-5 w-5 shrink-0"
                         checked={it.done}
                         aria-label="완료"
                         onChange={(e) =>
@@ -416,7 +417,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                         }
                       />
                       <input
-                        className="input w-[88px] shrink-0 px-1.5 py-1 text-xs"
+                        className="input w-[88px] shrink-0 px-1.5 py-1 text-sm"
                         value={it.time}
                         placeholder="시간"
                         aria-label="일정 시간"
@@ -444,7 +445,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                       ) : null}
                       <button
                         type="button"
-                        className="shrink-0 rounded-full px-1.5 py-1 text-xs hover:bg-red-50 hover:text-red-700"
+                        className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-sm hover:bg-red-50 hover:text-red-700"
                         style={{ color: "var(--muted)" }}
                         aria-label={`${it.text || "일정"} 삭제`}
                         onClick={() =>
@@ -474,7 +475,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                 <li className="rounded-xl border border-dashed border-[var(--line)] px-3 py-4 text-xs leading-relaxed" style={{ color: "var(--muted)" }}>
                   아직 일정이 없어요.
                   <br />
-                  오른쪽 검색창에서 장소를 찾아 클릭하면 이 일차에 바로 추가돼요.
+                  위 검색창에서 장소를 찾아 클릭하면 이 일차에 바로 추가돼요.
                 </li>
               ) : null}
             </ul>
@@ -492,7 +493,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                 <SearchIcon />
               </span>
               <input
-                className="min-w-0 grow bg-transparent py-2 text-[15px] outline-none placeholder:text-[var(--muted)]/80"
+                className="min-w-0 grow bg-transparent py-2 text-base outline-none placeholder:text-[var(--muted)]/80"
                 placeholder="장소 검색 (예: 멜버른 스카이덱, 성수동, 에펠탑)"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
@@ -607,7 +608,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                       </span>
                       <button
                         type="button"
-                        className="ml-auto rounded-full px-1.5 py-0.5 text-xs hover:bg-[var(--paper)]"
+                        className="ml-auto inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-sm hover:bg-[var(--paper)]"
                         style={{ color: "var(--muted)" }}
                         aria-label="상세 팝업 닫기"
                         onClick={() => setSelectedPinId(null)}
@@ -630,7 +631,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                       </label>
                       <input
                         id="pin-popup-time-input"
-                        className="input w-[96px] px-2 py-1 text-xs"
+                        className="input w-[96px] px-2 py-1 text-sm"
                         value={popupItem.time}
                         placeholder="예: 14:30"
                         aria-label="핀 시간 수정"
@@ -639,7 +640,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                       />
                     </div>
                     <input
-                      className="input mt-1.5 w-full px-2 py-1 text-xs"
+                      className="input mt-1.5 w-full px-2 py-1 text-sm"
                       value={popupItem.note}
                       placeholder="한 줄 메모 (나만 보기)"
                       aria-label="핀 메모 수정"
@@ -674,7 +675,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                       </span>
                       <button
                         type="button"
-                        className="ml-auto rounded-full px-1.5 py-0.5 text-xs hover:bg-[var(--paper)]"
+                        className="ml-auto inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-sm hover:bg-[var(--paper)]"
                         style={{ color: "var(--muted)" }}
                         aria-label="상세 팝업 닫기"
                         onClick={() => setSelectedPinId(null)}
@@ -745,7 +746,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
       </div>
 
       {/* 하단 아주 얇은 요약 바 — 숫자 클릭 시 해당 탭으로 이동 */}
-      <section className="card sticky bottom-2 z-20 flex flex-wrap items-center gap-x-5 gap-y-1.5 bg-[var(--card)]/95 px-4 py-2.5 text-xs shadow-sm backdrop-blur" aria-label="여행 요약" data-testid="overview-summary-bar">
+      <section className="card sticky bottom-20 z-20 md:bottom-2 flex flex-wrap items-center gap-x-5 gap-y-1.5 bg-[var(--card)]/95 px-4 py-2.5 text-xs shadow-sm backdrop-blur" aria-label="여행 요약" data-testid="overview-summary-bar">
         <button type="button" className="flex items-center gap-1.5 hover:underline" onClick={() => onOpenTab?.("budget")} data-testid="summary-budget">
           <span style={{ color: "var(--muted)" }}>예산 · 지출</span>
           <b>{formatManwon(budget.planKrw)}</b>
