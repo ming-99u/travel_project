@@ -72,7 +72,7 @@ export default function BookingsTab({ state, update, secrets, setSecrets }: Prop
                 <span className="sr-only">우선순위 {PRIO_LABEL[b.prio]}</span>
                 <input className="input w-56 grow font-bold" value={b.name} placeholder="예약 이름 (예: 멜버른행 비행기)" aria-label="예약 이름" onChange={(e) => update((d) => { d.bookings[i].name = e.target.value; })} />
                 <input className="input w-40" value={b.dateLabel} placeholder="2/19 · 2/26" aria-label="날짜" onChange={(e) => update((d) => { d.bookings[i].dateLabel = e.target.value; })} />
-                <button type="button" className="text-xs text-red-700 underline" onClick={() => update((d) => { d.bookings.splice(i, 1); })}>
+                <button type="button" className="text-xs text-red-700 underline" onClick={() => { if (window.confirm(`“${b.name || "예약"}”을 삭제할까요?`)) update((d) => { d.bookings.splice(i, 1); }); }}>
                   삭제
                 </button>
               </div>

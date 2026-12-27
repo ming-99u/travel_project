@@ -17,10 +17,10 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { tripSlug } = await params;
   const db = await getD1();
   const trip = db ? await getTripBySlugPublic(db, decodeURIComponent(tripSlug)) : null;
-  if (!trip) return { title: "여행 블로그를 찾지 못했어요" };
+  if (!trip) return { title: "여행기를 찾지 못했어요" };
   return {
-    title: `${trip.title} 여행 블로그 | 트래블모아`,
-    description: `${trip.title} — 여행 계획과 기록을 담은 블로그 글 모음`,
+    title: `${trip.title} 여행기 | 트래블모아`,
+    description: `${trip.title} — 여행 계획과 기록을 담은 여행기 모음`,
     alternates: { canonical: `/blog/${trip.slug}` },
   };
 }
@@ -37,9 +37,9 @@ export default async function TripBlogIndexPage({ params }: { params: Promise<Pa
   return (
     <main className="mx-auto max-w-3xl px-4 pb-20 pt-6 md:px-6" data-testid="trip-blog-index">
       <nav className="text-xs" style={{ color: "var(--muted)" }}>
-        <a href="/" className="hover:underline">홈</a> <span aria-hidden>›</span> <a href="/blog" className="hover:underline">여행 블로그</a> <span aria-hidden>›</span> <span className="font-bold" style={{ color: "var(--ink)" }}>{trip.title}</span>
+        <a href="/" className="hover:underline">홈</a> <span aria-hidden>›</span> <a href="/blog" className="hover:underline">여행기</a> <span aria-hidden>›</span> <span className="font-bold" style={{ color: "var(--ink)" }}>{trip.title}</span>
       </nav>
-      <h1 className="mt-2 font-serif text-3xl font-extrabold tracking-tight">{trip.title} 여행 블로그</h1>
+      <h1 className="mt-2 font-serif text-3xl font-extrabold tracking-tight">{trip.title} 여행기</h1>
       <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>
         {longDate(trip.startDate)} ~ {longDate(trip.endDate)} · {tripNights(trip.startDate, trip.endDate)}박 · 글 {posts.length}편
       </p>

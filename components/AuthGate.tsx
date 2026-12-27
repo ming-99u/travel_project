@@ -35,7 +35,9 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
     return (
       <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center px-5 text-center">
         <p className="font-serif text-xl font-extrabold">트래블모아</p>
-        <p className="mt-2 text-sm" style={{ color: "var(--muted)" }}>
+        <div className="skeleton mt-5 h-4 w-48" aria-hidden />
+        <div className="skeleton mt-3 h-11 w-64 max-w-full" aria-hidden />
+        <p className="mt-3 text-sm" style={{ color: "var(--muted)" }} role="status">
           로그인 상태를 확인하고 있어요…
         </p>
       </main>

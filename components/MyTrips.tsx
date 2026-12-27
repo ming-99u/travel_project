@@ -105,7 +105,7 @@ export default function MyTrips() {
   };
 
   const removeTrip = async (t: MyTripSummary) => {
-    if (!window.confirm(`“${t.title}” 여행과 블로그 글을 모두 삭제할까요? 되돌릴 수 없어요.`)) return;
+    if (!window.confirm(`“${t.title}” 여행과 여행기를 모두 삭제할까요? 되돌릴 수 없어요.`)) return;
     setBusy(true);
     try {
       const res = await fetch(`/api/trips/${encodeURIComponent(t.id)}`, { method: "DELETE" });
@@ -147,6 +147,62 @@ export default function MyTrips() {
         </a>
         <span className="flex items-center gap-2"><a href="/" className="btn-ghost text-sm">← 홈</a><form method="post" action="/api/auth/logout"><button type="submit" className="btn-ghost text-sm">로그아웃</button></form></span>
       </header>
+      {msg ? <p className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900" role="status">{msg}</p> : null}
+      {err ? <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{err}</p> : null}
+
+      {/* 내 여행 목록 */}
+      <section className="mt-6">
+        <div className="flex items-end justify-between gap-2">
+          <h2 className="font-serif text-2xl font-extrabold">내 여행 <span className="text-base font-normal" style={{ color: "var(--muted)" }}>{trips.length}개</span></h2>
+          <button type="button" className="btn-ghost text-xs" onClick={() => void load()}>새로고침</button>
+        </div>
+        {loading ? (
+          <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="내 여행 불러오는 중">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="card p-4">
+                <div className="skeleton h-6 w-2/3" />
+                <div className="skeleton mt-3 h-4 w-1/2" />
+                <div className="skeleton mt-4 h-11 w-28" />
+              </div>
+            ))}
+          </div>
+        ) : trips.length === 0 ? (
+          <div className="card mt-4 border-dashed p-8 text-center">
+            <p className="font-serif text-xl font-extrabold">아직 만든 여행이 없어요</p>
+            <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>아래에서 새 여행을 만들거나, 샘플 멜버른 여행을 복사해서 바로 만져 보세요.</p>
+          </div>
+        ) : (
+          <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3" data-testid="trip-list">
+            {trips.map((t) => {
+              const d = dday(t.startDate);
+              const badge = d > 0 ? `D-${d}` : d === 0 ? "D-DAY" : d >= -tripNights(t.startDate, t.endDate) ? "여행 중" : "다녀온 여행";
+              return (
+                <article key={t.id} className="card flex flex-col p-4" data-testid="trip-card">
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="font-serif text-xl font-extrabold leading-tight">
+                      <a href={`/app/trips/${t.id}`} className="hover:underline">{t.title}</a>
+                    </h3>
+                    <span className="shrink-0 rounded-full bg-[var(--ink)] px-2.5 py-1 text-xs font-bold text-white">{badge}</span>
+                  </div>
+                  <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>
+                    {longDate(t.startDate)} ~ {longDate(t.endDate)} · {tripNights(t.startDate, t.endDate)}박 {t.days}일 · 일정 {t.items}개
+                  </p>
+                  <p className="mt-2 text-sm">
+                    계획 <b>{formatManwon(t.planKrw)}</b> · 지출 <b>{formatKrw(t.spentKrw)}</b>
+                  </p>
+                  <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>최근 수정 {kstDateTime(t.updatedAt)}</p>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <a href={`/app/trips/${t.id}`} className="btn-primary px-3 py-1.5 text-xs">플래너 열기</a>
+                    <a href={`/app/trips/${t.id}?tab=share`} className="btn-ghost px-3 py-1.5 text-xs">{t.shareEnabled ? "공유 중" : "공유"}</a>
+                    <button type="button" className="ml-auto inline-flex min-h-11 items-center px-2 text-sm text-red-700 underline" disabled={busy} onClick={() => void removeTrip(t)}>삭제</button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
 
       <section className="mt-4 grid gap-4 lg:grid-cols-[1.1fr_1fr]">
         {/* 새 여행 만들기 */}
@@ -181,7 +237,7 @@ export default function MyTrips() {
               <input type="date" className="input mt-1" value={form.endDate} onChange={(e) => setForm({ ...form, endDate: e.target.value })} />
             </label>
             <label className="text-xs">
-              <span className="label">여행 인원 (N빵 계산용)</span>
+              <span className="label">여행 인원 (나눠 내기 계산용)</span>
               <input type="number" min={1} max={50} className="input mt-1" value={form.travelers} onChange={(e) => setForm({ ...form, travelers: Math.max(1, Number(e.target.value) || 1) })} />
             </label>
             <div className="flex items-end gap-2">
@@ -228,53 +284,7 @@ export default function MyTrips() {
         </div>
       </section>
 
-      {msg ? <p className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900" role="status">{msg}</p> : null}
-      {err ? <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{err}</p> : null}
 
-      {/* 내 여행 목록 */}
-      <section className="mt-8">
-        <div className="flex items-end justify-between gap-2">
-          <h2 className="font-serif text-2xl font-extrabold">내 여행 <span className="text-base font-normal" style={{ color: "var(--muted)" }}>{trips.length}개</span></h2>
-          <button type="button" className="btn-ghost text-xs" onClick={() => void load()}>새로고침</button>
-        </div>
-        {loading ? (
-          <p className="mt-4 text-sm" style={{ color: "var(--muted)" }}>불러오는 중…</p>
-        ) : trips.length === 0 ? (
-          <div className="card mt-4 border-dashed p-8 text-center">
-            <p className="font-serif text-xl font-extrabold">아직 만든 여행이 없어요</p>
-            <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>위에서 새 여행을 만들거나, 샘플 멜버른 여행을 복사해서 바로 만져 보세요.</p>
-          </div>
-        ) : (
-          <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3" data-testid="trip-list">
-            {trips.map((t) => {
-              const d = dday(t.startDate);
-              const badge = d > 0 ? `D-${d}` : d === 0 ? "D-DAY" : d >= -tripNights(t.startDate, t.endDate) ? "여행 중" : "다녀온 여행";
-              return (
-                <article key={t.id} className="card flex flex-col p-4" data-testid="trip-card">
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-serif text-xl font-extrabold leading-tight">
-                      <a href={`/app/trips/${t.id}`} className="hover:underline">{t.title}</a>
-                    </h3>
-                    <span className="shrink-0 rounded-full bg-[var(--ink)] px-2.5 py-1 text-xs font-bold text-white">{badge}</span>
-                  </div>
-                  <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>
-                    {longDate(t.startDate)} ~ {longDate(t.endDate)} · {tripNights(t.startDate, t.endDate)}박 {t.days}일 · 일정 {t.items}개
-                  </p>
-                  <p className="mt-2 text-sm">
-                    계획 <b>{formatManwon(t.planKrw)}</b> · 지출 <b>{formatKrw(t.spentKrw)}</b>
-                  </p>
-                  <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>최근 수정 {kstDateTime(t.updatedAt)}</p>
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <a href={`/app/trips/${t.id}`} className="btn-primary px-3 py-1.5 text-xs">플래너 열기</a>
-                    <a href={`/app/trips/${t.id}?tab=share`} className="btn-ghost px-3 py-1.5 text-xs">{t.shareEnabled ? "공유 중" : "공유"}</a>
-                    <button type="button" className="ml-auto inline-flex min-h-11 items-center px-2 text-sm text-red-700 underline" disabled={busy} onClick={() => void removeTrip(t)}>삭제</button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
-      </section>
     </main>
   );
 }

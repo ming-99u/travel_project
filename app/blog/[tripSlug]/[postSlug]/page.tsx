@@ -89,14 +89,14 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
     dateModified: post.updatedAt,
     inLanguage: "ko-KR",
     url: canonical,
-    isPartOf: { "@type": "Blog", name: `${trip.title} 여행 블로그`, url: `${site}/blog/${tripSlug}` },
+    isPartOf: { "@type": "Blog", name: `${trip.title} 여행기`, url: `${site}/blog/${tripSlug}` },
   };
 
   return (
     <main className="mx-auto max-w-3xl px-4 pb-20 pt-6 md:px-6" data-testid="blog-post">
       <JsonLd data={jsonLd} />
       <nav className="text-xs" style={{ color: "var(--muted)" }}>
-        <a href="/" className="hover:underline">홈</a> <span aria-hidden>›</span> <a href="/blog" className="hover:underline">여행 블로그</a> <span aria-hidden>›</span>{" "}
+        <a href="/" className="hover:underline">홈</a> <span aria-hidden>›</span> <a href="/blog" className="hover:underline">여행기</a> <span aria-hidden>›</span>{" "}
         <a href={`/blog/${tripSlug}`} className="hover:underline">{trip.title}</a> <span aria-hidden>›</span> <span className="font-bold" style={{ color: "var(--ink)" }}>{title}</span>
       </nav>
 

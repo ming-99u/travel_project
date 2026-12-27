@@ -51,7 +51,7 @@ export default function ChecksTab({ state, update }: TabProps) {
                   onChange={(e) => update((d) => { d.checklists[gi].title = e.target.value; })}
                 />
                 <span className="shrink-0 text-xs" style={{ color: "var(--muted)" }}>{gDone}/{g.items.length}</span>
-                <button type="button" className="shrink-0 text-xs text-red-700 underline" onClick={() => update((d) => { d.checklists.splice(gi, 1); })}>
+                <button type="button" className="shrink-0 text-xs text-red-700 underline" onClick={() => { if (window.confirm("이 체크리스트 그룹을 삭제할까요?")) update((d) => { d.checklists.splice(gi, 1); }); }}>
                   삭제
                 </button>
               </div>

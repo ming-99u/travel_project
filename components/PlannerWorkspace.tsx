@@ -15,7 +15,7 @@ import type { ShareState } from "@/components/planner/ShareTab";
 type TabKey = "map" | "budget" | "prep" | "posts";
 
 const TABS: { key: TabKey; label: string }[] = [
-  { key: "map", label: "여행 지도" },
+  { key: "map", label: "일정·지도" },
   { key: "budget", label: "비용" },
   { key: "prep", label: "준비" },
   { key: "posts", label: "여행기" },
@@ -339,7 +339,14 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
   }, [state]);
 
   if (!hydrated) {
-    return <main className="mx-auto max-w-6xl px-4 py-16 text-sm" style={{ color: "var(--muted)" }}>여행을 불러오는 중…</main>;
+    return (
+      <main className="mx-auto max-w-6xl px-4 py-10" aria-busy="true" aria-label="여행을 불러오는 중">
+        <div className="skeleton h-9 w-56" />
+        <div className="skeleton mt-4 h-4 w-80 max-w-full" />
+        <div className="skeleton mt-8 h-64 w-full" />
+        <div className="skeleton mt-4 h-40 w-full" />
+      </main>
+    );
   }
   if (notFound || !state) {
     const isDemoId = tripId === DEMO_TRIP_ID;
@@ -360,7 +367,7 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
               {cloning ? "복사 중…" : "샘플 여행 복사해서 시작하기"}
             </button>
           ) : null}
-          <a href={DEMO_APP_PATH} className="btn-ghost">샘플 보기</a>
+          <a href="/sample" className="btn-ghost">샘플 미리보기</a>
         </div>
       </main>
     );
@@ -548,6 +555,10 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
 
       <footer className="mt-10 border-t border-[var(--line)] pt-4 text-xs" style={{ color: "var(--muted)" }}>
         <p>편집 내용은 자동으로 저장돼요. 예약번호·탑승객 영문명 같은 민감정보는 공유 페이지와 여행기에 나가지 않아요.</p>
+        <p className="mt-2 flex gap-4 font-bold">
+          <a href="/privacy" className="inline-flex min-h-11 items-center underline">개인정보처리방침</a>
+          <a href="/terms" className="inline-flex min-h-11 items-center underline">이용약관</a>
+        </p>
       </footer>
 
       <nav className="planner-bottom-nav" aria-label="플래너 탭">

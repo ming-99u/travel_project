@@ -256,6 +256,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
 
   const removePopupItem = () => {
     if (!popupItem || !day) return;
+    if (!window.confirm("이 일정을 삭제할까요?")) return;
     const label = popupItem.placeName || popupItem.text || "장소";
     update((d) => {
       const di = d.days.findIndex((x) => x.id === day.id);
@@ -448,11 +449,12 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                         className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-sm hover:bg-red-50 hover:text-red-700"
                         style={{ color: "var(--muted)" }}
                         aria-label={`${it.text || "일정"} 삭제`}
-                        onClick={() =>
+                        onClick={() => {
+                          if (!window.confirm("이 일정을 삭제할까요?")) return;
                           update((d) => {
                             if (dayIdx >= 0) d.days[dayIdx].items.splice(ii, 1);
-                          })
-                        }
+                          });
+                        }}
                       >
                         ✕
                       </button>

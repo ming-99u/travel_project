@@ -40,6 +40,26 @@ export default function PrepTab({ state, update, secrets, setSecrets }: Props) {
 
   return (
     <div className="space-y-10" data-testid="prep-tab">
+      <nav className="sticky top-0 z-20 -mx-1 flex gap-2 overflow-x-auto bg-[var(--paper)]/95 px-1 py-2 backdrop-blur" aria-label="준비 섹션 이동">
+        {[
+          ["prep-stays", "숙소"],
+          ["prep-bookings", "예약"],
+          ["prep-checks", "체크리스트"],
+          ["prep-memo", "여행 정보 · 메모"],
+        ].map(([id, label]) => (
+          <a
+            key={id}
+            href={`#${id}`}
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+            className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-[var(--line)] bg-white px-4 text-sm font-semibold hover:bg-[var(--paper)]"
+          >
+            {label}
+          </a>
+        ))}
+      </nav>
       {/* 숙소 */}
       <section id="prep-stays" className="scroll-mt-6">
         <SectionTitle
@@ -60,7 +80,7 @@ export default function PrepTab({ state, update, secrets, setSecrets }: Props) {
 
       {/* 체크리스트 */}
       <section id="prep-checks" className="scroll-mt-6">
-        <SectionTitle title="체크리스트" desc={`${checkDone}/${checkTotal} 완료 · 출발 전에 챙길 것을 묶음별로 check해요.`} />
+        <SectionTitle title="체크리스트" desc={`${checkDone}/${checkTotal} 완료 · 출발 전에 챙길 것을 묶음별로 확인해요.`} />
         <ChecksTab state={state} update={update} />
       </section>
 
@@ -160,7 +180,7 @@ export default function PrepTab({ state, update, secrets, setSecrets }: Props) {
                           })
                         }
                       />
-                      <button type="button" className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center text-sm hover:text-red-700" style={{ color: "var(--muted)" }} aria-label="링크 삭제" onClick={() => update((d) => { d.sources.splice(i, 1); })}>
+                      <button type="button" className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center text-sm hover:text-red-700" style={{ color: "var(--muted)" }} aria-label="링크 삭제" onClick={() => { if (window.confirm("이 링크를 삭제할까요?")) update((d) => { d.sources.splice(i, 1); }); }}>
                         ✕
                       </button>
                     </div>

@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!isDemo(p)) return { title: "도시를 찾지 못했어요" };
   return {
     title: "멜버른 여행기 | 트래블모아",
-    description: "멜버른 여행기 시리즈 목록 — 전체 계획·동선 요약과 날짜별 기록",
+    description: "멜버른 여행기 목록 — 전체 계획·동선 요약과 날짜별 기록",
     alternates: { canonical: `/${DEMO_COUNTRY}/${DEMO_CITY}` },
   };
 }

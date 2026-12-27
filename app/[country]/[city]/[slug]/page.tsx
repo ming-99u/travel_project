@@ -6,7 +6,8 @@ import AffiliateSlot, { AffiliateBadge } from "@/components/AffiliateSlot";
 import AdSlot from "@/components/AdSlot";
 import { adminTripAffiliateLinks, mergeAffiliateLinks, operatorAffiliateLinksForTrip } from "@/lib/monetization";
 import JsonLd from "@/components/JsonLd";
-import { DEMO_CITY, DEMO_COUNTRY, DEMO_TRIP_SLUG, getDemoTrip } from "@/lib/data/trip";
+import { DEMO_APP_PATH, DEMO_CITY, DEMO_COUNTRY, DEMO_TRIP_SLUG, getDemoTrip } from "@/lib/data/trip";
+import { loginUrlFor } from "@/lib/access";
 import { buildHub } from "@/lib/public/build";
 import { buildInfographicModel } from "@/lib/infographic/model";
 import { PRESETS, TEMPLATES, type TemplateKey } from "@/lib/infographic/templates";
@@ -75,7 +76,7 @@ export default async function HubPage({ params }: { params: Promise<Params> }) {
         "@type": "ListItem",
         position: t.no,
         url: `${canonical}/day/${t.no}`,
-        name: `#${t.no} ${t.no}일차 · ${t.title}`,
+        name: `${t.no}일차 · ${t.title}`,
       })),
     },
     {
@@ -102,16 +103,16 @@ export default async function HubPage({ params }: { params: Promise<Params> }) {
         <span aria-hidden>›</span>
         <span>{hub.title}</span>
         <span aria-hidden>›</span>
-        <span className="font-bold" style={{ color: "var(--ink)" }}>#0 전체 계획</span>
+        <span className="font-bold" style={{ color: "var(--ink)" }}>전체 계획</span>
       </nav>
 
       <header className="mt-3">
         <p className="text-xs font-extrabold tracking-[0.16em]" style={{ color: "var(--coral)" }}>
-          {hub.country.name} · {hub.city.name} · 시리즈 {hub.toc.length + 1}편 (#0 허브 + 일차 {hub.toc.length})
+          {hub.country.name} · {hub.city.name} · 전체 계획 + 일자별 여행기 {hub.toc.length}편
         </p>
         <h1 className="mt-2 font-serif text-3xl font-extrabold leading-tight tracking-tight md:text-4xl">{hub.heading}</h1>
         <p className="mt-2 text-sm" style={{ color: "var(--muted)" }}>
-          {hub.datesLabel} · {hub.party} · v{hub.version}
+          {hub.datesLabel} · {hub.party}
         </p>
       </header>
 
@@ -153,7 +154,7 @@ export default async function HubPage({ params }: { params: Promise<Params> }) {
       {/* 일정 표 */}
       <section className="mt-10" aria-labelledby="itinerary-title">
         <h2 id="itinerary-title" className="font-serif text-2xl font-extrabold tracking-tight">일정 한눈에 보기</h2>
-        <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>날짜를 누르면 그날의 여행기(#n)로 이동해요.</p>
+        <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>날짜를 누르면 그날의 여행기로 이동해요.</p>
         <div className="card mt-3 hidden overflow-x-auto md:block">
           <table className="trip-table">
             <thead>
@@ -171,7 +172,7 @@ export default async function HubPage({ params }: { params: Promise<Params> }) {
                   <td className="whitespace-nowrap">{monthDay(row.date)}({row.weekday})</td>
                   <td className="whitespace-nowrap">
                     <a href={row.href} className="rounded-full bg-[var(--ink)] px-2 py-0.5 text-xs font-bold text-white">
-                      #{row.no}
+                      {row.no}일차
                     </a>
                   </td>
                   <td className="min-w-40 font-bold">
@@ -189,7 +190,7 @@ export default async function HubPage({ params }: { params: Promise<Params> }) {
             <li key={row.no} className="card p-3">
               <a href={row.href} className="block">
                 <span className="text-xs" style={{ color: "var(--muted)" }}>{monthDay(row.date)}({row.weekday})</span>{" "}
-                <span className="rounded-full bg-[var(--ink)] px-1.5 py-0.5 text-[11px] font-bold text-white">#{row.no}</span>
+                <span className="rounded-full bg-[var(--ink)] px-1.5 py-0.5 text-[11px] font-bold text-white">{row.no}일차</span>
                 <b className="ml-1.5">{row.title}</b>
                 <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>{row.highlights}</p>
                 <p className="mt-1 text-xs">숙박 · {row.stay}</p>
@@ -293,17 +294,17 @@ export default async function HubPage({ params }: { params: Promise<Params> }) {
 
       {/* 시리즈 목차 */}
       <section className="mt-10" aria-labelledby="toc-title">
-        <h2 id="toc-title" className="font-serif text-2xl font-extrabold tracking-tight">{hub.title} 시리즈 전체 목차</h2>
+        <h2 id="toc-title" className="font-serif text-2xl font-extrabold tracking-tight">{hub.title} 여행기 목차</h2>
         <ol className="card mt-3 divide-y divide-[var(--line)]">
           <li className="flex flex-wrap items-center gap-2 px-4 py-3 text-sm">
-            <span className="rounded-full bg-[var(--ink)] px-2 py-0.5 text-xs font-bold text-white">#0</span>
+            <span className="rounded-full bg-[var(--ink)] px-2 py-0.5 text-xs font-bold text-white">전체</span>
             <b>전체 계획 · 동선 요약</b>
             <span className="text-xs" style={{ color: "var(--muted)" }}>지금 보고 있는 글</span>
           </li>
           {hub.toc.map((t) => (
             <li key={t.no} className="px-4 py-3 text-sm">
               <a href={t.href} className="flex flex-wrap items-center gap-2 hover:underline">
-                <span className="rounded-full bg-[var(--paper)] px-2 py-0.5 text-xs font-bold">#{t.no}</span>
+                <span className="rounded-full bg-[var(--paper)] px-2 py-0.5 text-xs font-bold">{t.no}일차</span>
                 <b>{t.no}일차</b>
                 <span>{t.title}</span>
                 <span className="ml-auto text-xs" style={{ color: "var(--muted)" }}>{shortDate(t.date)}</span>
@@ -313,16 +314,30 @@ export default async function HubPage({ params }: { params: Promise<Params> }) {
         </ol>
       </section>
 
+      <section className="card mt-10 p-5 text-center">
+        <h2 className="font-serif text-xl font-extrabold">이 동선으로 내 여행을 시작해 볼까요?</h2>
+        <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>로그인하면 이 계획을 복사해 내 여행으로 바꿀 수 있어요. 원본은 그대로 남아요.</p>
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          <a href={loginUrlFor(DEMO_APP_PATH)} className="btn-primary inline-flex min-h-11 items-center">이 동선으로 내 여행 시작</a>
+          <a href="/sample" className="btn-ghost inline-flex min-h-11 items-center">샘플 미리보기</a>
+        </div>
+      </section>
+
       <footer className="mt-10 border-t border-[var(--line)] pt-4 text-xs" style={{ color: "var(--muted)" }}>
         <p>{state.trip.note}</p>
         <p className="mt-1">
-          발행 v{hub.version}{hub.publishedAt ? ` · ${hub.publishedAt.slice(0, 10)}` : ""} · 지도 배경 Natural Earth (public domain) · 이동 시간은 대략치예요.
+          발행{hub.publishedAt ? ` · ${hub.publishedAt.slice(0, 10)}` : ""} · 지도 배경 Natural Earth (public domain) · 이동 시간은 대략치예요.
         </p>
         <p className="mt-1">
-          <a href={`/${hub.country.slug}/${hub.city.slug}`} className="underline-offset-2 hover:underline">{hub.city.name} 시리즈 목록</a> ·{" "}
+          <a href={`/${hub.country.slug}/${hub.city.slug}`} className="underline-offset-2 hover:underline">{hub.city.name} 여행기 목록</a> ·{" "}
           <a href="/" className="underline-offset-2 hover:underline">트래블모아 홈</a>
         </p>
       </footer>
+
+      {/* 모바일 엄지 영역 고정 복제 CTA */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--line)] bg-white/95 p-3 backdrop-blur md:hidden" style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
+        <a href={loginUrlFor(DEMO_APP_PATH)} className="btn-primary flex min-h-12 w-full items-center justify-center">이 동선으로 내 여행 시작</a>
+      </div>
     </main>
   );
 }

@@ -141,7 +141,7 @@ export default function BudgetTab({ state, update }: TabProps) {
                       {formatKrw(spent)} <span className="font-normal" style={{ color: "var(--muted)" }}>/ {formatManwon(g.planKrw)}</span>
                     </span>
                     {state.budget.length > 1 ? (
-                      <button type="button" className="inline-flex min-h-11 items-center px-2 text-sm text-red-700 underline" onClick={() => update((d) => { d.budget.splice(i, 1); })} aria-label={`${g.name} 카테고리 삭제`}>
+                      <button type="button" className="inline-flex min-h-11 items-center px-2 text-sm text-red-700 underline" onClick={() => { if (window.confirm(`“${g.name}” 카테고리를 삭제할까요?`)) update((d) => { d.budget.splice(i, 1); }); }} aria-label={`${g.name} 카테고리 삭제`}>
                         삭제
                       </button>
                     ) : null}
@@ -257,7 +257,7 @@ export default function BudgetTab({ state, update }: TabProps) {
                       {e.currency === "KRW" ? formatKrw(e.amount) : formatMoney(e.amount, e.currency)}
                       {e.currency !== "KRW" ? <span style={{ color: "var(--muted)" }}> ≈ {formatKrw(expenseKrw(e.amount, e.currency, state.fx))}</span> : null}
                     </span>
-                    <button type="button" className="ml-auto inline-flex min-h-11 items-center px-2 text-sm text-red-700 underline" onClick={() => update((d) => { d.expenses.splice(i, 1); })}>삭제</button>
+                    <button type="button" className="ml-auto inline-flex min-h-11 items-center px-2 text-sm text-red-700 underline" onClick={() => { if (window.confirm("이 지출을 삭제할까요?")) update((d) => { d.expenses.splice(i, 1); }); }}>삭제</button>
                   </div>
                   <div className="text-xs" style={{ color: "var(--muted)" }}>
                     {catName(e.categoryId)} · {e.payer}
@@ -321,7 +321,7 @@ export default function BudgetTab({ state, update }: TabProps) {
                   onChange={(e) => update((d) => { d.fx[cur] = Math.max(0.0001, Number(e.target.value) || 0.0001); })}
                 />
                 <span>원</span>
-                <button type="button" className="ml-auto inline-flex min-h-11 items-center px-2 text-sm text-red-700 underline" onClick={() => update((d) => { delete d.fx[cur]; })}>빼기</button>
+                <button type="button" className="ml-auto inline-flex min-h-11 items-center px-2 text-sm text-red-700 underline" onClick={() => { if (window.confirm(`${cur} 환율을 뺄까요?`)) update((d) => { delete d.fx[cur]; }); }}>빼기</button>
               </li>
             ))}
             {Object.keys(state.fx).length === 0 ? <li className="text-xs" style={{ color: "var(--muted)" }}>등록된 외화가 없어요. 아래에서 추가하세요.</li> : null}
