@@ -175,6 +175,20 @@ textarea.input {
   margin: 0.6rem 0;
   line-height: 1.8;
 }
+/* 제휴 칩·일정 타임라인은 본문 목록이 아니다 — prose 불릿/숫자 마커가 칩·타임라인 점과 겹치지 않게 끈다.
+   .prose-trip ul/ol (0,1,1) 이 Tailwind list-none 유틸리티 (0,1,0) 보다 우선하므로 같은 특이성으로 덮는다. */
+.prose-trip ul.affiliate-chips,
+ul.affiliate-chips {
+  list-style: none;
+  padding-left: 0;
+}
+.prose-trip ol.day-timeline {
+  list-style: none;
+  /* pl-5(1.25rem)가 실제로 적용돼야 타임라인 점(-left-[27px]) 중심이 왼쪽 테두리선에 맞는다 */
+  padding-left: 1.25rem;
+  margin: 0.75rem 0 0 0.375rem;
+  line-height: inherit;
+}
 .prose-trip blockquote {
   border-left: 4px solid var(--coral);
   padding: 0.35rem 0.9rem;

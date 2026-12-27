@@ -62,16 +62,16 @@ export function AffiliateInline({
           {AFFILIATE_BADGE_TITLE} {AFFILIATE_BADGE_BODY}
         </span>
       </p>
-      <ul className="mt-1.5 flex flex-wrap gap-1.5">
+      <ul className="affiliate-chips mt-1.5 flex list-none flex-wrap gap-1.5 pl-0">
         {items.map((a) => (
-          <li key={a.id}>
+          <li key={a.id} className="min-w-0 max-w-full">
             <a
               href={a.url}
               target={a.target}
               rel={a.rel}
-              className="inline-flex min-h-11 items-center gap-1 rounded-full border border-[var(--line)] bg-white px-3 py-1.5 text-[13px] font-bold underline decoration-[var(--coral)] decoration-2 underline-offset-4"
+              className="inline-flex min-h-11 max-w-full items-center gap-1 rounded-full border border-[var(--line)] bg-white px-3 py-1.5 text-[13px] font-bold underline decoration-[var(--coral)] decoration-2 underline-offset-4"
             >
-              {a.label} <span aria-hidden>↗</span>
+              <span className="min-w-0 break-words">{a.label}</span> <span aria-hidden className="shrink-0">↗</span>
             </a>
             <span className="sr-only">{a.partnerName} · {a.caption}</span>
           </li>
@@ -100,11 +100,11 @@ export default function AffiliateSlot({ links, title = "이 여행 예약 정보
       <p className="mt-1.5 text-xs leading-relaxed" style={{ color: "var(--muted)" }} role="note">
         {AFFILIATE_BADGE_TITLE} {AFFILIATE_BADGE_BODY}
       </p>
-      <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+      <ul className="affiliate-chips mt-3 grid list-none gap-2 pl-0 sm:grid-cols-2">
         {items.map((a) => (
           <li key={a.id} className="rounded-xl border border-[var(--line)] p-3">
             <a href={a.url} target={a.target} rel={a.rel} className="font-bold underline decoration-[var(--coral)] decoration-2 underline-offset-4">
-              {a.label} <span aria-hidden>↗</span>
+              <span className="min-w-0 break-words">{a.label}</span> <span aria-hidden className="shrink-0">↗</span>
             </a>
             <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>
               {a.partnerName} · {a.caption}
