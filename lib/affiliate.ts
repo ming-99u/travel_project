@@ -7,9 +7,12 @@
 
 export const AFFILIATE_REL = "sponsored nofollow noopener noreferrer";
 
-/** "제공받습니다" 가 들어간 공정위 대가성 문구 — 첫 부분에서 본문보다 크게 보여 준다 */
-export const AFFILIATE_BADGE_TITLE = "이 글에는 제휴 링크가 포함되어 있으며,";
-export const AFFILIATE_BADGE_BODY = "링크를 통한 예약·구매 시 일정액의 수수료를 제공받습니다.";
+/**
+ * 세시간전 공정위 문구 가이드 권장 문구 (help.3hoursahead.com 공정위 문구 가이드).
+ * 위치: 제목 바로 아래 최상단 + 링크 그룹 바로 위. 작게 보이되 배경·배지로 본문과 구분한다.
+ */
+export const AFFILIATE_BADGE_TITLE = "세시간전 크리에이터 활동을 통해 수익이 발생하는 링크가 포함되어 있습니다.";
+export const AFFILIATE_BADGE_BODY = "해당 링크를 통해 상품을 구매할 경우 수수료가 지급됩니다.";
 export const AFFILIATE_LINK_CAPTION = "제휴 링크 · 예약 시 수수료를 제공받습니다";
 
 /** 파트너 표시 이름과 수수료율 참고 (2026-12-22 세시간전 화면 기준) */

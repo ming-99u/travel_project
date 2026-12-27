@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import AffiliateSlot, { AffiliateBadge } from "@/components/AffiliateSlot";
+import { AffiliateBadge, AffiliateInline } from "@/components/AffiliateSlot";
+import { adminDayAffiliateLinks } from "@/lib/monetization";
 import JsonLd from "@/components/JsonLd";
 import { DEMO_CITY, DEMO_COUNTRY, DEMO_TRIP_SLUG, getDemoTrip } from "@/lib/data/trip";
 import { buildDay, buildHub } from "@/lib/public/build";
@@ -107,13 +108,26 @@ export default async function DayPage({ params }: { params: Promise<Params> }) {
       </header>
 
       <div className="mt-5">
-        <AffiliateBadge show={day.hasAffiliate} />
+        <AffiliateBadge
+          show={
+            adminDayAffiliateLinks(
+              { no: day.seriesNo, title: day.title, summary: day.summary, routeText: day.routeText, stay: day.stayLabel },
+              { isOperatorTrip: true },
+            ).length > 0
+          }
+        />
       </div>
 
       <div className="prose-trip">
         {day.intro ? <p className="text-[16px] leading-[1.9]">{day.intro}</p> : null}
 
         <h2>오늘의 일정</h2>
+        <AffiliateInline
+          links={adminDayAffiliateLinks(
+            { no: day.seriesNo, title: day.title, summary: day.summary, routeText: day.routeText, stay: day.stayLabel },
+            { isOperatorTrip: true },
+          )}
+        />
         <ol className="mt-3 space-y-0 border-l-2 border-[var(--line)] pl-4">
           {day.items.map((it, i) => (
             <li key={`${it.time}-${i}`} className="relative pb-4">
@@ -138,10 +152,6 @@ export default async function DayPage({ params }: { params: Promise<Params> }) {
             </div>
           </>
         ) : null}
-      </div>
-
-      <div className="mt-8">
-        <AffiliateSlot links={day.affiliates} title="오늘 일정 예약 · 입장권" headingLevel="h2" />
       </div>
 
       {/* 이전 / 다음 */}

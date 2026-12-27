@@ -14,14 +14,17 @@ export function AffiliateBadge({ show }: { show: boolean }) {
     <aside
       role="note"
       aria-label="제휴 링크 고지"
-      className="mb-6 rounded-xl border-2 px-4 py-3"
-      style={{ borderColor: "var(--coral)", background: "#fff7f5" }}
+      className="mb-6 rounded-lg border px-3 py-2"
+      style={{ borderColor: "var(--line)", background: "var(--paper)" }}
     >
-      <p className="text-[18px] font-bold leading-snug" style={{ color: "var(--coral)" }}>
-        {AFFILIATE_BADGE_TITLE}
-      </p>
-      <p className="text-[18px] font-bold leading-snug" style={{ color: "var(--coral)" }}>
-        {AFFILIATE_BADGE_BODY}
+      <p className="text-xs leading-relaxed" style={{ color: "var(--muted)" }}>
+        <span
+          className="mr-1.5 inline-flex items-center rounded-full px-1.5 py-px align-middle text-[10px] font-extrabold text-white"
+          style={{ background: "var(--coral)" }}
+        >
+          제휴
+        </span>
+        {AFFILIATE_BADGE_TITLE} {AFFILIATE_BADGE_BODY}
       </p>
     </aside>
   );
@@ -31,6 +34,51 @@ interface SlotProps {
   links: { id: string; partner?: string; label: string; url: string; isActive?: boolean }[];
   title?: string;
   headingLevel?: "h2" | "h3";
+}
+
+/**
+ * 인라인 제휴 링크 칩 — 일정·숙소 영역 안에 맥락 있게 붙인다 (별도 섹션 없음).
+ * 제휴 배지와 공정위 고지 문구를 칩 그룹 바로 위에 항상 함께 표시한다.
+ */
+export function AffiliateInline({
+  links,
+  label = "이 일정 예약하기",
+}: {
+  links: SlotProps["links"];
+  label?: string;
+}) {
+  const items = toRenderableAffiliates(links);
+  if (items.length === 0) return null;
+  return (
+    <div className="mt-2" aria-label={label}>
+      <p className="flex flex-wrap items-center gap-1.5 text-[11px] leading-snug" style={{ color: "var(--muted)" }} role="note">
+        <span
+          className="inline-flex items-center rounded-full px-1.5 py-px text-[10px] font-extrabold text-white"
+          style={{ background: "var(--coral)" }}
+        >
+          제휴
+        </span>
+        <span>
+          {AFFILIATE_BADGE_TITLE} {AFFILIATE_BADGE_BODY}
+        </span>
+      </p>
+      <ul className="mt-1.5 flex flex-wrap gap-1.5">
+        {items.map((a) => (
+          <li key={a.id}>
+            <a
+              href={a.url}
+              target={a.target}
+              rel={a.rel}
+              className="inline-flex min-h-11 items-center gap-1 rounded-full border border-[var(--line)] bg-white px-3 py-1.5 text-[13px] font-bold underline decoration-[var(--coral)] decoration-2 underline-offset-4"
+            >
+              {a.label} <span aria-hidden>↗</span>
+            </a>
+            <span className="sr-only">{a.partnerName} · {a.caption}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 /** 제휴 링크 슬롯 — 쿠팡 URL 은 여기서도 걸러지고, rel 은 서버 템플릿이 강제한다 */
@@ -49,7 +97,7 @@ export default function AffiliateSlot({ links, title = "이 여행 예약 정보
           제휴
         </span>
       </div>
-      <p className="mt-1.5 text-[13px] font-bold leading-snug" style={{ color: "var(--coral)" }} role="note">
+      <p className="mt-1.5 text-xs leading-relaxed" style={{ color: "var(--muted)" }} role="note">
         {AFFILIATE_BADGE_TITLE} {AFFILIATE_BADGE_BODY}
       </p>
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">

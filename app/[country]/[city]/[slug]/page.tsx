@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import InfographicSvg from "@/components/InfographicSvg";
 import PngDownloadButton from "@/components/PngDownloadButton";
-import AffiliateSlot, { AffiliateBadge } from "@/components/AffiliateSlot";
+import { AffiliateBadge, AffiliateInline } from "@/components/AffiliateSlot";
 import AdSlot from "@/components/AdSlot";
-import { adminTripAffiliateLinks, mergeAffiliateLinks, operatorAffiliateLinksForTrip } from "@/lib/monetization";
+import { adminDayAffiliateLinks, adminStayAffiliateLinks } from "@/lib/monetization";
 import JsonLd from "@/components/JsonLd";
 import { DEMO_APP_PATH, DEMO_CITY, DEMO_COUNTRY, DEMO_TRIP_SLUG, getDemoTrip } from "@/lib/data/trip";
 import { loginUrlFor } from "@/lib/access";
@@ -117,7 +117,7 @@ export default async function HubPage({ params }: { params: Promise<Params> }) {
       </header>
 
       <div className="mt-5">
-        <AffiliateBadge show={hub.hasAffiliate} />
+        <AffiliateBadge show />
       </div>
 
       {hub.intro ? <p className="mx-auto mb-6 max-w-3xl text-[15px] leading-relaxed">{hub.intro}</p> : null}
@@ -178,7 +178,15 @@ export default async function HubPage({ params }: { params: Promise<Params> }) {
                   <td className="min-w-40 font-bold">
                     <a href={row.href} className="underline-offset-2 hover:underline">{row.title}</a>
                   </td>
-                  <td className="min-w-56 text-xs" style={{ color: "var(--muted)" }}>{row.highlights}</td>
+                  <td className="min-w-56 text-xs" style={{ color: "var(--muted)" }}>
+                    {row.highlights}
+                    <AffiliateInline
+                      links={adminDayAffiliateLinks(
+                        { no: row.no, title: row.title, highlights: row.highlights, stay: row.stay },
+                        { isOperatorTrip: true },
+                      )}
+                    />
+                  </td>
                   <td className="whitespace-nowrap text-xs">{row.stay}</td>
                 </tr>
               ))}
@@ -195,6 +203,12 @@ export default async function HubPage({ params }: { params: Promise<Params> }) {
                 <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>{row.highlights}</p>
                 <p className="mt-1 text-xs">숙박 · {row.stay}</p>
               </a>
+              <AffiliateInline
+                links={adminDayAffiliateLinks(
+                  { no: row.no, title: row.title, highlights: row.highlights, stay: row.stay },
+                  { isOperatorTrip: true },
+                )}
+              />
             </li>
           ))}
         </ul>
@@ -229,6 +243,10 @@ export default async function HubPage({ params }: { params: Promise<Params> }) {
                         ))}
                       </div>
                       {s.note ? <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>{s.note}</p> : null}
+                      <AffiliateInline
+                        label={`${s.area} 숙소 예약하기`}
+                        links={adminStayAffiliateLinks(s.area, { isOperatorTrip: true })}
+                      />
                     </td>
                   </tr>
                 ))}
@@ -249,6 +267,10 @@ export default async function HubPage({ params }: { params: Promise<Params> }) {
                   ))}
                 </div>
                 {s.note ? <p className="mt-1.5 text-xs" style={{ color: "var(--muted)" }}>{s.note}</p> : null}
+                <AffiliateInline
+                  label={`${s.area} 숙소 예약하기`}
+                  links={adminStayAffiliateLinks(s.area, { isOperatorTrip: true })}
+                />
               </li>
             ))}
           </ul>
@@ -278,19 +300,8 @@ export default async function HubPage({ params }: { params: Promise<Params> }) {
         </section>
       ) : null}
 
-      <div className="mt-10">
-        <AffiliateSlot
-          links={mergeAffiliateLinks<{ id: string; partner: string; label: string; url: string; isActive?: boolean }>(
-            // 이 허브는 관리자 제공 공개 여행이라 예약 항목별 제휴 링크를 붙일 수 있다.
-            // 일반 사용자 여행 블로그에는 붙이지 않는다 (lib/monetization.ts 규칙).
-            adminTripAffiliateLinks({ isOperatorTrip: true }),
-            hub.affiliates,
-            operatorAffiliateLinksForTrip(hub.city.name, { isOperatorTrip: true }),
-          )}
-          title="이 여행 예약 정보"
-        />
-        <AdSlot slot="hub" className="my-6" />
-      </div>
+      {/* 제휴 링크는 별도 섹션 없이 일정·숙소 영역 안에 인라인으로만 붙인다 (관리자 공개 여행 한정) */}
+      <AdSlot slot="hub" className="my-6" />
 
       {/* 시리즈 목차 */}
       <section className="mt-10" aria-labelledby="toc-title">

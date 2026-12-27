@@ -4,6 +4,8 @@ import { DEMO_APP_PATH, DEMO_HUB_PATH, getDemoTrip } from "@/lib/data/trip";
 import { loginUrlFor } from "@/lib/access";
 import { buildInfographicModel } from "@/lib/infographic/model";
 import { longDate, tripNights } from "@/lib/format";
+import { AffiliateInline } from "@/components/AffiliateSlot";
+import { adminDayAffiliateLinks, adminStayAffiliateLinks } from "@/lib/monetization";
 
 export const metadata: Metadata = {
   title: "샘플 여행 미리보기 | 트래블모아",
@@ -71,6 +73,12 @@ export default function SamplePreviewPage() {
                   </li>
                 ))}
               </ul>
+              <AffiliateInline
+                links={adminDayAffiliateLinks(
+                  { no: d.no, title: d.title, summary: d.summary, routeText: d.route, stay: d.stay },
+                  { isOperatorTrip: true },
+                )}
+              />
             </li>
           ))}
         </ol>
@@ -88,6 +96,10 @@ export default function SamplePreviewPage() {
                 </div>
                 <p className="mt-0.5 text-xs" style={{ color: "var(--muted)" }}>{s.area}</p>
                 {s.publicNote ? <p className="mt-1.5 text-sm">{s.publicNote}</p> : null}
+                <AffiliateInline
+                  label={`${s.area} 숙소 예약하기`}
+                  links={adminStayAffiliateLinks(s.area, { isOperatorTrip: true })}
+                />
               </li>
             ))}
           </ul>
