@@ -34,7 +34,7 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
   if (state !== "ok") {
     return (
       <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center px-5 text-center">
-        <p className="font-serif text-xl font-extrabold">트립모아</p>
+        <p className="font-serif text-xl font-extrabold">트래블모아</p>
         <p className="mt-2 text-sm" style={{ color: "var(--muted)" }}>
           로그인 상태를 확인하고 있어요…
         </p>

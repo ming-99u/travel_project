@@ -7,6 +7,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { scanSensitive } from "../lib/sensitive";
+import { LEGAL_CONTACT_EMAIL } from "../components/LegalPage";
 
 const ROOT = process.cwd();
 const SKIP_DIRS = new Set(["node_modules", ".next", ".open-next", ".git", ".wrangler", "out", "coverage"]);
@@ -36,7 +37,8 @@ for (const file of walk(ROOT)) {
   if (SKIP_FILES.some((re) => re.test(rel))) continue;
   files++;
   const text = readFileSync(file, "utf8");
-  const findings = scanSensitive(text);
+  // 개인정보처리방침·이용약관에 의도적으로 공개하는 운영자 문의 이메일만 정확히 제외한다.
+  const findings = scanSensitive(text.split(LEGAL_CONTACT_EMAIL).join(""));
   if (findings.length > 0) {
     hits += findings.length;
     // 원문은 찍지 않고 위치만 보고한다

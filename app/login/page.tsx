@@ -5,7 +5,7 @@ import { authConfig } from "@/lib/server/auth";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "로그인 — 트립모아",
+  title: "로그인 — 트래블모아",
   robots: { index: false, follow: false, nocache: true },
 };
 
@@ -32,7 +32,7 @@ export default async function LoginPage({
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-5 py-10">
       <a href="/" className="text-sm font-bold" style={{ color: "var(--muted)" }}>
-        ← 트립모아 홈
+        ← 트래블모아 홈
       </a>
       <h1 className="mt-6 font-serif text-3xl font-extrabold tracking-tight">로그인하고 내 여행을 설계하세요</h1>
       <p className="mt-3 text-sm leading-6" style={{ color: "var(--muted)" }}>
@@ -62,6 +62,18 @@ export default async function LoginPage({
       <a href="/" className="mt-4 flex min-h-11 items-center justify-center text-sm font-bold underline">
         로그인 없이 공개 여행 보기
       </a>
+
+      <p className="mt-6 text-center text-xs leading-5" style={{ color: "var(--muted)" }}>
+        로그인하면{" "}
+        <a href="/terms" className="font-bold underline">
+          이용약관
+        </a>
+        과{" "}
+        <a href="/privacy" className="font-bold underline">
+          개인정보처리방침
+        </a>
+        에 동의한 것으로 봅니다.
+      </p>
     </main>
   );
 }

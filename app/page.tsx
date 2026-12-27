@@ -7,9 +7,9 @@ import { buildInfographicModel } from "@/lib/infographic/model";
 import { longDate, tripNights } from "@/lib/format";
 
 export const metadata: Metadata = {
-  title: "트립모아 — 여행 전용 플랫폼 · 계획부터 동선지도·여행 블로그까지",
+  title: "트래블모아 — 여행 전용 플랫폼 · 계획부터 동선지도·여행 블로그까지",
   description:
-    "여행 전용 플랫폼 트립모아. 한눈에 설계하는 여행 계획과 공유, 지출·예약 관리, 동선 한 장 인포그래픽, 그리고 계획이 그대로 이어지는 날짜별 여행 블로그까지.",
+    "여행 전용 플랫폼 트래블모아. 한눈에 설계하는 여행 계획과 공유, 지출·예약 관리, 동선 한 장 인포그래픽, 그리고 계획이 그대로 이어지는 날짜별 여행 블로그까지.",
   alternates: { canonical: "/" },
 };
 
@@ -78,8 +78,8 @@ export default function HomePage() {
     <div className="home">
       <header className="home-header">
         <div className="home-shell home-header-inner">
-          <a href="/" className="home-logo" aria-label="트립모아 홈">
-            트립모아
+          <a href="/" className="home-logo" aria-label="트래블모아 홈">
+            트래블모아
           </a>
           <nav className="home-nav" aria-label="주요 메뉴">
             <a href="#shared">공유한 여행</a>
@@ -256,8 +256,12 @@ export default function HomePage() {
 
       <footer className="home-footer">
         <div className="home-shell home-footer-inner">
-          <p><strong>트립모아</strong> · 여행 전용 플랫폼</p>
+          <p><strong>트래블모아</strong> · 여행 전용 플랫폼</p>
           <p>계획·공유·지출·예약·여행 블로그 — 사진·예약번호는 공개 페이지에 들어가지 않아요.</p>
+          <nav className="flex flex-wrap gap-x-5 gap-y-2 font-bold" aria-label="정책 문서">
+            <a href="/privacy" className="underline">개인정보처리방침</a>
+            <a href="/terms" className="underline">이용약관</a>
+          </nav>
         </div>
       </footer>
 

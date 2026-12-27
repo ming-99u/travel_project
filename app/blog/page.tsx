@@ -8,8 +8,8 @@ const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://travel.mmiinngg.c
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "여행 블로그 | 트립모아",
-  description: "트립모아에서 공개된 여행 블로그 글 모음 — 여행 계획과 기록을 날짜별로 나눠 쓴 여행기.",
+  title: "여행 블로그 | 트래블모아",
+  description: "트래블모아에서 공개된 여행 블로그 글 모음 — 여행 계획과 기록을 날짜별로 나눠 쓴 여행기.",
   alternates: { canonical: "/blog" },
 };
 

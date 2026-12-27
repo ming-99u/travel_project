@@ -56,7 +56,7 @@ test("Nominatim 검색: 결과를 GeoPlace 로 정규화하고 한국어 헤더�
   assert.match(url, /viewbox=/);
   const headers = calls[0].init!.headers as Record<string, string>;
   assert.match(headers["Accept-Language"], /ko/);
-  assert.match(headers["User-Agent"], /TripMoa/);
+  assert.match(headers["User-Agent"], /TravelMoa/);
 });
 
 test("Nominatim 역지오코딩: display_name 대신 name 이 있으면 name 사용", async () => {
