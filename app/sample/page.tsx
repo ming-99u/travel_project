@@ -8,7 +8,7 @@ import { AffiliateInline } from "@/components/AffiliateSlot";
 import { adminDayAffiliateLinks, adminStayAffiliateLinks } from "@/lib/monetization";
 
 export const metadata: Metadata = {
-  title: "샘플 여행 미리보기 | 트래블모아",
+  title: "샘플 여행 미리보기",
   description: "로그인 없이 보는 샘플 여행 계획. 일정·숙소·동선 한 장을 읽기 전용으로 둘러보고, 마음에 들면 복사해서 내 여행으로 시작하세요.",
   alternates: { canonical: "/sample" },
 };

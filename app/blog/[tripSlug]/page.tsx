@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const trip = db ? await getTripBySlugPublic(db, decodeURIComponent(tripSlug)) : null;
   if (!trip) return { title: "여행기를 찾지 못했어요" };
   return {
-    title: `${trip.title} 여행기 | 트래블모아`,
+    title: `${trip.title} 여행기`,
     description: `${trip.title} — 여행 계획과 기록을 담은 여행기 모음`,
     alternates: { canonical: `/blog/${trip.slug}` },
   };

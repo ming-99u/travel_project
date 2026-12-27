@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const desc = redactSensitive(post.excerpt || post.title).text.slice(0, 155);
   const cover = publicCoverUrl(post.coverUrl, SITE_URL);
   return {
-    title: `${title} | 트래블모아`,
+    title, 
     description: desc,
     alternates: { canonical: `/blog/${tripSlug}/${postSlug}` },
     openGraph: {

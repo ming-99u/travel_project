@@ -8,7 +8,7 @@ export async function generateMetadata({ params }: { params: Promise<{ country: 
   const { country } = await params;
   if (decodeURIComponent(country) !== DEMO_COUNTRY) return { title: "국가를 찾지 못했어요" };
   return {
-    title: "호주 여행기 | 트래블모아",
+    title: "호주 여행기",
     description: "호주 멜버른 여행기 — 전체 계획과 날짜별 기록",
     alternates: { canonical: `/${DEMO_COUNTRY}` },
   };

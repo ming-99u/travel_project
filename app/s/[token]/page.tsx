@@ -10,7 +10,7 @@ import { formatKrw, longDate, shortDate, tripNights, weekdayKo } from "@/lib/for
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "공유된 여행 계획 | 트래블모아",
+  title: "공유된 여행 계획",
   robots: { index: false, follow: false, nocache: true },
 };
 

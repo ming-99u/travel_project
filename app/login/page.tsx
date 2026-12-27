@@ -5,7 +5,7 @@ import { authConfig } from "@/lib/server/auth";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "로그인 — 트래블모아",
+  title: "로그인",
   robots: { index: false, follow: false, nocache: true },
 };
 

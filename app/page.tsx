@@ -61,10 +61,10 @@ export default function HomePage() {
         <div className="home-trip-visual home-trip-visual-cover">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/og-default.png"
+            src="/home-trip-cover.png"
             alt={`${trip.trip.title} 동선 지도 — ${routeCities.join(" → ")}`}
             width={1200}
-            height={630}
+            height={800}
             loading="lazy"
           />
         </div>

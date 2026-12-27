@@ -24,7 +24,7 @@ test("감사 후속 #3: 홈 카드에서 동선 이미지 중복을 줄이고 �
   const home = read("app/page.tsx");
   assert.equal((home.match(/<InfographicSvg/g) ?? []).length, 1);
   assert.match(home, /home-trip-visual-cover/);
-  assert.match(home, /src="\/og-default\.png"/);
+  assert.match(home, /src="\/home-trip-cover\.png"/);
   assert.doesNotMatch(home, /home-trip-visual-compact/);
   assert.match(home, /href="\/sample"/);
 });

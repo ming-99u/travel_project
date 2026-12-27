@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import MyTrips from "@/components/MyTrips";
 
 export const metadata: Metadata = {
-  title: "내 여행 — 트래블모아",
+  title: "내 여행",
   robots: { index: false, follow: false, nocache: true },
 };
 
