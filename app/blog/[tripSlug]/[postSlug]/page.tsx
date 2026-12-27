@@ -6,6 +6,9 @@ import { redactSensitive } from "@/lib/sensitive";
 import { renderMarkdown } from "@/lib/markdown";
 import { AffiliateBadge } from "@/components/AffiliateSlot";
 import JsonLd from "@/components/JsonLd";
+import { publicCoverUrl } from "@/lib/media";
+
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://travel.mmiinngg.com").replace(/\/+$/, "");
 
 export const dynamic = "force-dynamic";
 
@@ -33,11 +36,24 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!post) return { title: "글을 찾지 못했어요" };
   const title = redactSensitive(post.title).text;
   const desc = redactSensitive(post.excerpt || post.title).text.slice(0, 155);
+  const cover = publicCoverUrl(post.coverUrl, SITE_URL);
   return {
     title: `${title} | 트립모아`,
     description: desc,
     alternates: { canonical: `/blog/${tripSlug}/${postSlug}` },
-    openGraph: { type: "article", title, description: desc, url: `/blog/${tripSlug}/${postSlug}` },
+    openGraph: {
+      type: "article",
+      title,
+      description: desc,
+      url: `/blog/${tripSlug}/${postSlug}`,
+      ...(cover ? { images: [{ url: cover, alt: title }] } : {}),
+    },
+    twitter: {
+      card: cover ? "summary_large_image" : "summary",
+      title,
+      description: desc,
+      ...(cover ? { images: [cover] } : {}),
+    },
   };
 }
 
@@ -60,13 +76,15 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
   const title = redactSensitive(post.title).text;
   const excerpt = redactSensitive(post.excerpt).text;
   const bodyHtml = renderMarkdown(redactSensitive(post.bodyMd).text);
-  const site = process.env.NEXT_PUBLIC_SITE_URL || "https://travel.mmiinngg.com";
+  const site = SITE_URL;
   const canonical = `${site}/blog/${tripSlug}/${postSlug}`;
+  const cover = publicCoverUrl(post.coverUrl, site);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: title,
     description: excerpt,
+    ...(cover ? { image: [cover] } : {}),
     datePublished: post.publishedAt,
     dateModified: post.updatedAt,
     inLanguage: "ko-KR",
@@ -91,6 +109,13 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
           {post.publishedAt ? `${post.publishedAt.slice(0, 10)} 공개` : ""}{post.tags ? ` · ${post.tags}` : ""}
         </p>
       </header>
+
+      {cover ? (
+        <figure className="mt-4 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--paper)]" data-testid="blog-post-cover">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={cover} alt={title} className="block h-auto w-full object-cover" loading="eager" data-testid="blog-post-cover-img" />
+        </figure>
+      ) : null}
 
       {post.affiliateDisclosure ? (
         <div className="mt-4">

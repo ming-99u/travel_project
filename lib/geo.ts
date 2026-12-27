@@ -14,7 +14,77 @@ export interface GeoPlace {
   lat: number;
   lng: number;
   source: "osm" | "google";
+  /** OSM osm_value / GeoNames feature_code (예: attraction, restaurant, hotel, city) */
   category?: string;
+  /** OSM osm_key (amenity, tourism, shop, place …) — 카테고리 배지 분류에 쓴다 */
+  osmKey?: string;
+}
+
+export interface PlaceCategory {
+  key: string;
+  label: string;
+}
+
+const PLACE_CATEGORIES = {
+  stay: { key: "stay", label: "숙소" },
+  food: { key: "food", label: "식당" },
+  cafe: { key: "cafe", label: "카페" },
+  sight: { key: "sight", label: "관광" },
+  museum: { key: "museum", label: "박물관" },
+  viewpoint: { key: "viewpoint", label: "전망대" },
+  theme: { key: "theme", label: "테마파크" },
+  worship: { key: "worship", label: "성당·사원" },
+  beach: { key: "beach", label: "해변" },
+  park: { key: "park", label: "공원" },
+  nature: { key: "nature", label: "자연" },
+  market: { key: "market", label: "시장" },
+  shopping: { key: "shopping", label: "쇼핑" },
+  airport: { key: "airport", label: "공항" },
+  transport: { key: "transport", label: "교통" },
+  city: { key: "city", label: "도시" },
+  area: { key: "area", label: "동네" },
+  place: { key: "place", label: "장소" },
+} as const satisfies Record<string, PlaceCategory>;
+
+const CATEGORY_TOKENS: [PlaceCategory, string[]][] = [
+  [PLACE_CATEGORIES.stay, ["hotel", "hostel", "guest_house", "motel", "apartment", "resort", "camp_site", "chalet", "alpine_hut", "caravan_site", "hotel_building"]],
+  [PLACE_CATEGORIES.cafe, ["cafe", "bakery", "ice_cream", "coffee"]],
+  [PLACE_CATEGORIES.food, ["restaurant", "fast_food", "food_court", "bar", "pub", "biergarten"]],
+  [PLACE_CATEGORIES.viewpoint, ["viewpoint", "observation_tower", "observatory"]],
+  [PLACE_CATEGORIES.museum, ["museum", "gallery", "arts_centre", "artwork"]],
+  [PLACE_CATEGORIES.theme, ["theme_park", "zoo", "aquarium", "water_park"]],
+  [PLACE_CATEGORIES.worship, ["place_of_worship", "temple", "cathedral", "church", "shrine", "mosque", "chapel", "monastery"]],
+  [PLACE_CATEGORIES.beach, ["beach", "beach_resort", "bch"]],
+  [PLACE_CATEGORIES.park, ["park", "garden", "nature_reserve", "national_park", "recreation_ground", "picnic_site", "prk"]],
+  [PLACE_CATEGORIES.nature, ["peak", "mountain_range", "waterfall", "lake", "bay", "glacier", "island", "wood", "volcano", "cave_entrance", "mt", "mtn", "lk", "lks", "isl", "isle"]],
+  [PLACE_CATEGORIES.market, ["marketplace", "market"]],
+  [PLACE_CATEGORIES.shopping, ["mall", "supermarket", "department_store", "shop", "convenience", "clothes", "gift", "souvenir"]],
+  [PLACE_CATEGORIES.airport, ["airport", "aerodrome", "airstrip", "airport_terminal", "airp", "airf"]],
+  [PLACE_CATEGORIES.transport, ["station", "railway", "halt", "tram_stop", "bus_stop", "bus_station", "ferry_terminal", "subway_entrance", "taxi", "stn", "rstn"]],
+  [PLACE_CATEGORIES.sight, ["attraction", "castle", "palace", "monument", "memorial", "ruins", "archaeological_site", "fort", "city_gate", "tower", "bridge", "lighthouse", "man_made", "building"]],
+  [PLACE_CATEGORIES.city, ["city", "town", "pplc", "ppla", "ppla2", "ppla3", "ppla4"]],
+  [PLACE_CATEGORIES.area, ["suburb", "quarter", "neighbourhood", "borough", "city_district", "district", "village", "hamlet", "administrative", "boundary", "state", "region", "county", "country", "ppl", "pplx", "pplq", "pplw"]],
+];
+
+/**
+ * 장소 종류(OSM osm_value / osm_key, GeoNames feature_code)를 한글 배지로 바꾼다.
+ * 예: hotel → 숙소, restaurant → 식당, attraction → 관광, station → 교통, city → 도시
+ */
+export function classifyPlace(input: { category?: string; osmKey?: string } | null | undefined): PlaceCategory {
+  const t = (input?.category || "").toLowerCase().trim();
+  const k = (input?.osmKey || "").toLowerCase().trim();
+  if (!t && !k) return PLACE_CATEGORIES.place;
+  if (t) {
+    for (const [cat, tokens] of CATEGORY_TOKENS) {
+      if (tokens.includes(t)) return cat;
+    }
+  }
+  if (k === "tourism" || k === "historic") return PLACE_CATEGORIES.sight;
+  if (k === "shop") return PLACE_CATEGORIES.shopping;
+  if (k === "leisure") return PLACE_CATEGORIES.park;
+  if (k === "natural") return PLACE_CATEGORIES.nature;
+  if (k === "place") return PLACE_CATEGORIES.area;
+  return PLACE_CATEGORIES.place;
 }
 
 export interface GeoSearchOptions {
@@ -568,7 +638,9 @@ function samePlace(a: RawPlace, b: RawPlace): boolean {
 }
 
 function toGeoPlace(p: RawPlace): GeoPlace {
-  return { id: p.id, name: p.name, address: p.address, lat: p.lat, lng: p.lng, source: p.source, category: p.category };
+  const out: GeoPlace = { id: p.id, name: p.name, address: p.address, lat: p.lat, lng: p.lng, source: p.source, category: p.category };
+  if (p.osmKey) out.osmKey = p.osmKey;
+  return out;
 }
 
 export function rankAndMerge(raw: RawPlace[], q: string, opts: GeoSearchOptions = {}): GeoPlace[] {

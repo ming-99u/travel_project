@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createNominatimProvider, normalizeQuery, pickProvider, rankAndMerge, searchMulti, translateQuery } from "../lib/geo";
+import { createNominatimProvider, classifyPlace, normalizeQuery, pickProvider, rankAndMerge, searchMulti, translateQuery } from "../lib/geo";
 
 function fakeFetch(payload: unknown, ok = true) {
   const calls: { url: string; init?: RequestInit }[] = [];
@@ -175,4 +175,39 @@ test("rankAndMerge: 점수 낮은 동명 잡음은 좋은 결과가 충분할 �
   );
   assert.equal(ranked[0].name, "도쿄 타워");
   assert.ok(!ranked.some((r) => r.name === "Midtown Tower"));
+});
+
+test("classifyPlace: 장소 종류를 한글 카테고리 배지로 바꾼다 (숙소·식당·관광·카페·쇼핑·교통 등)", () => {
+  const label = (category?: string, osmKey?: string) => classifyPlace({ category, osmKey }).label;
+  assert.equal(label("hotel"), "숙소");
+  assert.equal(label("guest_house"), "숙소");
+  assert.equal(label("restaurant"), "식당");
+  assert.equal(label("fast_food"), "식당");
+  assert.equal(label("cafe"), "카페");
+  assert.equal(label("attraction"), "관광");
+  assert.equal(label("castle"), "관광");
+  assert.equal(label("viewpoint"), "전망대");
+  assert.equal(label("museum"), "박물관");
+  assert.equal(label("place_of_worship"), "성당·사원");
+  assert.equal(label("theme_park"), "테마파크");
+  assert.equal(label("beach"), "해변");
+  assert.equal(label("park"), "공원");
+  assert.equal(label("peak"), "자연");
+  assert.equal(label("marketplace"), "시장");
+  assert.equal(label("mall"), "쇼핑");
+  assert.equal(label("department_store"), "쇼핑");
+  assert.equal(label("station"), "교통");
+  assert.equal(label("bus_stop"), "교통");
+  assert.equal(label("airport"), "공항");
+  assert.equal(label("city"), "도시");
+  assert.equal(label("suburb"), "동네");
+  assert.equal(label("PPLA"), "도시");
+  assert.equal(label("AIRP"), "공항");
+  assert.equal(label("BCH"), "해변");
+  // osm_value 가 낯설어도 osm_key 로 보정
+  assert.equal(label("something_custom", "tourism"), "관광");
+  assert.equal(label("something_custom", "shop"), "쇼핑");
+  assert.equal(label(""), "장소");
+  assert.equal(label(undefined, undefined), "장소");
+  assert.equal(classifyPlace({ category: "restaurant" }).key, "food");
 });

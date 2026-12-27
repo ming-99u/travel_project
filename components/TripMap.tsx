@@ -34,6 +34,8 @@ interface Props {
   ariaLabel?: string;
   /** 이 값이 바뀌면 지도가 그 위치로 부드럽게 이동한다(검색 결과 선택 등) */
   focus?: { lat: number; lng: number; zoom?: number; key: string | number } | null;
+  /** 핀(번호 원)을 클릭하면 그 핀의 id 를 알려 준다 — 미니 상세 팝업용 */
+  onPinClick?: (pinId: string) => void;
 }
 
 /**
@@ -41,13 +43,15 @@ interface Props {
  * 핀은 외부 이미지 없이 divIcon(번호 원)으로 그려 번들러 문제를 피한다.
  * 추후 Google Maps 키를 넣으면 같은 핀/경로 데이터를 GoogleMapPanel 로 갈아끼우면 된다.
  */
-export default function TripMap({ pins, paths = [], height = 420, onMapClick, interactive = true, className = "", ariaLabel = "여행 동선 지도", focus = null }: Props) {
+export default function TripMap({ pins, paths = [], height = 420, onMapClick, onPinClick, interactive = true, className = "", ariaLabel = "여행 동선 지도", focus = null }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletNS.Map | null>(null);
   const layerRef = useRef<LeafletNS.LayerGroup | null>(null);
   const LRef = useRef<typeof LeafletNS | null>(null);
   const clickRef = useRef(onMapClick);
   clickRef.current = onMapClick;
+  const pinClickRef = useRef(onPinClick);
+  pinClickRef.current = onPinClick;
   const interactiveRef = useRef(interactive);
   interactiveRef.current = interactive;
   const pinsRef = useRef(pins);
@@ -137,12 +141,15 @@ export default function TripMap({ pins, paths = [], height = 420, onMapClick, in
       const label = escapeHtml(pin.label ?? "");
       const icon = L.divIcon({
         className: "trip-pin",
-        html: `<div title="${escapeHtml(pin.tooltip || "")}" style="width:28px;height:28px;border-radius:9999px;background:${escapeHtml(color)};color:#fff;font:800 13px/28px sans-serif;text-align:center;border:2.5px solid #fffdf9;box-shadow:0 1px 4px rgba(0,0,0,.35);">${label}</div>`,
+        html: `<div data-pin-id="${escapeHtml(pin.id)}" title="${escapeHtml(pin.tooltip || "")}" style="width:28px;height:28px;border-radius:9999px;background:${escapeHtml(color)};color:#fff;font:800 13px/28px sans-serif;text-align:center;border:2.5px solid #fffdf9;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer;">${label}</div>`,
         iconSize: [28, 28],
         iconAnchor: [14, 14],
         tooltipAnchor: [0, -14],
       });
       const marker = L.marker([pin.lat, pin.lng], { icon, keyboard: false }).addTo(layer);
+      marker.on("click", () => {
+        if (pinClickRef.current) pinClickRef.current(pin.id);
+      });
       if (pin.tooltip) marker.bindTooltip(escapeHtml(pin.tooltip), { direction: "top", offset: [0, -12], className: "trip-pin-tip" });
     }
 

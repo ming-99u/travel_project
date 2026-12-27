@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { TripState } from "@/lib/types";
 import TripMap, { type TripMapPin, type TripMapPath } from "@/components/TripMap";
-import type { GeoPlace } from "@/lib/geo";
+import { classifyPlace, type GeoPlace } from "@/lib/geo";
 import { summarizeBudget } from "@/lib/budget";
 import { formatKrw, formatManwon, shortDate } from "@/lib/format";
 
@@ -13,6 +13,7 @@ interface PendingPin {
   loading: boolean;
   name: string;
   address: string;
+  category?: string;
 }
 
 interface Props {
@@ -40,6 +41,19 @@ function SearchIcon() {
       <circle cx="11" cy="11" r="6.8" />
       <path d="m20 20-3.6-3.6" />
     </svg>
+  );
+}
+
+/** 장소 종류 배지 — 숙소·식당·관광·카페·쇼핑·교통 … (V2-09) */
+function CategoryBadge({ label, testId = "place-category-badge" }: { label: string; testId?: string }) {
+  return (
+    <span
+      className="inline-flex shrink-0 items-center rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none"
+      style={{ background: "color-mix(in srgb, var(--teal) 13%, white)", color: "var(--teal)" }}
+      data-testid={testId}
+    >
+      {label}
+    </span>
   );
 }
 
@@ -85,8 +99,32 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [toast, setToast] = useState("");
   const [pending, setPending] = useState<PendingPin | null>(null);
+  const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
   const [focus, setFocus] = useState<{ lat: number; lng: number; zoom?: number; key: number } | null>(null);
   const toastTimer = useRef<number | null>(null);
+
+  // 선택한 핀(일정 항목 또는 구간) — 클릭하면 지도 위 미니 상세 팝업을 보여 준다
+  const popupItemIndex = useMemo(() => {
+    if (!selectedPinId || !selectedPinId.startsWith("item-") || !day) return -1;
+    const itemId = selectedPinId.slice("item-".length);
+    return day.items.findIndex((it) => it.id === itemId);
+  }, [selectedPinId, day]);
+  const popupItem = popupItemIndex >= 0 && day ? day.items[popupItemIndex] : null;
+  const popupSegment = useMemo(() => {
+    if (!selectedPinId || !selectedPinId.startsWith("seg-")) return null;
+    const segId = selectedPinId.slice("seg-".length);
+    const idx = state.segments.findIndex((s) => s.id === segId);
+    return idx >= 0 ? { seg: state.segments[idx], no: idx + 1 } : null;
+  }, [selectedPinId, state.segments]);
+
+  useEffect(() => {
+    if (!selectedPinId) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedPinId(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selectedPinId]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -158,7 +196,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
   }, [q, near]);
 
   const addPlaceToDay = useCallback(
-    (place: { name: string; address?: string; lat?: number | null; lng?: number | null }, dayId: string) => {
+    (place: { name: string; address?: string; lat?: number | null; lng?: number | null; category?: string }, dayId: string) => {
       const target = state.days.find((d) => d.id === dayId) ?? state.days.find((d) => d.id === days[0]?.id);
       if (!target) return;
       update((d) => {
@@ -178,6 +216,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
           item.lng = place.lng;
           item.placeName = place.name;
           item.address = place.address || "";
+          if (place.category) item.category = place.category;
         }
         d.days[di].items.push(item);
       });
@@ -195,12 +234,13 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
   };
 
   const onMapClick = async (lat: number, lng: number) => {
+    setSelectedPinId(null);
     setPending({ lat, lng, loading: true, name: "", address: "" });
     try {
       const res = await fetch(`/api/geo/reverse?lat=${lat.toFixed(5)}&lng=${lng.toFixed(5)}`);
       const data = (await res.json()) as { ok: boolean; place?: GeoPlace | null };
       const place = data.ok && data.place ? data.place : null;
-      setPending({ lat, lng, loading: false, name: place?.name ?? "", address: place?.address ?? "" });
+      setPending({ lat, lng, loading: false, name: place?.name ?? "", address: place?.address ?? "", category: place?.category });
     } catch {
       setPending({ lat, lng, loading: false, name: "", address: "" });
     }
@@ -209,8 +249,32 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
   const confirmPending = () => {
     if (!pending) return;
     const name = pending.name.trim() || `지도에서 고른 곳`;
-    addPlaceToDay({ name, address: pending.address, lat: pending.lat, lng: pending.lng }, selectedDayId);
+    addPlaceToDay({ name, address: pending.address, lat: pending.lat, lng: pending.lng, category: pending.category }, selectedDayId);
     setPending(null);
+  };
+
+  const removePopupItem = () => {
+    if (!popupItem || !day) return;
+    const label = popupItem.placeName || popupItem.text || "장소";
+    update((d) => {
+      const di = d.days.findIndex((x) => x.id === day.id);
+      if (di < 0) return;
+      const idx = d.days[di].items.findIndex((it) => it.id === popupItem.id);
+      if (idx >= 0) d.days[di].items.splice(idx, 1);
+    });
+    setSelectedPinId(null);
+    showToast(`D${day.no} 일차에서 ‘${label}’을(를) 뺐어요.`);
+  };
+
+  const updatePopupField = (field: "time" | "note", value: string) => {
+    if (!popupItem || !day) return;
+    const itemId = popupItem.id;
+    update((d) => {
+      const di = d.days.findIndex((x) => x.id === day.id);
+      if (di < 0) return;
+      const it = d.days[di].items.find((x) => x.id === itemId);
+      if (it) it[field] = value;
+    });
   };
 
   // ── 지도 핀 · 경로 ──────────────────────────────────────────────────
@@ -291,6 +355,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
               onClick={() => {
                 setSelectedDayId(d.id);
                 setPending(null);
+                setSelectedPinId(null);
               }}
               data-testid={`overview-day-${d.no}`}
               className={`min-w-[96px] shrink-0 rounded-2xl border px-3 py-2 text-left transition ${
@@ -468,29 +533,36 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                   클릭하면 <b style={{ color: "var(--ink)" }}>D{day.no} 일차</b>에 바로 추가돼요
                 </p>
                 <ul className="max-h-72 overflow-y-auto py-1">
-                  {results.map((r) => (
-                    <li key={r.id}>
-                      <button
-                        type="button"
-                        onClick={() => onPickResult(r)}
-                        className="flex w-full items-start gap-2.5 px-3 py-2 text-left hover:bg-[var(--paper)]"
-                        data-testid="place-result"
-                      >
-                        <span className="mt-0.5 shrink-0" style={{ color: "var(--coral)" }}>
-                          <PinIcon />
-                        </span>
-                        <span className="min-w-0 grow">
-                          <b className="block truncate text-sm">{r.name}</b>
-                          <span className="block truncate text-xs" style={{ color: "var(--muted)" }}>
-                            {r.address}
+                  {results.map((r) => {
+                    const cat = classifyPlace(r);
+                    return (
+                      <li key={r.id}>
+                        <button
+                          type="button"
+                          onClick={() => onPickResult(r)}
+                          className="flex w-full items-start gap-2.5 px-3 py-2 text-left hover:bg-[var(--paper)]"
+                          data-testid="place-result"
+                          data-category={cat.key}
+                        >
+                          <span className="mt-0.5 shrink-0" style={{ color: "var(--coral)" }}>
+                            <PinIcon />
                           </span>
-                        </span>
-                        <span className="shrink-0 pt-0.5 text-xs font-bold" style={{ color: "var(--teal)" }}>
-                          + 추가
-                        </span>
-                      </button>
-                    </li>
-                  ))}
+                          <span className="min-w-0 grow">
+                            <span className="flex items-center gap-1.5">
+                              <b className="min-w-0 truncate text-sm">{r.name}</b>
+                              <CategoryBadge label={cat.label} />
+                            </span>
+                            <span className="block truncate text-xs" style={{ color: "var(--muted)" }}>
+                              {r.address}
+                            </span>
+                          </span>
+                          <span className="shrink-0 pt-0.5 text-xs font-bold" style={{ color: "var(--teal)" }}>
+                            + 추가
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             ) : null}
@@ -508,9 +580,112 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
               paths={paths}
               height={mapHeight}
               onMapClick={onMapClick}
+              onPinClick={(pinId) => {
+                setPending(null);
+                setSelectedPinId(pinId);
+              }}
               focus={focus}
               ariaLabel="여행 지도"
             />
+
+            {/* 핀 클릭 미니 상세 팝업 — 이름·카테고리·시간/메모 수정·일정에서 빼기 */}
+            {!pending && (popupItem || popupSegment) ? (
+              <div
+                className="absolute bottom-3 left-1/2 z-[800] w-[min(92%,340px)] -translate-x-1/2 rounded-2xl border border-[var(--line)] bg-white p-3 shadow-xl"
+                data-testid="pin-detail-popup"
+              >
+                {popupItem && day ? (
+                  <>
+                    <div className="flex items-center gap-1.5">
+                      <CategoryBadge label={classifyPlace({ category: popupItem.category }).label} testId="pin-popup-category" />
+                      <span className="text-[11px] font-bold" style={{ color: "var(--muted)" }}>
+                        D{day.no} 일정
+                      </span>
+                      <button
+                        type="button"
+                        className="ml-auto rounded-full px-1.5 py-0.5 text-xs hover:bg-[var(--paper)]"
+                        style={{ color: "var(--muted)" }}
+                        aria-label="상세 팝업 닫기"
+                        onClick={() => setSelectedPinId(null)}
+                        data-testid="pin-popup-close"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                    <p className="mt-1 truncate text-sm font-extrabold" data-testid="pin-popup-name">
+                      {popupItem.placeName || popupItem.text || "이름 없는 장소"}
+                    </p>
+                    {popupItem.address ? (
+                      <p className="truncate text-[11px]" style={{ color: "var(--muted)" }} title={popupItem.address}>
+                        {popupItem.address}
+                      </p>
+                    ) : null}
+                    <div className="mt-2 flex items-center gap-1.5">
+                      <label className="shrink-0 text-[11px] font-bold" style={{ color: "var(--muted)" }} htmlFor="pin-popup-time-input">
+                        시간
+                      </label>
+                      <input
+                        id="pin-popup-time-input"
+                        className="input w-[96px] px-2 py-1 text-xs"
+                        value={popupItem.time}
+                        placeholder="예: 14:30"
+                        aria-label="핀 시간 수정"
+                        onChange={(e) => updatePopupField("time", e.target.value)}
+                        data-testid="pin-popup-time"
+                      />
+                    </div>
+                    <input
+                      className="input mt-1.5 w-full px-2 py-1 text-xs"
+                      value={popupItem.note}
+                      placeholder="한 줄 메모 (나만 보기)"
+                      aria-label="핀 메모 수정"
+                      onChange={(e) => updatePopupField("note", e.target.value)}
+                      data-testid="pin-popup-note"
+                    />
+                    <div className="mt-2 flex items-center gap-2">
+                      <button
+                        type="button"
+                        className="flex-1 rounded-lg bg-red-50 px-3 py-1.5 text-xs font-bold text-red-800 hover:bg-red-100"
+                        onClick={removePopupItem}
+                        data-testid="pin-popup-remove"
+                      >
+                        일정에서 빼기
+                      </button>
+                      <button type="button" className="btn-ghost px-3 py-1.5 text-xs" onClick={() => setSelectedPinId(null)}>
+                        닫기
+                      </button>
+                    </div>
+                  </>
+                ) : popupSegment ? (
+                  <>
+                    <div className="flex items-center gap-1.5">
+                      <CategoryBadge label="구간" testId="pin-popup-category" />
+                      <span className="text-[11px] font-bold" style={{ color: "var(--muted)" }}>
+                        동선 구간 {popupSegment.no}
+                      </span>
+                      <button
+                        type="button"
+                        className="ml-auto rounded-full px-1.5 py-0.5 text-xs hover:bg-[var(--paper)]"
+                        style={{ color: "var(--muted)" }}
+                        aria-label="상세 팝업 닫기"
+                        onClick={() => setSelectedPinId(null)}
+                        data-testid="pin-popup-close"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                    <p className="mt-1 truncate text-sm font-extrabold" data-testid="pin-popup-name">
+                      {popupSegment.seg.title || `${popupSegment.no}번 구간`}
+                    </p>
+                    {popupSegment.seg.region || popupSegment.seg.daysLabel ? (
+                      <p className="truncate text-[11px]" style={{ color: "var(--muted)" }}>
+                        {[popupSegment.seg.region, popupSegment.seg.daysLabel].filter(Boolean).join(" · ")}
+                      </p>
+                    ) : null}
+                  </>
+                ) : null}
+              </div>
+            ) : null}
 
             {/* 지도 클릭 미니 팝오버 */}
             {pending ? (
@@ -554,7 +729,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
           </div>
 
           <p className="text-[11px]" style={{ color: "var(--muted)" }}>
-            번호 핀: 진한 색 구간 · 선택한 일차 일정(코랄) · 지도를 클릭하면 그 자리를 이 일차에 추가할 수 있어요 · 지도 © OpenStreetMap
+            번호 핀: 진한 색 구간 · 선택한 일차 일정(코랄) · 핀을 누르면 상세 팝업, 지도를 클릭하면 그 자리를 이 일차에 추가할 수 있어요 · 지도 © OpenStreetMap
           </p>
         </section>
       </div>

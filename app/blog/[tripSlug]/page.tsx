@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import { getD1 } from "@/lib/db";
 import { getTripBySlugPublic, listPublishedPosts } from "@/lib/server/store";
 import { longDate, tripNights } from "@/lib/format";
+import { publicCoverUrl } from "@/lib/media";
+
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://travel.mmiinngg.com").replace(/\/+$/, "");
 
 export const dynamic = "force-dynamic";
 
@@ -49,18 +52,29 @@ export default async function TripBlogIndexPage({ params }: { params: Promise<Pa
         <p className="card mt-5 p-6 text-sm" style={{ color: "var(--muted)" }}>아직 공개된 글이 없어요.</p>
       ) : (
         <ol className="mt-5 space-y-3">
-          {posts.map((p, i) => (
-            <li key={p.id}>
-              <a href={`/blog/${trip.slug}/${p.slug}`} className="card block p-4 hover:bg-white">
-                <p className="text-xs font-bold" style={{ color: "var(--coral)" }}>
-                  {p.dayNo ? `${p.dayNo}일차 · ` : ""}글 {posts.length - i}
-                </p>
-                <h2 className="mt-0.5 font-serif text-xl font-extrabold">{p.title}</h2>
-                {p.excerpt ? <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>{p.excerpt}</p> : null}
-                <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>{p.publishedAt ? p.publishedAt.slice(0, 10) : ""}{p.affiliateDisclosure ? " · 제휴 링크 포함(제공받습니다)" : ""}</p>
-              </a>
-            </li>
-          ))}
+          {posts.map((p, i) => {
+            const cover = publicCoverUrl(p.coverUrl, SITE_URL);
+            return (
+              <li key={p.id}>
+                <a href={`/blog/${trip.slug}/${p.slug}`} className="card flex items-start gap-3 p-4 hover:bg-white" data-testid="trip-blog-card">
+                  {cover ? (
+                    <span className="block h-16 w-24 shrink-0 overflow-hidden rounded-xl bg-[var(--paper)]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={cover} alt="" className="h-full w-full object-cover" loading="lazy" data-testid="blog-card-cover" />
+                    </span>
+                  ) : null}
+                  <span className="min-w-0 grow">
+                    <span className="block text-xs font-bold" style={{ color: "var(--coral)" }}>
+                      {p.dayNo ? `${p.dayNo}일차 · ` : ""}글 {posts.length - i}
+                    </span>
+                    <h2 className="mt-0.5 font-serif text-xl font-extrabold">{p.title}</h2>
+                    {p.excerpt ? <span className="mt-1 block text-sm" style={{ color: "var(--muted)" }}>{p.excerpt}</span> : null}
+                    <span className="mt-1 block text-xs" style={{ color: "var(--muted)" }}>{p.publishedAt ? p.publishedAt.slice(0, 10) : ""}{p.affiliateDisclosure ? " · 제휴 링크 포함(제공받습니다)" : ""}</span>
+                  </span>
+                </a>
+              </li>
+            );
+          })}
         </ol>
       )}
     </main>

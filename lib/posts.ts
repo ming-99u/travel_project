@@ -1,4 +1,5 @@
 /** URL slug · 글 상태 도우미 (여행 slug / 블로그 글 slug) */
+import { isAllowedCoverUrl } from "./media";
 
 export function slugify(input: string, fallback = "trip"): string {
   const s = (input || "")
@@ -74,7 +75,8 @@ export function normalizePostFields(input: PostInput, partial = false): { ok: tr
   if (input.bodyMd !== undefined) out.bodyMd = str(input.bodyMd, 60000);
   if (input.coverUrl !== undefined) {
     const url = str(input.coverUrl, 500).trim();
-    out.coverUrl = /^https?:\/\//i.test(url) ? url : null;
+    // 우리 R2 커버(/media/covers/...) 또는 http(s) 주소만 허용 — javascript: 등은 null
+    out.coverUrl = isAllowedCoverUrl(url) ? url : null;
   }
   if (input.dayNo !== undefined) {
     const n = Number(input.dayNo);

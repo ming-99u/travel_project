@@ -46,6 +46,8 @@ export interface ItineraryItem {
   lng?: number | null;
   placeName?: string;
   address?: string;
+  /** V2-09: 장소 종류 (OSM osm_value · 예: attraction, restaurant, hotel) — 지도 팝업의 한글 배지에 쓴다 */
+  category?: string;
 }
 
 export interface DayTip {

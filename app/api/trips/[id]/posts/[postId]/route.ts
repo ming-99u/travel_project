@@ -1,7 +1,9 @@
 import { getD1 } from "@/lib/db";
 import { deletePost, ensureProfile, getOwnedTripRow, getPost, updatePost } from "@/lib/server/store";
+import { deleteMediaObjectBestEffort } from "@/lib/server/r2";
 import { normalizePostFields, type PostInput } from "@/lib/posts";
 import { jsonFail, jsonOk, readJson } from "@/lib/server/route-helpers";
+import { coverKeyFromUrl } from "@/lib/media";
 
 export const dynamic = "force-dynamic";
 
@@ -30,15 +32,22 @@ export async function PATCH(req: Request, ctx: Ctx) {
   const { profile } = await ensureProfile(db, req);
   const row = await getOwnedTripRow(db, id, profile.id);
   if (!row) return jsonFail("trip_not_found", 404);
+  const before = await getPost(db, row.id, postId);
+  if (!before) return jsonFail("post_not_found", 404);
   const body = (await readJson<PostInput>(req)) ?? {};
   const parsed = normalizePostFields(body, true);
   if (!parsed.ok) return jsonFail(parsed.error, 400);
   const out = await updatePost(db, row.id, postId, parsed.value);
   if (!out.ok) return jsonFail(out.error, 404);
+  // coverUrl 이 바뀌었으면 예전 R2 커버 객체를 정리(실패해도 응답은 성공)
+  if (parsed.value.coverUrl !== undefined && parsed.value.coverUrl !== before.coverUrl) {
+    const oldKey = coverKeyFromUrl(before.coverUrl);
+    if (oldKey && oldKey !== coverKeyFromUrl(out.post.coverUrl)) await deleteMediaObjectBestEffort(oldKey);
+  }
   return jsonOk({ post: out.post });
 }
 
-/** DELETE /api/trips/:id/posts/:postId */
+/** DELETE /api/trips/:id/posts/:postId — 글 삭제 + R2 커버 고아 객체 정리(정리가 실패해도 삭제는 성공) */
 export async function DELETE(req: Request, ctx: Ctx) {
   const { id, postId } = await ctx.params;
   const db = await getD1();
@@ -46,7 +55,10 @@ export async function DELETE(req: Request, ctx: Ctx) {
   const { profile } = await ensureProfile(db, req);
   const row = await getOwnedTripRow(db, id, profile.id);
   if (!row) return jsonFail("trip_not_found", 404);
+  const before = await getPost(db, row.id, postId);
   const ok = await deletePost(db, row.id, postId);
   if (!ok) return jsonFail("post_not_found", 404);
+  const coverKey = coverKeyFromUrl(before?.coverUrl);
+  if (coverKey) await deleteMediaObjectBestEffort(coverKey);
   return jsonOk({ deleted: true });
 }

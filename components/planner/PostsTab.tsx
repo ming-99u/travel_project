@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { TripPost } from "@/lib/types";
 import { POST_STATUS_LABEL } from "@/lib/posts";
+import CoverUploader, { type PickedCover } from "@/components/planner/CoverUploader";
 
 interface Props {
   tripId: string;
@@ -17,13 +18,21 @@ interface Draft {
   slug: string;
   excerpt: string;
   bodyMd: string;
+  coverUrl: string | null;
   dayNo: string;
   tags: string;
   status: "draft" | "published";
   affiliateDisclosure: boolean;
 }
 
-const EMPTY_DRAFT: Draft = { id: null, title: "", slug: "", excerpt: "", bodyMd: "", dayNo: "", tags: "", status: "draft", affiliateDisclosure: false };
+const EMPTY_DRAFT: Draft = { id: null, title: "", slug: "", excerpt: "", bodyMd: "", coverUrl: null, dayNo: "", tags: "", status: "draft", affiliateDisclosure: false };
+
+function coverUploadError(code?: string): string {
+  if (code === "file_too_large") return "커버 이미지가 너무 커요(최대 5MB). 더 작은 이미지로 시도해 주세요.";
+  if (code === "invalid_type") return "이미지 파일(WebP·PNG·JPG)만 커버로 올릴 수 있어요.";
+  if (code === "media_unavailable") return "이미지 저장소에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.";
+  return "커버 이미지는 올리지 못했어요. 잠시 후 저장을 다시 눌러 주세요.";
+}
 
 function toDraft(p: TripPost): Draft {
   return {
@@ -32,6 +41,7 @@ function toDraft(p: TripPost): Draft {
     slug: p.slug,
     excerpt: p.excerpt,
     bodyMd: p.bodyMd,
+    coverUrl: p.coverUrl,
     dayNo: p.dayNo ? String(p.dayNo) : "",
     tags: p.tags,
     status: p.status,
@@ -47,6 +57,23 @@ export default function PostsTab({ tripId, tripSlug, dayCount, onCountChange }: 
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [coverPicked, setCoverPicked] = useState<PickedCover | null>(null);
+  const [coverRemoved, setCoverRemoved] = useState(false);
+
+  const resetCover = useCallback(() => {
+    setCoverPicked((prev) => {
+      if (prev) URL.revokeObjectURL(prev.previewUrl);
+      return null;
+    });
+    setCoverRemoved(false);
+  }, []);
+
+  const openEditor = (next: Draft) => {
+    resetCover();
+    setDraft(next);
+    setMessage("");
+    setError("");
+  };
 
   useEffect(() => {
     onCountChange?.(posts.length);
@@ -100,13 +127,44 @@ export default function PostsTab({ tripId, tripSlug, dayCount, onCountChange }: 
         setError(data.error === "title_required" ? "제목을 입력해 주세요." : "저장하지 못했어요. 잠시 후 다시 시도해 주세요.");
         return;
       }
-      const saved = data.post;
+      const saved0 = data.post;
+      let saved: TripPost = saved0;
+      let coverWarning = "";
+
+      // 커버 이미지: 새로 고른 파일이 있으면 올리고, 빼기로 했으면 지운다(실패해도 글 저장은 유지).
+      try {
+        if (coverPicked) {
+          const fd = new FormData();
+          fd.append("file", coverPicked.blob, "cover.webp");
+          const cres = await fetch(`/api/trips/${encodeURIComponent(tripId)}/posts/${encodeURIComponent(saved0.id)}/cover`, { method: "POST", body: fd });
+          const cdata = (await cres.json().catch(() => ({ ok: false }))) as { ok: boolean; post?: TripPost; error?: string };
+          if (cres.ok && cdata.ok && cdata.post) {
+            saved = cdata.post;
+            resetCover();
+          } else {
+            coverWarning = coverUploadError(cdata.error);
+          }
+        } else if (coverRemoved && saved0.coverUrl) {
+          const cres = await fetch(`/api/trips/${encodeURIComponent(tripId)}/posts/${encodeURIComponent(saved0.id)}/cover`, { method: "DELETE" });
+          const cdata = (await cres.json().catch(() => ({ ok: false }))) as { ok: boolean; post?: TripPost; error?: string };
+          if (cres.ok && cdata.ok && cdata.post) {
+            saved = cdata.post;
+            setCoverRemoved(false);
+          } else {
+            coverWarning = coverUploadError(cdata.error);
+          }
+        }
+      } catch {
+        coverWarning = "네트워크 오류로 커버 이미지를 마무리하지 못했어요. 저장을 다시 눌러 주세요.";
+      }
+
       setPosts((prev) => {
         const rest = prev.filter((p) => p.id !== saved.id);
         return [saved, ...rest];
       });
       setDraft(toDraft(saved));
-      setMessage(status === "published" ? "글이 공개됐어요. 아래 공개 링크로 확인하세요." : "임시저장했어요.");
+      if (coverWarning) setError(coverWarning);
+      else setMessage(status === "published" ? "글이 공개됐어요. 아래 공개 링크로 확인하세요." : "임시저장했어요.");
     } catch {
       setError("네트워크 오류로 저장하지 못했어요.");
     } finally {
@@ -121,7 +179,10 @@ export default function PostsTab({ tripId, tripSlug, dayCount, onCountChange }: 
       const res = await fetch(`/api/trips/${encodeURIComponent(tripId)}/posts/${encodeURIComponent(post.id)}`, { method: "DELETE" });
       if (res.ok) {
         setPosts((prev) => prev.filter((p) => p.id !== post.id));
-        if (draft?.id === post.id) setDraft(null);
+        if (draft?.id === post.id) {
+          setDraft(null);
+          resetCover();
+        }
         setMessage("글을 삭제했어요.");
       } else setError("삭제하지 못했어요.");
     } catch {
@@ -161,7 +222,7 @@ export default function PostsTab({ tripId, tripSlug, dayCount, onCountChange }: 
               예약번호·이메일·전화번호·개인 메모는 공개되지 않아요.
             </p>
           </div>
-          <button type="button" className="btn-primary text-sm" onClick={() => { setDraft({ ...EMPTY_DRAFT }); setMessage(""); setError(""); }} data-testid="post-new">
+          <button type="button" className="btn-primary text-sm" onClick={() => openEditor({ ...EMPTY_DRAFT })} data-testid="post-new">
             + 새 글 쓰기
           </button>
         </div>
@@ -199,6 +260,17 @@ export default function PostsTab({ tripId, tripSlug, dayCount, onCountChange }: 
               <span className="label">한 줄 요약 (목록·검색에 보여요)</span>
               <input className="input mt-1" value={draft.excerpt} onChange={(e) => setDraft({ ...draft, excerpt: e.target.value })} data-testid="post-excerpt" />
             </label>
+            <CoverUploader
+              savedUrl={draft.coverUrl}
+              picked={coverPicked}
+              savedRemoved={coverRemoved}
+              disabled={busy}
+              onPicked={(next) => {
+                setCoverPicked(next);
+                if (next) setCoverRemoved(false);
+              }}
+              onRemoveSaved={() => setCoverRemoved(true)}
+            />
             <label className="text-xs md:col-span-2">
               <span className="label">본문 (마크다운: ## 제목, - 목록, **굵게**, [링크](https://…))</span>
               <textarea className="input mt-1 min-h-60 font-mono text-sm leading-relaxed" value={draft.bodyMd} onChange={(e) => setDraft({ ...draft, bodyMd: e.target.value })} placeholder="여기에 글을 써 주세요." data-testid="post-body" />
@@ -215,7 +287,7 @@ export default function PostsTab({ tripId, tripSlug, dayCount, onCountChange }: 
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <button type="button" className="btn-ghost text-sm" disabled={busy} onClick={() => save("draft")} data-testid="post-save-draft">임시저장</button>
             <button type="button" className="btn-primary text-sm" disabled={busy} onClick={() => save("published")} data-testid="post-save-publish">{draft.status === "published" ? "공개 수정 저장" : "공개 발행"}</button>
-            <button type="button" className="btn-ghost text-sm" onClick={() => { setDraft(null); setError(""); }}>닫기</button>
+            <button type="button" className="btn-ghost text-sm" onClick={() => { setDraft(null); setError(""); resetCover(); }}>닫기</button>
             {draft.id && draft.status === "published" ? (
               <a className="text-sm font-bold underline" href={`/blog/${tripSlug}/${draft.slug || ""}`} target="_blank" rel="noopener noreferrer" data-testid="post-public-link">
                 공개 글 보기 ↗
@@ -247,6 +319,10 @@ export default function PostsTab({ tripId, tripSlug, dayCount, onCountChange }: 
           <ul className="mt-2 divide-y divide-[var(--line)]" data-testid="post-list">
             {posts.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center gap-2 py-2.5 text-sm">
+                {p.coverUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={p.coverUrl} alt="" className="h-9 w-12 shrink-0 rounded-md object-cover" loading="lazy" data-testid="post-list-cover" />
+                ) : null}
                 <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${p.status === "published" ? "bg-emerald-100 text-emerald-900" : "bg-[var(--paper)]"}`}>{POST_STATUS_LABEL[p.status]}</span>
                 <b>{p.title}</b>
                 <span className="text-xs" style={{ color: "var(--muted)" }}>
@@ -258,7 +334,7 @@ export default function PostsTab({ tripId, tripSlug, dayCount, onCountChange }: 
                   {p.status === "published" ? (
                     <a className="text-xs underline" href={`/blog/${tripSlug}/${p.slug}`} target="_blank" rel="noopener noreferrer">/blog/{tripSlug}/{p.slug} ↗</a>
                   ) : null}
-                  <button type="button" className="text-xs underline" onClick={() => { setDraft(toDraft(p)); setMessage(""); setError(""); }}>편집</button>
+                  <button type="button" className="text-xs underline" onClick={() => openEditor(toDraft(p))}>편집</button>
                   <button type="button" className="text-xs underline" disabled={busy} onClick={() => void togglePublish(p)}>{p.status === "published" ? "공개 해제" : "공개"}</button>
                   <button type="button" className="text-xs text-red-700 underline" disabled={busy} onClick={() => void remove(p)}>삭제</button>
                 </span>

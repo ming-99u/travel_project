@@ -1,6 +1,6 @@
 # travel_project V2 고도화 로드맵 · 백로그 큐
 
-> 기준: 2026-12-26 (1차 구현·배포 완료) · **2026-12-27 V3 UX 전면개편·한글 지도 검색 배포 완료** · 라이브 `https://travel.mmiinngg.com` · 저장소 `ming-99u/travel_project` (Private)
+> 기준: 2026-12-26 (1차 구현·배포 완료) · **2026-12-27 V3 UX 전면개편·한글 지도 검색 배포 완료** · **2026-12-27 2차 V2-08 커버 이미지(R2)·V2-09 카테고리 배지·핀 상세 팝업 배포 완료** · 라이브 `https://travel.mmiinngg.com` · 저장소 `ming-99u/travel_project` (Private)
 > 반복 실행: 매일 **10:00 / 21:00** (예약 작업 `🗺️-travel-project-하루-2회-고도화·배포`)
 > 매회 규칙: 아래 **백로그 큐에서 위에서부터 미완료([ ]) 1~2개**를 골라 구현 → `typecheck` · `npm test` · `opennextjs-cloudflare build` → (필요 시) `wrangler d1 migrations apply --remote` → `wrangler deploy` → Playwright 라이브 검증(PC 1440×900 + 모바일 390×844) → 이 문서 체크 업데이트 → 커밋·푸시. 모든 항목이 [x]가 되면 실사용 버그·모바일 UX·성능 점검으로 전환.
 
@@ -26,6 +26,22 @@
   - 라이브 테스트 13종(`멜버른`, `십이사도`, `멜버른 스카이덱`, `퍼핑빌리`, `시드니 오페라하우스`, `에펠탑`, `로마 콜로세움`, `도쿄타워`, `성수동`, `경복궁`, `제주 협재해변`, `그레이트오션로드`, `필립아일랜드`) 모두 1위 정확.
 - [x] **V3-03** 버그·용어 정리: `2/19(금) (금)` 요일 중복 제거(OverviewTab·`/au/[country]/[city]`), 일정 추가 후 `일정 N개` 즉시 갱신(헤더의 stale 옵션 요약 제거 → state에서 직접 계산), `안(Option)`→`기본안 ▾`, `D1에 저장됨`→`자동 저장됨`, `booking_secrets`·`tp_*`·`게스트 세션`·`세션 ID`·`UTC` 같은 개발 용어 제거, `/app`·`/s/[token]` 톤 통일.
 - [x] **V3-04** 검증: `tsc --noEmit` · `npm test` 55/55(geo 테스트 10개 추가) · `check:sensitive` 0건 · `next build` · `opennextjs-cloudflare build` · `wrangler deploy` → 라이브 Playwright(PC 1440×900 + 모바일 390×844) pageerror 0 · console error 0 · 가로 넘침 0px · 체크 37/37 통과(정보 11) · 스크린샷 25장(`downloads/travel-project-v3/`).
+
+---
+
+## V2-08 · V2-09 (2026-12-27 2차) — 여행기 커버 이미지(R2) · 지도 카테고리 배지 + 핀 상세 팝업
+
+- [x] **V2-08** 여행기 글 커버 이미지 업로드 (R2 `MEDIA_PUBLIC` = `travel-project-media`)
+  - `여행기` 탭 글 작성/편집(`PostsTab.tsx` + `CoverUploader.tsx`)에 끌어다 놓기·클릭 선택 커버 영역. 브라우저에서 `createImageBitmap`(EXIF 방향 반영) → canvas 재인코딩으로 **긴 변 1600px 이하 · WebP(품질 0.82)** 변환 → EXIF(촬영 위치·기기 정보) 자동 제거. 잘못된 파일·25MB 초과 원본은 한국어 오류로 안내.
+  - `POST/DELETE /api/trips/[id]/posts/[postId]/cover` — 게스트 세션 + 여행 소유자 확인, 5MB 제한(413 `file_too_large`), 매직바이트로 실제 MIME 확인(415 `invalid_type`), R2 키는 `covers/<트립>/<글>/<무작위 hex>.<확장자>`(추측 불가). 글의 `cover_url` 은 `/media/covers/...`.
+  - 공개 서빙 `GET/HEAD /media/[...key]` — `isSafeMediaKey`(커버 폴더만·경로 탈출 차단) 통과한 객체만 R2 에서 읽어 `Content-Type: image/webp`, `Cache-Control: public, max-age=31536000, immutable`, ETag·304(If-None-Match) 응답.
+  - 연결: 공개 글(`/blog/[tripSlug]/[postSlug]`) 본문 상단 대표 이미지 + `og:image`·`twitter:image`(summary_large_image)·JSON-LD `image`, 여행 블로그 목록(`/blog/[tripSlug]`)·전체 목록(`/blog`) 카드 썸네일, 편집기 글 목록 썸네일.
+  - 정리: 커버 교체(POST)·`DELETE .../cover`·글 `PATCH` 의 coverUrl 변경·글 `DELETE` 시 예전 R2 객체를 best-effort 로 삭제(실패해도 글 저장/삭제는 성공).
+- [x] **V2-09 (남은 것)** 지도 검색 결과 카테고리 배지 + 핀 클릭 상세 팝업
+  - `lib/geo.ts` `classifyPlace()` — OSM `osm_value`/`osm_key`·GeoNames feature_code → 한글 배지 **숙소·식당·카페·관광·박물관·전망대·테마파크·성당·사원·해변·공원·자연·시장·쇼핑·공항·교통·도시·동네·장소**. `GeoPlace.osmKey` 추가, 검색 자동완성 각 결과에 작은 배지(`place-category-badge`). 장소 카테고리는 일정 항목 `category` 에도 저장.
+  - 핀 클릭(`TripMap.onPinClick` → `data-pin-id`) → 지도 위 미니 상세 팝업(`pin-detail-popup`): 카테고리 배지 · `D{n} 일정` · 장소 이름 · 주소 · **시간 수정** · **메모 수정**(바꾸면 왼쪽 일정 카드에 즉시 반영·자동 저장) · **일정에서 빼기** · 닫기(Esc). 구간 핀은 구간 이름·지역·박 수 안내. 지도 클릭 팝오버와는 서로 닫힌다.
+- [x] 검증: `tsc --noEmit` · `npm test` 61/61(media 6 + geo 카테고리 1) · `check:sensitive` 0건 · `next build` · `opennextjs-cloudflare build` · `wrangler deploy` → 라이브 Playwright(PC 1440×900 + 모바일 390×844) 체크 44/44 통과 · pageerror 0 · console error 0 · 가로 넘침 0px · 스크린샷 19장(`downloads/travel-project-v4/`).
+  - 실측: 2400×1600 EXIF JPG → 1600×1067 WebP(7.9KB), `image/webp` 200·`immutable`·ETag·304, EXIF 문자열(`Exif`·`SecretCam`·`GPS-LEAK`) 0건, 교체 후 이전 URL 404, 커버 빼기 후 404, 415·413 응답, 글 삭제 후 R2 객체 404.
 
 ---
 
@@ -88,7 +104,7 @@
 | 지도 위 구간/일정 핀 + 날짜별 동선 (`D1 동선`, `동선전체`) | 한눈에 탭: 구간 번호 핀 + 선택 일차 일정 핀·경로선(`components/TripMap.tsx`) | 1차 구현 |
 | 지도 줌 +/− · 전체 보기(⤢) | Leaflet 기본 줌 컨트롤 + 핀에 맞춤(fitBounds) | 완료 |
 | 지도 클릭으로 장소 지정 (`지도에 없음 · 눌러서 장소 지정`) | 지도 클릭 → 역지오코딩 → 이름 확인 → 일차에 추가 | 1차 구현 |
-| 장소 이모지·카테고리·장소 목록 (`PLACES[pk].e`) | — | 다음 차수 **V2-09** |
+| 장소 이모지·카테고리·장소 목록 (`PLACES[pk].e`) | `OverviewTab.tsx` 검색 결과 한글 카테고리 배지(`classifyPlace`) · 핀 클릭 상세 팝업(시간·메모 수정·일정에서 빼기) — V2-09 | 완료 |
 | 상단 "한눈에/전체" 토글 (`한눈에전체`) | 한눈에 탭이 상시 전체 요약 제공 | 완료 |
 | 동선지도 인포그래픽 스튜디오(템플릿·PNG) | `MapTab` → `InfographicStudio` (1차 MVP 그대로) | 완료 |
 
@@ -136,7 +152,7 @@
 | 여행 전체 공유 `/s/[token]` + 자동 제외/마스킹 + ON/OFF | 완료 |
 | 여행별 블로그 글 무제한 CRUD + `/blog/[tripSlug]/[postSlug]` + 시리즈 내비 + 대가성 문구 | 완료 |
 | 예약 민감정보 분리 D1 저장(`tp_booking_secrets`) | 완료 |
-| D1 실제 API: `/api/trips`, `/api/trips/[id]`, `/items`, `/bookings`(+secret), `/expenses`, `/checklist`, `/posts`, `/options`, `/share`, `/api/geo/search|reverse`, `/api/profile` | 완료 |
+| D1 실제 API: `/api/trips`, `/api/trips/[id]`, `/items`, `/bookings`(+secret), `/expenses`, `/checklist`, `/posts`(+`/cover`), `/options`, `/share`, `/api/geo/search|reverse`, `/api/profile`, 공개 이미지 `/media/[...key]` | 완료 |
 
 ---
 
@@ -152,9 +168,8 @@
 - [x] **V2-07** 안(Option) 복제·비교·전환 (2026-12-26 1차)
 
 ### 다음 우선순위 (미완료)
-- [ ] **V2-08** 블로그 글 **커버 이미지 업로드(R2)** — `MEDIA_PUBLIC` 버킷 사용, 브라우저 리사이즈·WebP·EXIF 제거, 글 공개 페이지 대표 이미지·og:image 반영. (`app/api/trips/[id]/posts/[postId]/cover/route.ts`, R2 바인딩)
-  - 완료 기준: 글 편집기에서 이미지 선택 → 업로드 → 공개 글 상단·`<meta property="og:image">`에 표시. 업로드 실패/용량 초과(예: 5MB) 오류 표시.
-- [ ] **V2-09** 지도·검색 UX 강화 — 카테고리 표시·핀 클릭 이동 등 (V3에서 자동완성·`flyTo`·미니 팝오버·핀 아이콘·요약 바 클릭 이동은 반영됨; 남은 건 카테고리/핀 클릭 상세)
+- [x] **V2-08** 블로그 글 **커버 이미지 업로드(R2)** — `MEDIA_PUBLIC` 버킷, 브라우저 1600px WebP·EXIF 제거, `POST/DELETE /api/trips/[id]/posts/[postId]/cover`, 공개 서빙 `/media/[...key]`, 공개 글 대표 이미지·og:image·twitter:image·JSON-LD·목록 카드, 교체/삭제 시 R2 고아 정리 (2026-12-27 2차)
+- [x] **V2-09** 지도·검색 UX 강화 — 검색 결과 한글 카테고리 배지(`classifyPlace`) + 핀 클릭 상세 팝업(이름·카테고리·시간/메모 수정·일정에서 빼기) (2026-12-27 2차 · V3 자동완성·flyTo·미니 팝오버·핀 아이콘·요약 바와 함께 완료)
 - [ ] **V2-10** 드래그 정렬(일정·팁·숙소·예약·체크리스트) — HTML 프로토타입 패리티. 포인터 이벤트 기반, 모바일 동작 포함.
 - [ ] **V2-11** 여행 중 모드 — 오늘 강조(`todayIdx`), "오늘 일정" 빠른 보기, `+ 날짜 추가`(기존 여행 기간 늘리기), 오늘 지출 빠른 기록.
 - [ ] **V2-12** JSON 내보내기(복사/다운로드) + 원본 되돌리기 — 프로토타입·V2 왕복 호환, 민감정보 제외 옵션.
@@ -183,11 +198,20 @@
 - **검색(V3)**: `app/api/geo/search/route.ts` → `lib/geo.ts` `searchPlaces`(Google 키 없으면 `searchMulti`). Photon(원문+번역문)·Nominatim(번역문 우선, 0건이면 원문)·Open-Meteo(원문) 병렬 호출 → `rankAndMerge`(유형·이름·importance·near·한글 가점, 근접 중복 병합). 별칭 사전은 `lib/geo.ts` 상단 `KOREAN_PLACE_ALIASES`·`KOREAN_PLACE_WORDS`. D1 캐시 TTL(검색 7일·역지오 30일), 캐시 키 접두사 `s3:`, IP당 30회/분 레이트리밋, Nominatim 초당 1회 간격 가드, 타임아웃 5.5초.
 - **검증 스크립트**: `downloads/travel-project-v3/verify-v3-live.py`(라이브 PC+모바일, pageerror/console error 0 체크, 스크린샷 25장, 끝에 검증용 여행 DELETE). 실행: `LD_LIBRARY_PATH=/workspace/.local/chrome-deps/extract/usr/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH python3 downloads/travel-project-v3/verify-v3-live.py` (V2 것은 `downloads/travel-project-v2/verify-v2-live.py` — 구 UI 기준이라 현재 셀렉터와 다름)
 - **배포**: `cd travel_project && npx opennextjs-cloudflare build && CLOUDFLARE_API_TOKEN=$CLOUDFLARE_TRAVEL_API_TOKEN CLOUDFLARE_ACCOUNT_ID=85f3233a755ca20261742bdf3a5302b6 npx wrangler deploy` (node PATH: `/workspace/.tools/node-v22.14.0-linux-x64/bin`).
-- **테스트**: `npm test` (55개: sensitive · settle · affiliate · importer · model-public · share · markdown · budget · mutations · posts · geo 10개), `npm run check:sensitive`.
+- **테스트**: `npm test` (61개: sensitive · settle · affiliate · importer · model-public · share · markdown · budget · mutations · posts · media 6 · geo 11), `npm run check:sensitive`.
+- **커버 이미지(V2-08)**: `lib/media.ts`(순수: `sniffImageMime`·`makeCoverKey`·`isSafeMediaKey`·`coverKeyFromUrl`·`publicCoverUrl`·`MAX_COVER_UPLOAD_BYTES` 5MB), `lib/server/r2.ts`(`getMediaBucket` → env.MEDIA_PUBLIC, `deleteMediaObjectBestEffort`), `app/api/trips/[id]/posts/[postId]/cover/route.ts`(POST multipart `file` / DELETE), `app/media/[...key]/route.ts`(GET/HEAD 공개 서빙, immutable·ETag·304), `components/planner/CoverUploader.tsx`(드래그앤드롭·리사이즈·WebP·EXIF 제거). 글 `cover_url` 은 `/media/covers/<trip>/<post>/<hex>.<webp|png|jpg>` 또는 http(s) 만 허용(`lib/posts.ts` `isAllowedCoverUrl`).
+- **카테고리·핀 팝업(V2-09)**: `lib/geo.ts` `classifyPlace({category,osmKey})` → `{key,label}` · `GeoPlace.osmKey`. `TripMap` `onPinClick(pinId)` + divIcon `data-pin-id`. `OverviewTab` 상태 `selectedPinId`(item-…/seg-…), 팝업 `pin-detail-popup`·`pin-popup-time`·`pin-popup-note`·`pin-popup-remove`·`pin-popup-close`·`pin-popup-name`·`pin-popup-category`; 배지 `place-category-badge`. 일정 항목 `ItineraryItem.category`.
+- **커버 검증 스크립트**: `downloads/travel-project-v4/verify-v4-live.py`(+ 테스트 이미지 `cover-src.jpg`·`cover2.jpg`·`cover3.png`·`cover-bad.txt`) — PC+모바일 체크 44개, 페이지 콘솔 오류 없이 `ctx.request` 로 404/415/413 확인, 끝에 여행 DELETE.
 
 ---
 
 ## 4. 실행 로그
+
+### 2026-12-27 2차 (V2-08 커버 이미지 · V2-09 카테고리 배지·핀 상세 팝업)
+- V2-08: 브라우저 1600px WebP(EXIF 제거) → `POST /api/trips/[id]/posts/[postId]/cover` → R2 `MEDIA_PUBLIC` → `/media/[...key]` 공개 서빙. 공개 글 상단·og:image·twitter:image·JSON-LD·목록 카드 썸네일. 교체/빼기/글 삭제 시 고아 객체 정리.
+- V2-09: 검색 결과 한글 카테고리 배지(관광·도시·동네·교통·공항 등) + 핀 클릭 미니 상세 팝업(시간·메모 수정 → 일정 카드 동기화·새로고침 유지, 일정에서 빼기).
+- 검증: `tsc --noEmit` OK · `npm test` 61/61 · `check:sensitive` 0건 · `next build`·`opennextjs-cloudflare build` OK · `wrangler deploy`(Version `54ac9865-a468-424e-82c3-3f4f1b0d99e6`) · 라이브 Playwright 체크 44/44 통과 · pageerror 0 · console error 0 · 가로 넘침 0px · 스크린샷 19장 `downloads/travel-project-v4/`.
+- 검증용 여행 2개·게스트 프로필 4개·글/커버는 정리(사용자 본인 여행 3개는 그대로 둠 — `u_39387a8bd23248e7` 소유는 손대지 않음).
 
 ### 2026-12-27 (V3 UX 전면개편 · 한글 검색)
 - 10개 탭 → 4개(`여행 지도`·`비용`·`준비`·`여행기`) + `공유` 모달 + `기본안 ▾` 드롭다운. `OverviewTab` 개편, `PrepTab`·`JournalTab`·`ShareModal` 추가. 기존 Stays/Bookings/Checks/Budget/Posts/Publish/Share 컴포넌트·API·데이터 그대로 재사용.
