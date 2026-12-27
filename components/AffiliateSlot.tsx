@@ -51,9 +51,9 @@ export function AffiliateInline({
   if (items.length === 0) return null;
   return (
     <div className="relative z-10 mt-2" aria-label={label}>
-      <p className="flex flex-wrap items-center gap-1.5 text-[11px] leading-snug" style={{ color: "var(--muted)" }} role="note">
+      <p className="affiliate-disclosure flex flex-wrap items-center gap-1.5 text-xs leading-relaxed" style={{ color: "var(--muted)" }} role="note">
         <span
-          className="inline-flex items-center rounded-full px-1.5 py-px text-[10px] font-extrabold text-white"
+          className="inline-flex shrink-0 items-center rounded-full px-1.5 py-px text-[11px] font-extrabold text-white"
           style={{ background: "var(--coral)" }}
         >
           제휴
@@ -62,14 +62,14 @@ export function AffiliateInline({
           {AFFILIATE_BADGE_TITLE} {AFFILIATE_BADGE_BODY}
         </span>
       </p>
-      <ul className="affiliate-chips mt-1.5 flex list-none flex-wrap gap-1.5 pl-0">
+      <ul className="affiliate-chips affiliate-chip-grid mt-2 grid list-none grid-cols-2 gap-1.5 pl-0">
         {items.map((a) => (
           <li key={a.id} className="min-w-0 max-w-full">
             <a
               href={a.url}
               target={a.target}
               rel={a.rel}
-              className="inline-flex min-h-11 max-w-full items-center gap-1 rounded-full border border-[var(--line)] bg-white px-3 py-1.5 text-[13px] font-bold underline decoration-[var(--coral)] decoration-2 underline-offset-4"
+              className="flex min-h-12 w-full max-w-full items-center justify-center gap-1 rounded-xl border border-[var(--line)] bg-white px-2.5 py-2 text-center text-[13px] font-bold leading-snug underline decoration-[var(--coral)] decoration-2 underline-offset-4"
             >
               <span className="min-w-0 break-words">{a.label}</span> <span aria-hidden className="shrink-0">↗</span>
             </a>

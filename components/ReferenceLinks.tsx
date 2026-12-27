@@ -22,7 +22,7 @@ export default function ReferenceLinks({ place, context, showTitle = true, class
   return (
     <div className={className} data-testid="reference-links">
       {showTitle ? (
-        <p className="text-[11px] font-bold" style={{ color: "var(--muted)" }}>
+        <p className="text-xs font-bold" style={{ color: "var(--muted)" }}>
           여행 참고자료 찾기
         </p>
       ) : null}
@@ -33,7 +33,7 @@ export default function ReferenceLinks({ place, context, showTitle = true, class
             href={l.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-9 items-center rounded-full border border-[var(--line)] bg-white px-3 py-1.5 text-xs font-bold hover:bg-[var(--paper)]"
+            className="inline-flex min-h-11 items-center rounded-full border border-[var(--line)] bg-white px-3 py-1.5 text-[13px] font-bold hover:bg-[var(--paper)]"
             data-reference-kind={l.kind}
           >
             {l.label} <span aria-hidden>↗</span>
