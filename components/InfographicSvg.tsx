@@ -7,6 +7,7 @@ import { GEO_LABELS, fitProjection, inRect, landPathStrings, type Projection, ty
  * 동선지도 인포그래픽 SVG (스펙 §5.4.3 6분할 레이아웃)
  *  1) Header  2) Left segment cards  3) Right vector map  4) Flight cards
  *  5) Party gantt bar  6) Footer
+ * 세로형(portrait) 프리셋은 모바일 공유용으로 지도 먼저, 도시 목록·항공 카드가 아래로 쌓인다.
  * 서버 컴포넌트에서도, 브라우저 미리보기·PNG 내보내기에서도 같은 컴포넌트를 쓴다.
  * (PNG 변환 때 폰트를 못 찾지 않도록 시스템 한글 폰트 스택만 사용한다)
  */
@@ -93,21 +94,22 @@ export default function InfographicSvg({ model, idPrefix = "ig", svgId, classNam
   const W = model.width;
   const H = model.height;
   const compact = model.compact;
-  const PAD = compact ? 42 : 48;
+  const portrait = model.preset === "portrait";
+  const PAD = compact ? 42 : portrait ? 40 : 48;
 
-  const showFlights = !compact && model.flights.length > 0;
-  const showParty = !compact && model.parties.length > 0;
-  const flightH = showFlights ? 224 : 0;
+  const showFlights = !compact && model.showFlightCards && model.flights.length > 0;
+  const showParty = !compact && model.showPartyBar && model.parties.length > 0;
+  const flightH = showFlights ? (portrait ? 208 : 224) : 0;
   const partyH = showParty ? 84 : 0;
   const gapMainFlight = showFlights ? 20 : 0;
   const gapFlightParty = showParty ? 14 : 0;
 
   // ── 1) Header ────────────────────────────────────────────────
-  const titleSize = compact ? 50 : 62;
-  const subSize = compact ? 23 : 27;
-  const titleY = compact ? 76 : 94;
-  const subY = compact ? 120 : 146;
-  const mainTop = compact ? 152 : 176;
+  const titleSize = fitSize(model.title, W - PAD * 2, compact ? 50 : portrait ? 54 : 62, 30);
+  const subSize = fitSize(model.subtitle, W - PAD * 2, compact ? 23 : portrait ? 24 : 27, 15);
+  const titleY = compact ? 76 : portrait ? 84 : 94;
+  const subY = compact ? 120 : portrait ? 130 : 146;
+  const mainTop = compact ? 152 : portrait ? 162 : 176;
 
   // ── 세로 배치 (아래에서 위로) ─────────────────────────────────
   let cursor = H - 46;
@@ -125,8 +127,14 @@ export default function InfographicSvg({ model, idPrefix = "ig", svgId, classNam
   const mainH = mainBottom - mainTop;
 
   const leftW = compact ? 640 : 716;
-  const leftRect: Rect = { x: PAD, y: mainTop, w: leftW, h: mainH };
-  const mapRect: Rect = { x: PAD + leftW + 22, y: mainTop, w: W - PAD * 2 - leftW - 22, h: mainH };
+  // 세로형: 지도(위, 전체 너비) → 도시 목록(아래, 전체 너비) 순서로 쌓는다 (모바일에서 지도 먼저)
+  const portraitMapH = Math.round(mainH * 0.44);
+  const leftRect: Rect = portrait
+    ? { x: PAD, y: mainTop + portraitMapH + 20, w: W - PAD * 2, h: mainH - portraitMapH - 20 }
+    : { x: PAD, y: mainTop, w: leftW, h: mainH };
+  const mapRect: Rect = portrait
+    ? { x: PAD, y: mainTop, w: W - PAD * 2, h: portraitMapH }
+    : { x: PAD + leftW + 22, y: mainTop, w: W - PAD * 2 - leftW - 22, h: mainH };
 
   const idMapClip = `${idPrefix}-mapclip`;
   const idPanelClip = `${idPrefix}-panelclip`;
@@ -540,8 +548,8 @@ export default function InfographicSvg({ model, idPrefix = "ig", svgId, classNam
     const s = segs[p.segIndex];
     return s && s.kind === "stay";
   });
-  if (model.flights.length > 0 && firstPin) addFlightCallout("fc-arr", model.flights[0], firstPin, "도착");
-  if (model.flights.length > 1 && lastPin) addFlightCallout("fc-ret", model.flights[model.flights.length - 1], lastPin, "귀국");
+  if (showFlights && firstPin) addFlightCallout("fc-arr", model.flights[0], firstPin, "도착");
+  if (showFlights && model.flights.length > 1 && lastPin) addFlightCallout("fc-ret", model.flights[model.flights.length - 1], lastPin, "귀국");
 
   const landPaths = landPathStrings(projection);
   const geoLabels = GEO_LABELS.filter((g) => {
@@ -577,16 +585,16 @@ export default function InfographicSvg({ model, idPrefix = "ig", svgId, classNam
         <g key={`fl-${i}`}>
           <rect x={x} y={y} width={cw} height={ch} rx={16} fill={tpl.flightBg} stroke={tpl.flightBorder} strokeWidth={2} />
           <rect x={x} y={y + 14} width={7} height={ch - 28} rx={3.5} fill={tpl.flightBar} />
-          <text x={x + 28} y={y + 44} fontFamily={FONT_SANS} fontSize={25} fontWeight={800} fill={tpl.title}>
+          <text x={x + 28} y={y + 44} fontFamily={FONT_SANS} fontSize={fitSize(f.label, cw - 48, 25, 15)} fontWeight={800} fill={tpl.title}>
             {f.label}
           </text>
-          <text x={x + 28} y={y + 84} fontFamily={FONT_SANS} fontSize={21} fontWeight={700} fill={tpl.text}>
+          <text x={x + 28} y={y + 84} fontFamily={FONT_SANS} fontSize={fitSize(body, cw - 48, 21, 13)} fontWeight={700} fill={tpl.text}>
             {body}
           </text>
-          <text x={x + 28} y={y + 122} fontFamily={FONT_SANS} fontSize={18} fill={tpl.muted}>
+          <text x={x + 28} y={y + 122} fontFamily={FONT_SANS} fontSize={fitSize(f.dep, cw - 48, 18, 12)} fill={tpl.muted}>
             {f.dep}
           </text>
-          <text x={x + 28} y={y + 150} fontFamily={FONT_SANS} fontSize={18} fill={tpl.muted}>
+          <text x={x + 28} y={y + 150} fontFamily={FONT_SANS} fontSize={fitSize(`→ ${f.arr}`, cw - 48, 18, 12)} fill={tpl.muted}>
             → {f.arr}
           </text>
           {f.transfer && f.transfer !== f.dep ? (
@@ -608,10 +616,10 @@ export default function InfographicSvg({ model, idPrefix = "ig", svgId, classNam
   const partyNodes: ReactElement[] = [];
   if (showParty) {
     const labelX = PAD;
-    const trackX = PAD + 176;
+    const trackX = PAD + (portrait ? 150 : 176);
     const trackW = W - PAD - trackX;
     partyNodes.push(
-      <text key="pt-label" x={labelX} y={partyTop + 34} fontFamily={FONT_SANS} fontSize={21} fontWeight={800} fill={tpl.text}>
+      <text key="pt-label" x={labelX} y={partyTop + 34} fontFamily={FONT_SANS} fontSize={portrait ? 19 : 21} fontWeight={800} fill={tpl.text}>
         함께하는 기간
       </text>,
     );
@@ -742,7 +750,7 @@ export default function InfographicSvg({ model, idPrefix = "ig", svgId, classNam
       {partyNodes}
 
       {/* 6) Footer */}
-      <text x={PAD} y={H - 16} fontFamily={FONT_SANS} fontSize={compact ? 15 : 17} fill={tpl.footer}>
+      <text x={PAD} y={H - 16} fontFamily={FONT_SANS} fontSize={fitSize(`※ ${model.disclaimer}`, W - PAD * 2 - (model.watermark ? 360 : 0), compact ? 15 : 17, 11)} fill={tpl.footer}>
         ※ {model.disclaimer}
       </text>
       {model.watermark ? (

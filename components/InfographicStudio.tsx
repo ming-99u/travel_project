@@ -12,6 +12,7 @@ import { MODE_LABEL } from "@/lib/infographic/templates";
 import type { TransferMode } from "@/lib/types";
 import InfographicSvg from "@/components/InfographicSvg";
 import { svgElementToPng, triggerBlobDownload } from "@/components/InfographicExport";
+import ReferenceLinks from "@/components/ReferenceLinks";
 
 interface Props {
   state: TripState;
@@ -55,7 +56,7 @@ export default function InfographicStudio({ state, update }: Props) {
         height: preset.outH,
         background: tpl.bg,
       });
-      const filename = `${state.trip.handle}-${state.trip.slug}-route-${options.template}.png`;
+      const filename = `${state.trip.handle}-${state.trip.slug}-route-${options.preset}-${options.template}.png`;
       triggerBlobDownload(blob, filename);
       setStatus(`PNG를 저장했어요 · ${(blob.size / 1024).toFixed(0)}KB · ${preset.outW}×${preset.outH}`);
     } catch (e) {
@@ -77,7 +78,7 @@ export default function InfographicStudio({ state, update }: Props) {
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
       {/* 왼쪽: 설정 */}
-      <aside className="space-y-4">
+      <aside className="order-2 space-y-4 lg:order-1">
         <section className="card p-4">
           <h3 className="label">템플릿</h3>
           <div className="mt-2 grid gap-2">
@@ -122,7 +123,7 @@ export default function InfographicStudio({ state, update }: Props) {
                 aria-pressed={options.preset === key}
                 className={`chip ${options.preset === key ? "chip-active" : ""}`}
               >
-                {PRESETS[key].key === "editorial" ? "4:3 에디토리얼" : "OG 1200×630"}
+                {PRESETS[key].name}
               </button>
             ))}
           </div>
@@ -180,13 +181,13 @@ export default function InfographicStudio({ state, update }: Props) {
             </button>
           </div>
           <p className="mt-2 min-h-5 text-xs" style={{ color: "var(--muted)" }} aria-live="polite">
-            {status || `파일: ${state.trip.handle}-${state.trip.slug}-route-${options.template}.png`}
+            {status || `파일: ${state.trip.handle}-${state.trip.slug}-route-${options.preset}-${options.template}.png`}
           </p>
         </section>
       </aside>
 
       {/* 오른쪽: 미리보기 + 편집 */}
-      <div className="space-y-4">
+      <div className="order-1 min-w-0 space-y-4 lg:order-2">
         <div ref={previewRef} className="overflow-hidden rounded-2xl border border-[var(--line)] bg-white shadow-sm" data-testid="infographic-preview">
           <InfographicSvg model={model} idPrefix="studio" />
         </div>
@@ -205,6 +206,7 @@ export default function InfographicStudio({ state, update }: Props) {
                     <input className="input" value={s.daysLabel} placeholder="1~3일차" onChange={(e) => update((d) => { d.segments[i].daysLabel = e.target.value; })} />
                     <input className="input" value={s.audience} placeholder="부부" onChange={(e) => update((d) => { d.segments[i].audience = e.target.value; })} />
                     <input className="input" type="color" value={s.color} title="색" onChange={(e) => update((d) => { d.segments[i].color = e.target.value; })} />
+                    <ReferenceLinks place={s.title} context={s.region} showTitle={false} className="md:col-span-6" />
                   </div>
                 ))}
                 <p className="text-xs" style={{ color: "var(--muted)" }}>

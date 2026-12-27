@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import InfographicSvg from "@/components/InfographicSvg";
+import AdSlot from "@/components/AdSlot";
 import Importer from "@/components/Importer";
 import { DEMO_APP_PATH, DEMO_HUB_PATH, getDemoTrip } from "@/lib/data/trip";
 import { buildInfographicModel } from "@/lib/infographic/model";
 import { longDate, tripNights } from "@/lib/format";
 
 export const metadata: Metadata = {
-  title: "트립모아 — 여행 플래너에서 동선지도·날짜별 여행기까지",
+  title: "트립모아 — 여행 전용 플랫폼 · 계획부터 동선지도·여행 블로그까지",
   description:
-    "계획 짤 때 쓴 일정·순서·메모가 그대로 날짜별 여행기가 됩니다. 동선지도 인포그래픽 3종 템플릿과 #0 허브 · #1~#N 일차별 시리즈로 발행하는 여행 플래너.",
+    "여행 전용 플랫폼 트립모아. 한눈에 설계하는 여행 계획과 공유, 지출·예약 관리, 동선 한 장 인포그래픽, 그리고 계획이 그대로 이어지는 날짜별 여행 블로그까지.",
   alternates: { canonical: "/" },
 };
 
@@ -20,8 +21,8 @@ const FEATURES = [
   },
   {
     no: "02",
-    title: "지도에서 검색하고, 지도를 눌러서 일정 추가",
-    text: "검색창에 장소 이름을 치면 실제 지도 검색 결과가 나오고, 결과를 누르면 원하는 일차·시간에 핀과 일정으로 바로 저장돼요. 지도를 클릭하면 그 자리의 장소를 찾아 추가해요.",
+    title: "지도에서 검색하고, 후기까지 찾아보며 일정 추가",
+    text: "검색창에 장소 이름을 치면 실제 지도 검색 결과가 나오고, 결과를 누르면 원하는 일차·시간에 핀과 일정으로 바로 저장돼요. 장소마다 네이버 블로그 후기·맛집·일정 참고자료와 구글 지도를 바로 열어볼 수 있어요.",
   },
   {
     no: "03",
@@ -40,8 +41,8 @@ const FEATURES = [
   },
   {
     no: "06",
-    title: "동선지도 인포그래픽 · 시리즈 · 민감정보 분리",
-    text: "좌측 구간 카드 + 우측 벡터 지도 + 항공 카드를 3종 템플릿 PNG로 내려받고, 시리즈 허브·일차별 글로 발행해요. 예약 민감정보는 별도 테이블에만 저장해 공개 경로가 아예 읽지 않아요.",
+    title: "동선 한 장 인포그래픽 · 가로/세로 PNG",
+    text: "도시 목록·번호 핀 지도·이동수단별 색상 동선·구간 이동시간·항공 카드·함께하는 기간 바를 한 장으로 자동 생성해요. 가로 에디토리얼과 모바일 공유용 세로형, 사진 켜기/끄기를 지원해요.",
   },
 ];
 
@@ -74,7 +75,7 @@ export default function HomePage() {
         <section className="grid items-center gap-8 pt-4 md:grid-cols-[1.05fr_1fr] md:pt-8">
           <div>
             <p className="text-xs font-extrabold tracking-[0.18em]" style={{ color: "var(--coral)" }}>
-              TRAVEL PLANNER → ROUTE MAP → DAY-BY-DAY JOURNAL
+              TRAVEL-ONLY PLATFORM · PLAN → ROUTE MAP → JOURNAL
             </p>
             <h1 className="mt-3 font-serif text-4xl font-extrabold leading-[1.18] tracking-tight md:text-[2.9rem]">
               계획 짤 때 쓴 일정이 그대로,
@@ -197,6 +198,8 @@ export default function HomePage() {
           ))}
         </section>
 
+        <AdSlot slot="home" className="mt-12" />
+
         {/* 임포터 */}
         <section className="mt-16">
           <Importer />
@@ -205,7 +208,7 @@ export default function HomePage() {
 
       <footer className="border-t border-[var(--line)]">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-6 text-xs md:px-6" style={{ color: "var(--muted)" }}>
-          <p>트립모아 · 여행 플래너 → 동선지도 → 날짜별 여행기 (1차 MVP · Next.js + Cloudflare Workers + D1)</p>
+          <p>트립모아 · 여행 전용 플랫폼 — 계획·공유·지출·예약·여행 블로그</p>
           <p>지도 배경: Natural Earth (공개 도메인) · 사진·예약번호는 공개 페이지에 들어가지 않아요</p>
         </div>
       </footer>
