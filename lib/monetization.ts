@@ -157,6 +157,66 @@ export function adminTripAffiliateLinks(opts: { isOperatorTrip?: boolean } = {})
   return out;
 }
 
+function adminItemsByKey(keys: string[], opts: { isOperatorTrip?: boolean }): OperatorAffiliateLink[] {
+  if (!opts.isOperatorTrip) return [];
+  const byKey = new Map(adminTripAffiliateLinks(opts).map((l) => [l.id.replace("admin-item-", ""), l]));
+  return keys.flatMap((k) => {
+    const link = byKey.get(k);
+    return link ? [link] : [];
+  });
+}
+
+/**
+ * 숙소 비교 영역 인라인 링크 — 지역(숙소 area)에 맞는 숙소 검색 + 개별 숙소.
+ * 별도 예약 섹션을 만들지 않고 숙소 카드/행 옆에 붙이기 위한 매핑.
+ */
+export function adminStayAffiliateLinks(
+  area: string,
+  opts: { isOperatorTrip?: boolean } = {},
+): OperatorAffiliateLink[] {
+  const a = area.trim();
+  if (a.includes("포트 캠벨")) {
+    return adminItemsByKey(["port-campbell-stay", "sea-foam-villas"], opts);
+  }
+  if (a.includes("멜버른")) {
+    return adminItemsByKey(
+      ["melbourne-stay", "voco-melbourne-central", "rydges-melbourne", "melbourne-city-suites"],
+      opts,
+    );
+  }
+  return [];
+}
+
+export interface AdminDayContext {
+  no?: number;
+  title?: string;
+  summary?: string;
+  routeText?: string;
+  highlights?: string;
+  stay?: string;
+}
+
+/**
+ * 일자별 일정 인라인 링크 — 그날 일정 키워드에 맞는 예약 항목만 붙인다.
+ * 예: 필립 아일랜드 투어 날, 퍼핑 빌리 날, 렌터카 운전일, 출발·귀국일 항공/유심.
+ */
+export function adminDayAffiliateLinks(
+  day: AdminDayContext,
+  opts: { isOperatorTrip?: boolean } = {},
+): OperatorAffiliateLink[] {
+  if (!opts.isOperatorTrip) return [];
+  const text = [day.title, day.summary, day.routeText, day.highlights].filter(Boolean).join(" ");
+  const keys: string[] = [];
+  if (/필립 아일랜드|펭귄/.test(text)) keys.push("phillip-island-tour");
+  if (/퍼핑 빌리/.test(text)) keys.push("puffing-billy-ticket");
+  if (/렌터카|해안도로|그레이트오션로드|오션로드|포트 캠벨/.test(text)) keys.push("rental-car");
+  if (/공항|항공|출국|귀국|KE4\d\d/.test(text)) keys.push("flight");
+  if (day.no === 1 && keys.includes("flight")) keys.push("australia-usim");
+  // 포트 캠벨에서 자는 날은 그 지역 숙소 링크도 일정 옆에 함께
+  if ((day.stay ?? "").includes("포트 캠벨")) keys.push("port-campbell-stay", "sea-foam-villas");
+  return adminItemsByKey([...new Set(keys)], opts);
+}
+
 /** 같은 URL·라벨 중복 제거 (항목 링크 → 여행 상태 링크 → 카테고리 검색 링크 순으로 우선) */
 export function mergeAffiliateLinks<T extends { label: string; url: string }>(...groups: T[][]): T[] {
   const seen = new Set<string>();
