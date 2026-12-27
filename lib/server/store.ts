@@ -187,6 +187,7 @@ export function normalizeState(s: TripState): TripState {
   s.flights = arr(s.flights);
   s.parties = arr(s.parties);
   s.affiliates = arr(s.affiliates);
+  s.picks = arr(s.picks);
   s.publication = s.publication ?? { version: 0, publishedAt: null };
   s.hero = s.hero ?? null;
   s.hubIntro = s.hubIntro ?? "";
@@ -287,6 +288,7 @@ export function buildBlankState(input: BlankTripInput): TripState {
     flights: [],
     parties: [],
     affiliates: [],
+    picks: [],
     publication: { version: 0, publishedAt: null },
     hero: null,
     hubIntro: "",

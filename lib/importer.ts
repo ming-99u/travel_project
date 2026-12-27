@@ -462,6 +462,7 @@ export function parsePlannerInput(
     flights,
     parties,
     affiliates: [],
+    picks: [],
     publication: { version: 0, publishedAt: null },
     hero: null,
     hubIntro: "",
