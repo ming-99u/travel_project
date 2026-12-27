@@ -219,7 +219,7 @@ export default function MyTrips() {
               </label>
               <div className="flex items-center gap-2 sm:col-span-2">
                 <button type="submit" className="btn-ghost text-sm" disabled={busy}>프로필 저장</button>
-                <span className="text-[11px]" style={{ color: "var(--muted)" }}>지금 쓰는 브라우저에만 저장돼요</span>
+                <span className="text-xs" style={{ color: "var(--muted)" }}>지금 쓰는 브라우저에만 저장돼요</span>
               </div>
             </form>
           ) : (
@@ -255,7 +255,7 @@ export default function MyTrips() {
                     <h3 className="font-serif text-xl font-extrabold leading-tight">
                       <a href={`/app/trips/${t.id}`} className="hover:underline">{t.title}</a>
                     </h3>
-                    <span className="shrink-0 rounded-full bg-[var(--ink)] px-2.5 py-1 text-[11px] font-bold text-white">{badge}</span>
+                    <span className="shrink-0 rounded-full bg-[var(--ink)] px-2.5 py-1 text-xs font-bold text-white">{badge}</span>
                   </div>
                   <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>
                     {longDate(t.startDate)} ~ {longDate(t.endDate)} · {tripNights(t.startDate, t.endDate)}박 {t.days}일 · 일정 {t.items}개
@@ -263,7 +263,7 @@ export default function MyTrips() {
                   <p className="mt-2 text-sm">
                     계획 <b>{formatManwon(t.planKrw)}</b> · 지출 <b>{formatKrw(t.spentKrw)}</b>
                   </p>
-                  <p className="mt-1 text-[11px]" style={{ color: "var(--muted)" }}>최근 수정 {kstDateTime(t.updatedAt)}</p>
+                  <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>최근 수정 {kstDateTime(t.updatedAt)}</p>
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     <a href={`/app/trips/${t.id}`} className="btn-primary px-3 py-1.5 text-xs">플래너 열기</a>
                     <a href={`/app/trips/${t.id}?tab=share`} className="btn-ghost px-3 py-1.5 text-xs">{t.shareEnabled ? "공유 중" : "공유"}</a>

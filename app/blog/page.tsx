@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default async function BlogIndexPage() {
   const db = await getD1();
-  const rows = db ? await listRecentPublished(db, 40) : [];
+  const rows = db ? await listRecentPublished(db, 40).catch(() => []) : [];
   return (
     <main className="mx-auto max-w-3xl px-4 pb-20 pt-6 md:px-6">
       <nav className="text-xs" style={{ color: "var(--muted)" }}>

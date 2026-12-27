@@ -123,14 +123,14 @@ export default function PublishTab({ state, update }: TabProps) {
         <h3 className="label">시리즈 글 목록 (#0 허브 · #1~#N 일차)</h3>
         <ul className="mt-2 divide-y divide-[var(--line)] text-sm">
           <li className="flex flex-wrap items-center gap-2 py-2">
-            <span className="rounded-full bg-[var(--ink)] px-2 py-0.5 text-[11px] font-bold text-white">#0</span>
+            <span className="rounded-full bg-[var(--ink)] px-2 py-0.5 text-xs font-bold text-white">#0</span>
             <b>{hub.heading}</b>
             <span className="text-xs" style={{ color: "var(--muted)" }}>허브 · 동선지도 · 일정표 · 숙소 비교 · 공개 체크리스트</span>
             <a className="ml-auto underline" href={hubPath} target="_blank" rel="noopener noreferrer">{hubPath}</a>
           </li>
           {days.map((d) => (
             <li key={d.seriesNo} className="flex flex-wrap items-center gap-2 py-2">
-              <span className="rounded-full bg-[var(--paper)] px-2 py-0.5 text-[11px] font-bold">#{d.seriesNo}</span>
+              <span className="rounded-full bg-[var(--paper)] px-2 py-0.5 text-xs font-bold">#{d.seriesNo}</span>
               <b>{d.seriesNo}일차 · {d.title}</b>
               <span className="text-xs" style={{ color: "var(--muted)" }}>{d.date} ({d.weekday}) · 일정 {d.items.length} · 팁 {d.tips.length}{d.hasAffiliate ? " · 제휴 링크" : ""}</span>
               <a className="ml-auto underline" href={`${hubPath}/day/${d.seriesNo}`} target="_blank" rel="noopener noreferrer">

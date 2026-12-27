@@ -371,11 +371,11 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
   const saveLabel = persist === "d1" ? "자동 저장됨" : persist === "saving" ? "저장 중…" : persist === "error" ? "저장 실패 — 연결 확인" : "이 브라우저에만 저장됨";
 
   return (
-    <main className="mx-auto max-w-7xl px-4 pb-16 pt-4 md:px-6">
+    <main className="planner-main-pad mx-auto max-w-7xl px-4 pt-5 md:px-6">
       <header className="mb-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <a href="/app" className="text-xs font-bold hover:underline" style={{ color: "var(--muted)" }}>← 내 여행</a>
+            <a href="/app" className="inline-flex min-h-11 items-center text-sm font-semibold hover:underline" style={{ color: "var(--muted)" }}>← 내 여행</a>
             <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
               <h1 className="font-serif text-2xl font-extrabold tracking-tight md:text-[32px] md:leading-tight">{state.trip.title}</h1>
               <span className="rounded-full bg-[var(--ink)] px-2 py-0.5 text-[11px] font-bold text-white">{ddayLabel}</span>
@@ -388,7 +388,7 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
             <div className="relative mt-1.5 inline-block" ref={optionMenuRef}>
               <button
                 type="button"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-white px-3 py-1 text-xs font-bold hover:bg-[var(--paper)]"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[var(--line)] bg-white px-3.5 py-1.5 text-[13px] font-semibold hover:bg-[var(--paper)]"
                 onClick={() => {
                   setOptionMenuOpen((v) => !v);
                   if (!optionMenuOpen) void refreshOptions();
@@ -485,7 +485,7 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
                     <td>{formatKrw(o.summary.spentKrw)}</td>
                     <td>
                       {!o.isActive ? (
-                        <button type="button" className="btn-ghost px-2.5 py-1 text-xs" onClick={() => void switchOption(o.id)}>
+                        <button type="button" className="btn-ghost px-3.5 text-[13px]" onClick={() => void switchOption(o.id)}>
                           이 안으로 바꾸기
                         </button>
                       ) : null}
@@ -503,14 +503,14 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
           </p>
         ) : null}
 
-        <nav className="mt-3 flex gap-6 border-b border-[var(--line)]" aria-label="플래너 탭">
+        <nav className="sticky top-0 z-30 mt-4 hidden gap-7 border-b border-[var(--line)] bg-[var(--paper)]/90 backdrop-blur md:flex" aria-label="플래너 탭">
           {TABS.map((t) => (
             <button
               key={t.key}
               type="button"
               onClick={() => changeTab(t.key)}
               aria-current={tab === t.key ? "page" : undefined}
-              className={`-mb-px border-b-2 px-1 pb-2.5 text-[15px] font-bold transition ${
+              className={`-mb-px min-h-11 border-b-2 px-1 pb-2.5 pt-2 text-[15px] font-semibold transition ${
                 tab === t.key ? "border-[var(--ink)] text-[var(--ink)]" : "border-transparent text-[var(--muted)] hover:text-[var(--ink)]"
               }`}
               data-testid={`tab-${t.key}`}
@@ -549,6 +549,21 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
       <footer className="mt-10 border-t border-[var(--line)] pt-4 text-xs" style={{ color: "var(--muted)" }}>
         <p>편집 내용은 자동으로 저장돼요. 예약번호·탑승객 영문명 같은 민감정보는 공유 페이지와 여행기에 나가지 않아요.</p>
       </footer>
+
+      <nav className="planner-bottom-nav" aria-label="플래너 탭">
+        {TABS.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            onClick={() => changeTab(t.key)}
+            aria-current={tab === t.key ? "page" : undefined}
+            data-testid={`tab-mobile-${t.key}`}
+          >
+            <span className="dot" aria-hidden />
+            {t.label}
+          </button>
+        ))}
+      </nav>
     </main>
   );
 }

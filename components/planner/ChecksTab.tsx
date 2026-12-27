@@ -76,7 +76,7 @@ export default function ChecksTab({ state, update }: TabProps) {
                       type="button"
                       title="공유 페이지에도 보여 주기"
                       aria-pressed={it.isPublic}
-                      className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-bold ${it.isPublic ? "border-[var(--teal)] bg-[var(--teal)] text-white" : "border-[var(--line)] text-[var(--muted)]"}`}
+                      className={`shrink-0 rounded-full border px-2 py-0.5 text-xs font-bold ${it.isPublic ? "border-[var(--teal)] bg-[var(--teal)] text-white" : "border-[var(--line)] text-[var(--muted)]"}`}
                       onClick={() => update((d) => { d.checklists[gi].items[ii].isPublic = !d.checklists[gi].items[ii].isPublic; })}
                     >
                       공개

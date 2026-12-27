@@ -49,7 +49,7 @@ function SearchIcon() {
 function CategoryBadge({ label, testId = "place-category-badge" }: { label: string; testId?: string }) {
   return (
     <span
-      className="inline-flex shrink-0 items-center rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none"
+      className="inline-flex shrink-0 items-center rounded-full px-1.5 py-0.5 text-xs font-bold leading-none"
       style={{ background: "color-mix(in srgb, var(--teal) 13%, white)", color: "var(--teal)" }}
       data-testid={testId}
     >
@@ -365,11 +365,11 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
             >
               <span className="flex items-baseline gap-1.5">
                 <b className="text-sm">D{d.no}</b>
-                <span className={`text-[11px] ${active ? "text-white/70" : ""}`} style={active ? undefined : { color: "var(--muted)" }}>
+                <span className={`text-xs ${active ? "text-white/70" : ""}`} style={active ? undefined : { color: "var(--muted)" }}>
                   {shortDate(d.date)}
                 </span>
               </span>
-              <span className={`mt-0.5 flex items-center gap-1 text-[11px] ${active ? "text-white/80" : ""}`} style={active ? undefined : { color: "var(--muted)" }}>
+              <span className={`mt-0.5 flex items-center gap-1 text-xs ${active ? "text-white/80" : ""}`} style={active ? undefined : { color: "var(--muted)" }}>
                 <span className="truncate">{stay ? `숙소 · ${stay}` : d.title || `${d.no}일차`}</span>
               </span>
             </button>
@@ -394,7 +394,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                 </p>
                 {EditableDayTitle}
               </div>
-              <button type="button" className="btn-ghost shrink-0 px-3 py-1.5 text-xs" onClick={addEmptyRow} data-testid="overview-add-item">
+              <button type="button" className="btn-ghost shrink-0 px-4 text-[13px]" onClick={addEmptyRow} data-testid="overview-add-item">
                 + 일정
               </button>
             </div>
@@ -416,7 +416,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                         }
                       />
                       <input
-                        className="input w-[88px] shrink-0 px-1.5 py-1 text-[11px]"
+                        className="input w-[88px] shrink-0 px-1.5 py-1 text-xs"
                         value={it.time}
                         placeholder="시간"
                         aria-label="일정 시간"
@@ -478,7 +478,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                 </li>
               ) : null}
             </ul>
-            <p className="mt-2 text-[11px]" style={{ color: "var(--muted)" }}>
+            <p className="mt-2 text-xs" style={{ color: "var(--muted)" }}>
               일정 이름·시간·메모는 여기서 바로 고치고, 바꾸면 자동으로 저장돼요.
             </p>
           </div>
@@ -530,7 +530,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
 
             {dropdownOpen && results.length > 0 ? (
               <div className="absolute left-0 right-0 top-full z-40 mt-1.5 overflow-hidden rounded-2xl border border-[var(--line)] bg-white shadow-xl" data-testid="place-search-results">
-                <p className="px-3 pt-2 text-[11px]" style={{ color: "var(--muted)" }}>
+                <p className="px-3 pt-2 text-xs" style={{ color: "var(--muted)" }}>
                   클릭하면 <b style={{ color: "var(--ink)" }}>D{day.no} 일차</b>에 바로 추가돼요
                 </p>
                 <ul className="max-h-72 overflow-y-auto py-1">
@@ -602,7 +602,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                   <>
                     <div className="flex items-center gap-1.5">
                       <CategoryBadge label={classifyPlace({ category: popupItem.category }).label} testId="pin-popup-category" />
-                      <span className="text-[11px] font-bold" style={{ color: "var(--muted)" }}>
+                      <span className="text-xs font-bold" style={{ color: "var(--muted)" }}>
                         D{day.no} 일정
                       </span>
                       <button
@@ -620,12 +620,12 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                       {popupItem.placeName || popupItem.text || "이름 없는 장소"}
                     </p>
                     {popupItem.address ? (
-                      <p className="truncate text-[11px]" style={{ color: "var(--muted)" }} title={popupItem.address}>
+                      <p className="truncate text-xs" style={{ color: "var(--muted)" }} title={popupItem.address}>
                         {popupItem.address}
                       </p>
                     ) : null}
                     <div className="mt-2 flex items-center gap-1.5">
-                      <label className="shrink-0 text-[11px] font-bold" style={{ color: "var(--muted)" }} htmlFor="pin-popup-time-input">
+                      <label className="shrink-0 text-xs font-bold" style={{ color: "var(--muted)" }} htmlFor="pin-popup-time-input">
                         시간
                       </label>
                       <input
@@ -660,7 +660,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                       >
                         일정에서 빼기
                       </button>
-                      <button type="button" className="btn-ghost px-3 py-1.5 text-xs" onClick={() => setSelectedPinId(null)}>
+                      <button type="button" className="btn-ghost px-4 text-[13px]" onClick={() => setSelectedPinId(null)}>
                         닫기
                       </button>
                     </div>
@@ -669,7 +669,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                   <>
                     <div className="flex items-center gap-1.5">
                       <CategoryBadge label="구간" testId="pin-popup-category" />
-                      <span className="text-[11px] font-bold" style={{ color: "var(--muted)" }}>
+                      <span className="text-xs font-bold" style={{ color: "var(--muted)" }}>
                         동선 구간 {popupSegment.no}
                       </span>
                       <button
@@ -687,7 +687,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                       {popupSegment.seg.title || `${popupSegment.no}번 구간`}
                     </p>
                     {popupSegment.seg.region || popupSegment.seg.daysLabel ? (
-                      <p className="truncate text-[11px]" style={{ color: "var(--muted)" }}>
+                      <p className="truncate text-xs" style={{ color: "var(--muted)" }}>
                         {[popupSegment.seg.region, popupSegment.seg.daysLabel].filter(Boolean).join(" · ")}
                       </p>
                     ) : null}
@@ -709,7 +709,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                   </p>
                 ) : (
                   <>
-                    <p className="text-[11px] font-bold" style={{ color: "var(--muted)" }}>
+                    <p className="text-xs font-bold" style={{ color: "var(--muted)" }}>
                       지도에서 고른 위치
                     </p>
                     <input
@@ -720,15 +720,15 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                       onChange={(e) => setPending({ ...pending, name: e.target.value })}
                     />
                     {pending.address ? (
-                      <p className="mt-1 truncate text-[11px]" style={{ color: "var(--muted)" }}>
+                      <p className="mt-1 truncate text-xs" style={{ color: "var(--muted)" }}>
                         {pending.address}
                       </p>
                     ) : null}
                     <div className="mt-2 flex items-center gap-2">
-                      <button type="button" className="btn-primary flex-1 py-1.5 text-xs" onClick={confirmPending} data-testid="map-click-add">
+                      <button type="button" className="btn-primary flex-1 text-sm" onClick={confirmPending} data-testid="map-click-add">
                         여기에 일정 추가 (D{day.no})
                       </button>
-                      <button type="button" className="btn-ghost px-3 py-1.5 text-xs" onClick={() => setPending(null)}>
+                      <button type="button" className="btn-ghost px-4 text-[13px]" onClick={() => setPending(null)}>
                         닫기
                       </button>
                     </div>
@@ -738,7 +738,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
             ) : null}
           </div>
 
-          <p className="text-[11px]" style={{ color: "var(--muted)" }}>
+          <p className="text-xs" style={{ color: "var(--muted)" }}>
             번호 핀: 진한 색 구간 · 선택한 일차 일정(코랄) · 핀을 누르면 상세 팝업, 지도를 클릭하면 그 자리를 이 일차에 추가할 수 있어요 · 지도 © OpenStreetMap
           </p>
         </section>

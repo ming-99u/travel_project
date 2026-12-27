@@ -113,7 +113,7 @@ export default function BudgetTab({ state, update }: TabProps) {
               }}
             >
               <input className="input w-32 py-1 text-xs" placeholder="새 카테고리" value={newCat} onChange={(e) => setNewCat(e.target.value)} aria-label="새 카테고리 이름" />
-              <button type="submit" className="btn-ghost px-2.5 py-1 text-xs">+ 추가</button>
+              <button type="submit" className="btn-ghost px-3.5 text-[13px]">+ 추가</button>
             </form>
           </div>
           <ul className="mt-3 space-y-3">
@@ -244,7 +244,7 @@ export default function BudgetTab({ state, update }: TabProps) {
                       type="button"
                       onClick={() => update((d) => { d.expenses[i].paid = !paid; })}
                       aria-pressed={paid}
-                      className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-bold ${paid ? "border-emerald-300 bg-emerald-50 text-emerald-900" : "border-amber-300 bg-amber-50 text-amber-900"}`}
+                      className={`shrink-0 rounded-full border px-2 py-0.5 text-xs font-bold ${paid ? "border-emerald-300 bg-emerald-50 text-emerald-900" : "border-amber-300 bg-amber-50 text-amber-900"}`}
                       title="누르면 결제 여부를 바꿔요"
                     >
                       {paid ? "✓ 결제완료" : "○ 미결제"}

@@ -130,7 +130,7 @@ export default function PrepTab({ state, update, secrets, setSecrets }: Props) {
                 <h3 className="label">공식 링크</h3>
                 <button
                   type="button"
-                  className="btn-ghost px-2.5 py-1 text-xs"
+                  className="btn-ghost px-3.5 text-[13px]"
                   onClick={() =>
                     update((d) => {
                       d.sources.push({ id: `src-${Date.now().toString(36)}`, title: "", url: "", note: "" });
