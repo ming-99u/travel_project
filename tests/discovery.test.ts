@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
+  POPULAR_CITY_STAY_LINKS,
   POPULAR_DESTINATIONS,
   STAY_ENTRIES,
   TOUR_ENTRIES,
@@ -41,8 +42,29 @@ test("일반 탐색: 목적지 입력·인기 목적지·카테고리·준비 �
   assert.match(panel, /AffiliateBadge/);
 });
 
-test("템플릿 없는 도시는 멜버른 링크를 붙이지 않고 준비 중", () => {
-  for (const results of [discoveryLinks("오사카", STAY_ENTRIES, templates), discoveryLinks("오사카", TOUR_ENTRIES, templates)]) {
+test("인기 도시 숙소 전체 검색은 세시간전 제휴 링크, 키워드 카테고리는 준비 중", () => {
+  assert.deepEqual(POPULAR_CITY_STAY_LINKS, {
+    "오사카": "https://3ha.in/r/1187836",
+    "도쿄": "https://3ha.in/r/1187844",
+    "후쿠오카": "https://3ha.in/r/1187848",
+    "타이베이": "https://3ha.in/r/1187856",
+    "방콕": "https://3ha.in/r/1187857",
+    "다낭": "https://3ha.in/r/1187861",
+    "발리": "https://3ha.in/r/1187863",
+    "파리": "https://3ha.in/r/1187864",
+    "런던": "https://3ha.in/r/1187866",
+    "뉴욕": "https://3ha.in/r/1187870",
+  });
+  for (const dest of POPULAR_DESTINATIONS) {
+    const stay = discoveryLinks(dest, STAY_ENTRIES, templates);
+    assert.equal(stay[0].link?.url, POPULAR_CITY_STAY_LINKS[dest], `${dest} 숙소 전체`);
+    assert.ok(stay.slice(1).every((r) => r.link === null), `${dest} 키워드 카테고리 준비 중`);
+    assert.ok(discoveryLinks(dest, TOUR_ENTRIES, templates).every((r) => r.link === null), `${dest} 투어 준비 중`);
+  }
+});
+
+test("링크 없는 도시는 멜버른·인기 도시 링크를 붙이지 않고 준비 중", () => {
+  for (const results of [discoveryLinks("교토", STAY_ENTRIES, templates), discoveryLinks("교토", TOUR_ENTRIES, templates)]) {
     assert.ok(results.every((r) => r.link === null));
   }
 });
