@@ -6,6 +6,7 @@ import TripMap, { type TripMapPin, type TripMapPath } from "@/components/TripMap
 import { classifyPlace, type GeoPlace } from "@/lib/geo";
 import { summarizeBudget } from "@/lib/budget";
 import ReferenceLinks from "@/components/ReferenceLinks";
+import DayPicks from "@/components/planner/DayPicks";
 import { formatKrw, formatManwon, shortDate } from "@/lib/format";
 
 interface PendingPin {
@@ -484,6 +485,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
             <p className="mt-2 text-xs" style={{ color: "var(--muted)" }}>
               일정 이름·시간·메모는 여기서 바로 고치고, 바꾸면 자동으로 저장돼요.
             </p>
+            <DayPicks state={state} day={day} update={update} />
           </div>
         </aside>
 

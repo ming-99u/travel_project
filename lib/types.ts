@@ -272,6 +272,26 @@ export interface AffiliateLink {
   linkKind?: "product" | "search";
 }
 
+export type PickCategory = AffiliateCategoryKey;
+export type PickStatus = "picked" | "booked"; // 골라둠 · 예약완료
+
+/**
+ * 일자별 골라놓기 — 계획 중에 숙소·렌터카·투어 상품 링크를 날짜에 기록해 두고
+ * 나중에 그 링크로 들어가 결제한다. 본인 플래너 전용(비공개 기본)이며
+ * 공개 블로그 글에는 운영자 제휴 링크와 함께 나가지 않는다.
+ */
+export interface DayPick {
+  id: string;
+  dayId: string;
+  category: PickCategory;
+  label: string;
+  url: string;
+  memo: string;
+  status: PickStatus;
+  /** 기록한 날짜 YYYY-MM-DD */
+  createdAt: string;
+}
+
 export interface PublicationMeta {
   version: number;
   publishedAt: string | null;
@@ -299,6 +319,8 @@ export interface TripState {
   flights: FlightSummary[];
   parties: TripParty[];
   affiliates: AffiliateLink[];
+  /** 일자별 골라놓기 (구버전 문서에는 없을 수 있어 읽을 때 보정) */
+  picks: DayPick[];
   publication: PublicationMeta;
   hero: HeroMeta | null;
   hubIntro: string;
