@@ -155,54 +155,27 @@ export default async function HubPage({ params }: { params: Promise<Params> }) {
       <section className="mt-10" aria-labelledby="itinerary-title">
         <h2 id="itinerary-title" className="font-serif text-2xl font-extrabold tracking-tight">일정 한눈에 보기</h2>
         <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>날짜를 누르면 그날의 여행기로 이동해요.</p>
-        <div className="card mt-3 hidden overflow-x-auto md:block">
-          <table className="trip-table">
-            <thead>
-              <tr>
-                <th>날짜</th>
-                <th>일차</th>
-                <th>제목</th>
-                <th>주요 일정</th>
-                <th>숙박</th>
-              </tr>
-            </thead>
-            <tbody>
-              {hub.itineraryTable.map((row) => (
-                <tr key={row.no}>
-                  <td className="whitespace-nowrap">{monthDay(row.date)}({row.weekday})</td>
-                  <td className="whitespace-nowrap">
-                    <a href={row.href} className="rounded-full bg-[var(--ink)] px-2 py-0.5 text-xs font-bold text-white">
-                      {row.no}일차
-                    </a>
-                  </td>
-                  <td className="min-w-40 font-bold">
-                    <a href={row.href} className="underline-offset-2 hover:underline">{row.title}</a>
-                  </td>
-                  <td className="min-w-56 text-xs" style={{ color: "var(--muted)" }}>
-                    {row.highlights}
-                    <AffiliateInline
-                      links={adminDayAffiliateLinks(
-                        { no: row.no, title: row.title, highlights: row.highlights, stay: row.stay },
-                        { isOperatorTrip: true },
-                      )}
-                    />
-                  </td>
-                  <td className="whitespace-nowrap text-xs">{row.stay}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <ul className="mt-3 grid gap-2 md:hidden">
+        <ul className="mt-3 grid gap-3 sm:grid-cols-2">
           {hub.itineraryTable.map((row) => (
-            <li key={row.no} className="card p-3">
-              <a href={row.href} className="block">
-                <span className="text-xs" style={{ color: "var(--muted)" }}>{monthDay(row.date)}({row.weekday})</span>{" "}
-                <span className="rounded-full bg-[var(--ink)] px-1.5 py-0.5 text-[11px] font-bold text-white">{row.no}일차</span>
-                <b className="ml-1.5">{row.title}</b>
-                <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>{row.highlights}</p>
-                <p className="mt-1 text-xs">숙박 · {row.stay}</p>
-              </a>
+            <li
+              key={row.no}
+              className="card group relative p-4 transition hover:border-[var(--coral)] hover:shadow-md focus-within:border-[var(--coral)] active:scale-[0.995]"
+            >
+              <a
+                href={row.href}
+                className="absolute inset-0 rounded-[1.25rem] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--coral)]"
+                aria-label={`${row.no}일차 ${row.title} 여행기 열기`}
+              />
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="rounded-full bg-[var(--ink)] px-2 py-0.5 text-xs font-bold text-white">{row.no}일차</span>
+                <span className="text-xs" style={{ color: "var(--muted)" }}>
+                  {monthDay(row.date)}({row.weekday})
+                </span>
+                <span aria-hidden className="ml-auto text-sm transition group-hover:translate-x-0.5" style={{ color: "var(--muted)" }}>→</span>
+              </div>
+              <b className="mt-2 block text-[17px] leading-snug">{row.title}</b>
+              <p className="mt-1 line-clamp-2 text-sm leading-relaxed" style={{ color: "var(--muted)" }}>{row.highlights}</p>
+              <p className="mt-2 text-xs">숙박 · {row.stay}</p>
               <AffiliateInline
                 links={adminDayAffiliateLinks(
                   { no: row.no, title: row.title, highlights: row.highlights, stay: row.stay },
@@ -307,17 +280,20 @@ export default async function HubPage({ params }: { params: Promise<Params> }) {
       <section className="mt-10" aria-labelledby="toc-title">
         <h2 id="toc-title" className="font-serif text-2xl font-extrabold tracking-tight">{hub.title} 여행기 목차</h2>
         <ol className="card mt-3 divide-y divide-[var(--line)]">
-          <li className="flex flex-wrap items-center gap-2 px-4 py-3 text-sm">
+          <li className="flex min-h-11 flex-wrap items-center gap-2 px-4 py-3 text-sm">
             <span className="rounded-full bg-[var(--ink)] px-2 py-0.5 text-xs font-bold text-white">전체</span>
             <b>전체 계획 · 동선 요약</b>
             <span className="text-xs" style={{ color: "var(--muted)" }}>지금 보고 있는 글</span>
           </li>
           {hub.toc.map((t) => (
-            <li key={t.no} className="px-4 py-3 text-sm">
-              <a href={t.href} className="flex flex-wrap items-center gap-2 hover:underline">
-                <span className="rounded-full bg-[var(--paper)] px-2 py-0.5 text-xs font-bold">{t.no}일차</span>
-                <b>{t.no}일차</b>
-                <span>{t.title}</span>
+            <li key={t.no} className="relative text-sm transition hover:bg-[var(--paper)]">
+              <a
+                href={t.href}
+                className="flex min-h-11 flex-wrap items-center gap-2 px-4 py-3 focus-visible:outline-2 focus-visible:outline-[var(--coral)]"
+                aria-label={`${t.no}일차 ${t.title} 여행기 열기`}
+              >
+                <span className="rounded-full bg-[var(--paper)] px-2 py-0.5 text-xs font-bold ring-1 ring-[var(--line)]">{t.no}일차</span>
+                <span className="font-medium">{t.title}</span>
                 <span className="ml-auto text-xs" style={{ color: "var(--muted)" }}>{shortDate(t.date)}</span>
               </a>
             </li>

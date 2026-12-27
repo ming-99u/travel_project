@@ -50,7 +50,7 @@ export function AffiliateInline({
   const items = toRenderableAffiliates(links);
   if (items.length === 0) return null;
   return (
-    <div className="mt-2" aria-label={label}>
+    <div className="relative z-10 mt-2" aria-label={label}>
       <p className="flex flex-wrap items-center gap-1.5 text-[11px] leading-snug" style={{ color: "var(--muted)" }} role="note">
         <span
           className="inline-flex items-center rounded-full px-1.5 py-px text-[10px] font-extrabold text-white"

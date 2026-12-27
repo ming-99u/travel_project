@@ -44,16 +44,15 @@ export default async function CityIndexPage({ params }: { params: Promise<Params
           SERIES · {hub.summary.days}일 {hub.summary.nights}박 · {hub.party}
         </p>
         <h2 className="mt-1 font-serif text-2xl font-extrabold">
-          <a href={hub.basePath} className="underline-offset-4 hover:underline">#{0} {hub.title} 전체 계획 · 동선 요약 →</a>
+          <a href={hub.basePath} className="underline-offset-4 hover:underline">{hub.title} 전체 계획 · 동선 요약 →</a>
         </h2>
         <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>{hub.datesLabel}</p>
         <p className="mt-3 text-sm leading-relaxed">{hub.intro}</p>
         <ol className="mt-4 divide-y divide-[var(--line)] text-sm">
           {hub.toc.map((t) => (
-            <li key={t.no} className="py-2">
-              <a className="flex flex-wrap items-center gap-2 hover:underline" href={t.href}>
-                <span className="rounded-full bg-[var(--paper)] px-2 py-0.5 text-xs font-bold">#{t.no}</span>
-                <b>{t.no}일차</b>
+            <li key={t.no}>
+              <a className="flex min-h-11 flex-wrap items-center gap-2 rounded-lg px-2 py-2 transition hover:bg-[var(--paper)] focus-visible:outline-2 focus-visible:outline-[var(--coral)]" href={t.href} aria-label={`${t.no}일차 ${t.title} 여행기 열기`}>
+                <span className="rounded-full bg-[var(--paper)] px-2 py-0.5 text-xs font-bold ring-1 ring-[var(--line)]">{t.no}일차</span>
                 <span>{t.title}</span>
                 <span className="ml-auto text-xs" style={{ color: "var(--muted)" }}>{shortDate(t.date)}</span>
               </a>
