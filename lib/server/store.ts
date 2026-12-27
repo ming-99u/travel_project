@@ -16,6 +16,8 @@ export interface Profile {
   handle: string;
   displayName: string;
   email: string | null;
+  isAdmin: boolean;
+  avatarUrl: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -83,6 +85,8 @@ function mapProfile(r: Record<string, unknown>): Profile {
     handle: String(r.handle),
     displayName: String(r.display_name ?? ""),
     email: (r.email as string | null) ?? null,
+    isAdmin: Number(r.is_admin ?? 0) === 1,
+    avatarUrl: (r.avatar_url as string | null) ?? null,
     createdAt: String(r.created_at ?? ""),
     updatedAt: String(r.updated_at ?? ""),
   };
@@ -629,10 +633,46 @@ export async function listPublishedPosts(db: D1Database, tripId: string): Promis
   return (res.results ?? []).map((r) => mapPost(r as Record<string, unknown>));
 }
 
-export async function listRecentPublished(db: D1Database, limit = 30): Promise<{ post: TripPost; tripSlug: string; tripTitle: string }[]> {
-  const res = await db
-    .prepare("SELECT p.*, t.slug AS trip_slug, t.title AS trip_title FROM tp_posts p JOIN tp_trips t ON t.id = p.trip_id WHERE p.status = 'published' ORDER BY COALESCE(p.published_at, p.created_at) DESC LIMIT ?")
-    .bind(limit)
-    .all();
-  return (res.results ?? []).map((r) => ({ post: mapPost(r as Record<string, unknown>), tripSlug: String(r.trip_slug), tripTitle: String(r.trip_title) }));
+export async function listRecentPublished(
+  db: D1Database,
+  limit = 30,
+): Promise<{ post: TripPost; tripSlug: string; tripTitle: string; isOperator: boolean }[]> {
+  // is_operator 컬럼은 0003 마이그레이션 이후에만 있다. 없으면 일반 공개 글로 취급한다.
+  try {
+    const res = await db
+      .prepare(
+        "SELECT p.*, t.slug AS trip_slug, t.title AS trip_title, t.is_operator AS trip_is_operator FROM tp_posts p JOIN tp_trips t ON t.id = p.trip_id WHERE p.status = 'published' ORDER BY COALESCE(p.published_at, p.created_at) DESC LIMIT ?",
+      )
+      .bind(limit)
+      .all();
+    return (res.results ?? []).map((r) => ({
+      post: mapPost(r as Record<string, unknown>),
+      tripSlug: String(r.trip_slug),
+      tripTitle: String(r.trip_title),
+      isOperator: Number(r.trip_is_operator ?? 0) === 1,
+    }));
+  } catch {
+    const res = await db
+      .prepare("SELECT p.*, t.slug AS trip_slug, t.title AS trip_title FROM tp_posts p JOIN tp_trips t ON t.id = p.trip_id WHERE p.status = 'published' ORDER BY COALESCE(p.published_at, p.created_at) DESC LIMIT ?")
+      .bind(limit)
+      .all();
+    return (res.results ?? []).map((r) => ({ post: mapPost(r as Record<string, unknown>), tripSlug: String(r.trip_slug), tripTitle: String(r.trip_title), isOperator: false }));
+  }
+}
+
+/**
+ * 글 공개 시 여행 공개 범위를 맞춘다.
+ * - 관리자 발행: visibility='public' + is_operator=1 (모두 열람, 제휴 링크 가능)
+ * - 일반 사용자 발행: visibility='public', is_operator=0 (제휴 링크 금지)
+ * 0003 마이그레이션 전이면 조용히 건너뛴다.
+ */
+export async function markTripPublished(db: D1Database, tripId: string, opts: { isAdmin: boolean }): Promise<void> {
+  try {
+    await db
+      .prepare("UPDATE tp_trips SET visibility = 'public', is_operator = ?, updated_at = datetime('now') WHERE id = ?")
+      .bind(opts.isAdmin ? 1 : 0, tripId)
+      .run();
+  } catch {
+    /* 마이그레이션 전 */
+  }
 }

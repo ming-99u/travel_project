@@ -27,7 +27,7 @@ export default async function BlogIndexPage() {
         <p className="card mt-5 p-6 text-sm" style={{ color: "var(--muted)" }}>아직 공개된 글이 없어요. 샘플 여행기는 <a className="underline" href="/au/melbourne/melbourne-2027-7n8d">멜버른 7박 8일 시리즈</a>에서 볼 수 있어요.</p>
       ) : (
         <ul className="mt-5 space-y-3">
-          {rows.map(({ post, tripSlug, tripTitle }) => {
+          {rows.map(({ post, tripSlug, tripTitle, isOperator }) => {
             const cover = publicCoverUrl(post.coverUrl, SITE_URL);
             return (
               <li key={post.id}>
@@ -39,7 +39,7 @@ export default async function BlogIndexPage() {
                     </span>
                   ) : null}
                   <span className="min-w-0 grow">
-                    <span className="block text-xs font-bold" style={{ color: "var(--coral)" }}>{tripTitle}</span>
+                    <span className="block text-xs font-bold" style={{ color: "var(--coral)" }}>{tripTitle}{isOperator ? " · 관리자 공개 여행" : ""}</span>
                     <span className="mt-0.5 block font-serif text-xl font-extrabold">{post.title}</span>
                     {post.excerpt ? <span className="mt-1 block text-sm" style={{ color: "var(--muted)" }}>{post.excerpt}</span> : null}
                     <span className="mt-1 block text-xs" style={{ color: "var(--muted)" }}>{post.publishedAt ? post.publishedAt.slice(0, 10) : ""}</span>

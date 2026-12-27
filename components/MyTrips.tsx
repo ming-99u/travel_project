@@ -52,6 +52,8 @@ export default function MyTrips() {
         setProfile(data.profile);
         setTrips(data.trips);
         setPf({ handle: data.profile.handle, displayName: data.profile.displayName, email: data.profile.email ?? "" });
+      } else if (res.status === 401 || data.error === "login_required") {
+        router.replace("/login?next=/app");
       } else {
         setErr("내 여행 목록을 불러오지 못했어요. 잠시 후 새로고침해 주세요.");
       }
@@ -195,7 +197,7 @@ export default function MyTrips() {
           </div>
         </div>
 
-        {/* 게스트 프로필 */}
+        {/* 내 프로필 */}
         <div className="card p-4 md:p-5">
           <h2 className="font-serif text-xl font-extrabold">내 프로필 (선택)</h2>
           <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>

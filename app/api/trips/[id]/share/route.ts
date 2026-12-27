@@ -1,5 +1,6 @@
 import { getD1 } from "@/lib/db";
-import { ensureProfile, getOwnedTripRow, setShare } from "@/lib/server/store";
+import { requireProfile } from "@/lib/server/auth";
+import {getOwnedTripRow, setShare} from "@/lib/server/store";
 import { jsonFail, jsonOk, readJson } from "@/lib/server/route-helpers";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +14,9 @@ export async function GET(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
   const db = await getD1();
   if (!db) return jsonFail("db_unavailable", 503);
-  const { profile } = await ensureProfile(db, req);
+  const auth = await requireProfile(db, req);
+  if (!auth.profile) return auth.response;
+  const profile = auth.profile;
   const row = await getOwnedTripRow(db, id, profile.id);
   if (!row) return jsonFail("trip_not_found", 404);
   return jsonOk({ enabled: Boolean(row.share_enabled), token: row.share_token, path: row.share_token ? `/s/${row.share_token}` : null });
@@ -24,7 +27,9 @@ export async function POST(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
   const db = await getD1();
   if (!db) return jsonFail("db_unavailable", 503);
-  const { profile } = await ensureProfile(db, req);
+  const auth = await requireProfile(db, req);
+  if (!auth.profile) return auth.response;
+  const profile = auth.profile;
   const row = await getOwnedTripRow(db, id, profile.id);
   if (!row) return jsonFail("trip_not_found", 404);
   const body = await readJson<{ enabled?: boolean }>(req);

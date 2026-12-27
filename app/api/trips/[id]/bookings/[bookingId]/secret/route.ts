@@ -1,5 +1,6 @@
 import { getD1 } from "@/lib/db";
-import { ensureProfile, getOwnedTripRow, parseState } from "@/lib/server/store";
+import { requireProfile } from "@/lib/server/auth";
+import {getOwnedTripRow, parseState} from "@/lib/server/store";
 import { jsonFail, jsonOk, readJson } from "@/lib/server/route-helpers";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +22,9 @@ export async function GET(req: Request, ctx: Ctx) {
   const { id, bookingId } = await ctx.params;
   const db = await getD1();
   if (!db) return jsonFail("db_unavailable", 503);
-  const { profile } = await ensureProfile(db, req);
+  const auth = await requireProfile(db, req);
+  if (!auth.profile) return auth.response;
+  const profile = auth.profile;
   const row = await getOwnedTripRow(db, id, profile.id);
   if (!row) return jsonFail("trip_not_found", 404);
   const r = await db.prepare("SELECT payload_json FROM tp_booking_secrets WHERE trip_id = ? AND booking_id = ?").bind(row.id, bookingId).first();
@@ -41,7 +44,9 @@ export async function PUT(req: Request, ctx: Ctx) {
   const { id, bookingId } = await ctx.params;
   const db = await getD1();
   if (!db) return jsonFail("db_unavailable", 503);
-  const { profile } = await ensureProfile(db, req);
+  const auth = await requireProfile(db, req);
+  if (!auth.profile) return auth.response;
+  const profile = auth.profile;
   const row = await getOwnedTripRow(db, id, profile.id);
   if (!row) return jsonFail("trip_not_found", 404);
   const state = parseState(row.state_json);
@@ -65,7 +70,9 @@ export async function DELETE(req: Request, ctx: Ctx) {
   const { id, bookingId } = await ctx.params;
   const db = await getD1();
   if (!db) return jsonFail("db_unavailable", 503);
-  const { profile } = await ensureProfile(db, req);
+  const auth = await requireProfile(db, req);
+  if (!auth.profile) return auth.response;
+  const profile = auth.profile;
   const row = await getOwnedTripRow(db, id, profile.id);
   if (!row) return jsonFail("trip_not_found", 404);
   await db.prepare("DELETE FROM tp_booking_secrets WHERE trip_id = ? AND booking_id = ?").bind(row.id, bookingId).run();

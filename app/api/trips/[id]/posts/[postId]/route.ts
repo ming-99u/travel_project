@@ -1,5 +1,6 @@
 import { getD1 } from "@/lib/db";
-import { deletePost, ensureProfile, getOwnedTripRow, getPost, updatePost } from "@/lib/server/store";
+import { requireProfile } from "@/lib/server/auth";
+import {deletePost, getOwnedTripRow, markTripPublished, getPost, updatePost} from "@/lib/server/store";
 import { deleteMediaObjectBestEffort } from "@/lib/server/r2";
 import { normalizePostFields, type PostInput } from "@/lib/posts";
 import { jsonFail, jsonOk, readJson } from "@/lib/server/route-helpers";
@@ -16,7 +17,9 @@ export async function GET(req: Request, ctx: Ctx) {
   const { id, postId } = await ctx.params;
   const db = await getD1();
   if (!db) return jsonFail("db_unavailable", 503);
-  const { profile } = await ensureProfile(db, req);
+  const auth = await requireProfile(db, req);
+  if (!auth.profile) return auth.response;
+  const profile = auth.profile;
   const row = await getOwnedTripRow(db, id, profile.id);
   if (!row) return jsonFail("trip_not_found", 404);
   const post = await getPost(db, row.id, postId);
@@ -29,7 +32,9 @@ export async function PATCH(req: Request, ctx: Ctx) {
   const { id, postId } = await ctx.params;
   const db = await getD1();
   if (!db) return jsonFail("db_unavailable", 503);
-  const { profile } = await ensureProfile(db, req);
+  const auth = await requireProfile(db, req);
+  if (!auth.profile) return auth.response;
+  const profile = auth.profile;
   const row = await getOwnedTripRow(db, id, profile.id);
   if (!row) return jsonFail("trip_not_found", 404);
   const before = await getPost(db, row.id, postId);
@@ -39,6 +44,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
   if (!parsed.ok) return jsonFail(parsed.error, 400);
   const out = await updatePost(db, row.id, postId, parsed.value);
   if (!out.ok) return jsonFail(out.error, 404);
+  if (out.post.status === "published") await markTripPublished(db, row.id, { isAdmin: profile.isAdmin });
   // coverUrl 이 바뀌었으면 예전 R2 커버 객체를 정리(실패해도 응답은 성공)
   if (parsed.value.coverUrl !== undefined && parsed.value.coverUrl !== before.coverUrl) {
     const oldKey = coverKeyFromUrl(before.coverUrl);
@@ -52,7 +58,9 @@ export async function DELETE(req: Request, ctx: Ctx) {
   const { id, postId } = await ctx.params;
   const db = await getD1();
   if (!db) return jsonFail("db_unavailable", 503);
-  const { profile } = await ensureProfile(db, req);
+  const auth = await requireProfile(db, req);
+  if (!auth.profile) return auth.response;
+  const profile = auth.profile;
   const row = await getOwnedTripRow(db, id, profile.id);
   if (!row) return jsonFail("trip_not_found", 404);
   const before = await getPost(db, row.id, postId);

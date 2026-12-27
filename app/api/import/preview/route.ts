@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { ImportError, parsePlannerInput } from "@/lib/importer";
+import { getD1 } from "@/lib/db";
+import { requireProfile } from "@/lib/server/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -9,6 +11,11 @@ export const dynamic = "force-dynamic";
  * 반환은 정규화된 TripState 와 리포트(건수·경고·민감정보 마스킹 위치)뿐이다.
  */
 export async function POST(req: Request) {
+  const db = await getD1();
+  if (db) {
+    const auth = await requireProfile(db, req);
+    if (!auth.profile) return auth.response;
+  }
   let body: { text?: string; html?: string; json?: string };
   try {
     body = (await req.json()) as { text?: string; html?: string; json?: string };

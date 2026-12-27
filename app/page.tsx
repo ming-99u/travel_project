@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 const QUICK_ACTIONS = [
-  { href: "/app", label: "새 여행 만들기", hint: "로그인 없이 바로 시작" },
+  { href: "/app", label: "새 여행 만들기", hint: "로그인하고 바로 시작" },
   { href: DEMO_APP_PATH, label: "샘플 플래너 열기", hint: "멜버른 7박 8일 그대로 복제" },
   { href: "#shared", label: "공유한 여행 둘러보기", hint: "카드로 보는 공개 여행기" },
   { href: "#import", label: "계획 불러오기", hint: "파일·JSON 가져오기" },
@@ -87,6 +87,7 @@ export default function HomePage() {
             <a href={DEMO_APP_PATH}>샘플 플래너</a>
             <a href="#import">불러오기</a>
           </nav>
+          <a href="/login?next=/app" className="home-nav-login">로그인</a>
           <a href="/app" className="home-cta">내 여행 시작하기</a>
         </div>
       </header>
@@ -111,7 +112,7 @@ export default function HomePage() {
               <a href="/app" className="home-btn-primary">내 여행 설계 시작하기</a>
               <a href="#shared" className="home-btn-quiet">공유한 여행 보기</a>
             </div>
-            <p className="home-hero-note">로그인 없이 바로 시작 · 개인정보를 뺀 공유 링크</p>
+            <p className="home-hero-note">관리자 공개 여행은 로그인 없이 보기 · 내 여행은 로그인하고 설계</p>
           </div>
 
           <figure className="home-hero-visual">

@@ -1,5 +1,6 @@
 import { getD1 } from "@/lib/db";
-import { ensureProfile, getOwnedTripRow, getPost, updatePost } from "@/lib/server/store";
+import { requireProfile } from "@/lib/server/auth";
+import {getOwnedTripRow, getPost, updatePost} from "@/lib/server/store";
 import { getMediaBucket, deleteMediaObjectBestEffort } from "@/lib/server/r2";
 import { jsonFail, jsonOk } from "@/lib/server/route-helpers";
 import { buildMediaUrl, coverKeyFromUrl, makeCoverKey, sniffImageMime, MAX_COVER_UPLOAD_BYTES } from "@/lib/media";
@@ -25,7 +26,9 @@ export async function POST(req: Request, ctx: Ctx) {
   const { id, postId } = await ctx.params;
   const db = await getD1();
   if (!db) return jsonFail("db_unavailable", 503);
-  const { profile } = await ensureProfile(db, req);
+  const auth = await requireProfile(db, req);
+  if (!auth.profile) return auth.response;
+  const profile = auth.profile;
   const row = await getOwnedTripRow(db, id, profile.id);
   if (!row) return jsonFail("trip_not_found", 404);
   const post = await getPost(db, row.id, postId);
@@ -83,7 +86,9 @@ export async function DELETE(req: Request, ctx: Ctx) {
   const { id, postId } = await ctx.params;
   const db = await getD1();
   if (!db) return jsonFail("db_unavailable", 503);
-  const { profile } = await ensureProfile(db, req);
+  const auth = await requireProfile(db, req);
+  if (!auth.profile) return auth.response;
+  const profile = auth.profile;
   const row = await getOwnedTripRow(db, id, profile.id);
   if (!row) return jsonFail("trip_not_found", 404);
   const post = await getPost(db, row.id, postId);

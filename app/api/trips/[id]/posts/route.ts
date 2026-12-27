@@ -1,5 +1,6 @@
 import { getD1 } from "@/lib/db";
-import { createPost, ensureProfile, getOwnedTripRow, listPosts } from "@/lib/server/store";
+import { requireProfile } from "@/lib/server/auth";
+import {createPost, getOwnedTripRow, markTripPublished, listPosts} from "@/lib/server/store";
 import { normalizePostFields, type PostInput } from "@/lib/posts";
 import { jsonFail, jsonOk, readJson } from "@/lib/server/route-helpers";
 
@@ -14,7 +15,9 @@ export async function GET(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
   const db = await getD1();
   if (!db) return jsonFail("db_unavailable", 503);
-  const { profile } = await ensureProfile(db, req);
+  const auth = await requireProfile(db, req);
+  if (!auth.profile) return auth.response;
+  const profile = auth.profile;
   const row = await getOwnedTripRow(db, id, profile.id);
   if (!row) return jsonFail("trip_not_found", 404);
   const posts = await listPosts(db, row.id);
@@ -26,7 +29,9 @@ export async function POST(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
   const db = await getD1();
   if (!db) return jsonFail("db_unavailable", 503);
-  const { profile } = await ensureProfile(db, req);
+  const auth = await requireProfile(db, req);
+  if (!auth.profile) return auth.response;
+  const profile = auth.profile;
   const row = await getOwnedTripRow(db, id, profile.id);
   if (!row) return jsonFail("trip_not_found", 404);
   const body = (await readJson<PostInput>(req)) ?? {};
@@ -44,5 +49,6 @@ export async function POST(req: Request, ctx: Ctx) {
     status: v.status ?? "draft",
     affiliateDisclosure: v.affiliateDisclosure ?? false,
   });
+  if (post.status === "published") await markTripPublished(db, row.id, { isAdmin: profile.isAdmin });
   return jsonOk({ post }, { status: 201 });
 }

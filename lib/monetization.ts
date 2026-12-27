@@ -111,3 +111,53 @@ export function operatorAffiliateLinksForTrip(
   if (!opts.isOperatorTrip) return [];
   return operatorAffiliateLinks(city);
 }
+
+// ── 관리자 공개 여행의 예약 항목별 제휴 링크 ──────────────────────────────────
+// 실제 예약한 항목(숙소·투어·티켓·렌터카·항공)마다 세시간전 제휴 링크를 하나씩 붙인다.
+// 링크 값은 환경변수로만 받는다(관리자 계정으로 세시간전 Studio에서 생성해 넣음).
+// 코드·샘플 데이터에는 예약번호·실명·결제 정보를 넣지 않는다 — 일반 라벨만 둔다.
+
+export interface AdminAffiliateItem {
+  key: string;
+  category: AffiliateCategory;
+  label: string;
+  envName: string;
+  linkKind: "product" | "search";
+}
+
+export const ADMIN_AFFILIATE_ITEMS: AdminAffiliateItem[] = [
+  { key: "melbourne-stay", category: "hotel", label: "멜버른 숙소 예약하기", envName: "NEXT_PUBLIC_AFFILIATE_ITEM_MELBOURNE_STAY_URL", linkKind: "product" },
+  { key: "port-campbell-stay", category: "hotel", label: "포트 캠벨 숙소 예약하기", envName: "NEXT_PUBLIC_AFFILIATE_ITEM_PORT_CAMPBELL_STAY_URL", linkKind: "product" },
+  { key: "phillip-island-tour", category: "tour", label: "필립 아일랜드 투어 예약하기", envName: "NEXT_PUBLIC_AFFILIATE_ITEM_PHILLIP_ISLAND_TOUR_URL", linkKind: "product" },
+  { key: "puffing-billy-ticket", category: "ticket", label: "퍼핑 빌리 기차표 예약하기", envName: "NEXT_PUBLIC_AFFILIATE_ITEM_PUFFING_BILLY_URL", linkKind: "product" },
+  { key: "rental-car", category: "car", label: "렌터카 검색해서 예약하기", envName: "NEXT_PUBLIC_AFFILIATE_ITEM_RENTAL_CAR_URL", linkKind: "search" },
+  { key: "flight", category: "flight", label: "항공권 검색하기", envName: "NEXT_PUBLIC_AFFILIATE_ITEM_FLIGHT_URL", linkKind: "search" },
+];
+
+/** 관리자 공개 여행에만 붙는 항목별 제휴 링크. env 미설정 항목은 만들지 않는다. */
+export function adminTripAffiliateLinks(opts: { isOperatorTrip?: boolean } = {}): OperatorAffiliateLink[] {
+  if (!opts.isOperatorTrip) return [];
+  const out: OperatorAffiliateLink[] = [];
+  for (const item of ADMIN_AFFILIATE_ITEMS) {
+    const url = fillAffiliateTemplate(env(item.envName), "");
+    if (!url) continue;
+    out.push({ id: `admin-item-${item.key}`, partner: "partner", label: item.label, url, isActive: true });
+  }
+  return out;
+}
+
+/** 같은 URL·라벨 중복 제거 (항목 링크 → 여행 상태 링크 → 카테고리 검색 링크 순으로 우선) */
+export function mergeAffiliateLinks<T extends { label: string; url: string }>(...groups: T[][]): T[] {
+  const seen = new Set<string>();
+  const out: T[] = [];
+  for (const group of groups) {
+    for (const link of group) {
+      const key = `${link.url}|${link.label}`;
+      if (seen.has(key) || seen.has(link.url)) continue;
+      seen.add(key);
+      seen.add(link.url);
+      out.push(link);
+    }
+  }
+  return out;
+}
