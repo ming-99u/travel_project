@@ -62,6 +62,18 @@ export default async function LoginPage({
       <a href="/" className="mt-4 flex min-h-11 items-center justify-center text-sm font-bold underline">
         로그인 없이 공개 여행 보기
       </a>
+
+      <p className="mt-6 text-center text-xs leading-5" style={{ color: "var(--muted)" }}>
+        로그인하면{" "}
+        <a href="/terms" className="font-bold underline">
+          이용약관
+        </a>
+        과{" "}
+        <a href="/privacy" className="font-bold underline">
+          개인정보처리방침
+        </a>
+        에 동의한 것으로 봅니다.
+      </p>
     </main>
   );
 }

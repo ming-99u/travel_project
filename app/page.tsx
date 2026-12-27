@@ -258,6 +258,10 @@ export default function HomePage() {
         <div className="home-shell home-footer-inner">
           <p><strong>트립모아</strong> · 여행 전용 플랫폼</p>
           <p>계획·공유·지출·예약·여행 블로그 — 사진·예약번호는 공개 페이지에 들어가지 않아요.</p>
+          <nav className="flex flex-wrap gap-x-5 gap-y-2 font-bold" aria-label="정책 문서">
+            <a href="/privacy" className="underline">개인정보처리방침</a>
+            <a href="/terms" className="underline">이용약관</a>
+          </nav>
         </div>
       </footer>
 
