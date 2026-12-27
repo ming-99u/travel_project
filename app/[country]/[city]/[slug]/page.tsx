@@ -12,6 +12,7 @@ import { buildHub } from "@/lib/public/build";
 import { buildInfographicModel } from "@/lib/infographic/model";
 import { PRESETS, TEMPLATES, type TemplateKey } from "@/lib/infographic/templates";
 import { monthDay, shortDate, weekdayKo } from "@/lib/format";
+import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_PATH } from "@/lib/og";
 
 interface Params {
   country: string;
@@ -42,6 +43,13 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       title: hub.heading,
       description: hub.tagline,
       url: path,
+      images: [DEFAULT_OG_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: hub.heading,
+      description: hub.tagline,
+      images: [DEFAULT_OG_IMAGE_PATH],
     },
   };
 }

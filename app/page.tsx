@@ -54,13 +54,19 @@ export default function HomePage() {
   const sharedPanel = (
     <>
       <div className="home-panel-head">
-        <h1>공유한 여행</h1>
+        <h2>공유한 여행</h2>
         <p>공개된 여행을 카드로 둘러보세요. 로그인 없이 볼 수 있어요.</p>
       </div>
       <article className="home-trip-card">
-        <div className="home-trip-visual home-trip-visual-compact" aria-hidden="true">
-          <span className="home-trip-visual-route">{routeCities.join(" → ")}</span>
-          <span className="home-trip-visual-meta">{nights}박 {days.length}일 · 숙소 {stays.length}곳</span>
+        <div className="home-trip-visual home-trip-visual-cover">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/og-default.png"
+            alt={`${trip.trip.title} 동선 지도 — ${routeCities.join(" → ")}`}
+            width={1200}
+            height={630}
+            loading="lazy"
+          />
         </div>
         <div className="home-trip-body">
           <div className="home-trip-tags">
@@ -155,7 +161,7 @@ export default function HomePage() {
   const myPanel = (
     <>
       <div className="home-panel-head">
-        <h1>내 여행</h1>
+        <h2>내 여행</h2>
         <p>로그인하면 내 여행 만들기·편집, 지출·예약 관리, 여행기 작성을 이어갈 수 있어요.</p>
       </div>
       <div className="home-my-actions">
@@ -184,9 +190,9 @@ export default function HomePage() {
         <div className="home-shell home-footer-inner">
           <p><strong>트래블모아</strong> · 여행 전용 플랫폼</p>
           <p>계획·공유·지출·예약·여행기 — 사진·예약번호는 공개 페이지에 들어가지 않아요.</p>
-          <nav className="flex flex-wrap gap-x-5 gap-y-2 font-bold" aria-label="정책 문서">
-            <a href="/privacy" className="underline">개인정보처리방침</a>
-            <a href="/terms" className="underline">이용약관</a>
+          <nav className="flex flex-wrap gap-x-5 gap-y-0 font-bold" aria-label="정책 문서">
+            <a href="/privacy" className="inline-flex min-h-11 items-center underline">개인정보처리방침</a>
+            <a href="/terms" className="inline-flex min-h-11 items-center underline">이용약관</a>
           </nav>
         </div>
       </footer>

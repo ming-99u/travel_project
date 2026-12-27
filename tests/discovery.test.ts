@@ -2,11 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
+  GENERIC_USIM_LINK,
+  MELBOURNE_STAY_LINK,
+  POPULAR_CITY_FLIGHT_LINKS,
   POPULAR_CITY_STAY_LINKS,
   POPULAR_DESTINATIONS,
   STAY_ENTRIES,
   TOUR_ENTRIES,
   discoveryLinks,
+  normalizeDestination,
   type DiscoveryTemplate,
 } from "../lib/discovery";
 
@@ -42,7 +46,7 @@ test("일반 탐색: 목적지 입력·인기 목적지·카테고리·준비 �
   assert.match(panel, /AffiliateBadge/);
 });
 
-test("인기 도시 숙소 전체 검색은 세시간전 제휴 링크, 키워드 카테고리는 준비 중", () => {
+test("인기 도시: 숙소 전체 검색·유형 카드(같은 도시 숙소 검색으로 안내)·항공권·유심이 연결된다", () => {
   assert.deepEqual(POPULAR_CITY_STAY_LINKS, {
     "오사카": "https://3ha.in/r/1187836",
     "도쿄": "https://3ha.in/r/1187844",
@@ -55,25 +59,65 @@ test("인기 도시 숙소 전체 검색은 세시간전 제휴 링크, 키워�
     "런던": "https://3ha.in/r/1187866",
     "뉴욕": "https://3ha.in/r/1187870",
   });
+  assert.deepEqual(Object.keys(POPULAR_CITY_FLIGHT_LINKS).sort(), [...POPULAR_DESTINATIONS].sort());
+  for (const url of Object.values(POPULAR_CITY_FLIGHT_LINKS)) assert.match(url, /^https:\/\/3ha\.in\/r\/\d+$/);
+
   for (const dest of POPULAR_DESTINATIONS) {
     const stay = discoveryLinks(dest, STAY_ENTRIES, templates);
     assert.equal(stay[0].link?.url, POPULAR_CITY_STAY_LINKS[dest], `${dest} 숙소 전체`);
-    assert.ok(stay.slice(1).every((r) => r.link === null), `${dest} 키워드 카테고리 준비 중`);
-    assert.ok(discoveryLinks(dest, TOUR_ENTRIES, templates).every((r) => r.link === null), `${dest} 투어 준비 중`);
+    // 유형별 카테고리: 호텔 검색으로 속이지 않고 같은 도시 숙소 전체 검색으로 보낸다
+    for (const r of stay.slice(1)) {
+      assert.equal(r.link?.url, POPULAR_CITY_STAY_LINKS[dest], `${dest} ${r.entry.title} → 도시 숙소 검색`);
+      assert.match(r.link!.label, /숙소 전체 검색/);
+      assert.doesNotMatch(r.link!.label, new RegExp(`${r.entry.keyword} 검색`));
+      assert.ok(r.note && r.note.includes("숙소 유형"), `${dest} ${r.entry.title} 안내 문구`);
+    }
+
+    const tour = discoveryLinks(dest, TOUR_ENTRIES, templates);
+    const byKey = Object.fromEntries(tour.map((r) => [r.entry.key, r]));
+    assert.equal(byKey.flight.link?.url, POPULAR_CITY_FLIGHT_LINKS[dest], `${dest} 항공권`);
+    assert.equal(byKey.usim.link?.url, GENERIC_USIM_LINK, `${dest} 유심`);
+    assert.equal(byKey.usim.link?.label, "유심·eSIM 보기 (유심사)", "유심은 도시명을 붙이지 않는다");
+    for (const key of ["tour", "ticket", "transport-pass", "car"]) {
+      assert.equal(byKey[key].link, null, `${dest} ${key} 준비 중`);
+    }
   }
 });
 
-test("링크 없는 도시는 멜버른·인기 도시 링크를 붙이지 않고 준비 중", () => {
-  for (const results of [discoveryLinks("교토", STAY_ENTRIES, templates), discoveryLinks("교토", TOUR_ENTRIES, templates)]) {
-    assert.ok(results.every((r) => r.link === null));
+test("도시 별칭·접미사 정규화: Osaka/오사카시/Tokyo 등이 같은 결과로 모인다", () => {
+  assert.equal(normalizeDestination("Osaka"), "오사카");
+  assert.equal(normalizeDestination("오사카시"), "오사카");
+  assert.equal(normalizeDestination("오사카부"), "오사카");
+  assert.equal(normalizeDestination("일본 오사카"), "오사카");
+  assert.equal(normalizeDestination("Osaka, Japan"), "오사카");
+  assert.equal(normalizeDestination("Tokyo"), "도쿄");
+  assert.equal(normalizeDestination("동경"), "도쿄");
+  assert.equal(normalizeDestination("New York City"), "뉴욕");
+  assert.equal(normalizeDestination("nyc"), "뉴욕");
+  assert.equal(normalizeDestination("Melbourne"), "멜버른");
+  assert.equal(normalizeDestination("Da Nang"), "다낭");
+  assert.equal(normalizeDestination("교토"), "교토");
+  assert.equal(normalizeDestination("  "), "");
+
+  for (const alias of ["Osaka", "오사카시", "OSAKA"]) {
+    assert.deepEqual(discoveryLinks(alias, STAY_ENTRIES, templates), discoveryLinks("오사카", STAY_ENTRIES, templates));
+    assert.deepEqual(discoveryLinks(alias, TOUR_ENTRIES, templates), discoveryLinks("오사카", TOUR_ENTRIES, templates));
   }
+  const osakaStay = discoveryLinks("Osaka", STAY_ENTRIES, templates);
+  assert.equal(osakaStay[0].link?.url, POPULAR_CITY_STAY_LINKS["오사카"]);
 });
 
-test("멜버른 입력 시에도 상품이 아닌 카테고리 검색 링크만", () => {
+test("링크 없는 도시는 숙소·투어 상품 링크 없이 준비 중 (공통 유심만)", () => {
+  for (const r of discoveryLinks("교토", STAY_ENTRIES, templates)) assert.equal(r.link, null);
+  const tour = discoveryLinks("교토", TOUR_ENTRIES, templates);
+  const linked = tour.filter((r) => r.link);
+  assert.deepEqual(linked.map((r) => r.entry.key), ["usim"]);
+  assert.equal(linked[0].link?.url, GENERIC_USIM_LINK);
+});
+
+test("멜버른 입력 시 상품이 아닌 카테고리 검색 링크만", () => {
   const stay = discoveryLinks("멜버른", STAY_ENTRIES, templates);
-  const ready = stay.filter((r) => r.link);
-  assert.equal(ready.length, 1);
-  assert.equal(ready[0].entry.key, "stay-all");
+  assert.ok(stay.every((r) => r.link?.url === MELBOURNE_STAY_LINK));
   const tour = discoveryLinks("멜버른", TOUR_ENTRIES, templates);
   assert.ok(tour.filter((r) => r.link).every((r) => !/필립|퍼핑/.test(r.link!.label)));
   assert.equal(tour.find((r) => r.entry.key === "transport-pass")!.link, null);

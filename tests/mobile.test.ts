@@ -11,7 +11,8 @@ const page = read("../app/page.tsx");
 test("모바일: 가로 넘침 가드와 유동 그리드 (360/390/412/430/540)", () => {
   assert.match(css, /html \{[^}]*overflow-x: clip;/s);
   assert.match(css, /body \{[^}]*overflow-x: clip;/s);
-  assert.match(css, /\.home-layout \{ grid-template-columns: minmax\(0, 1fr\); \}/);
+  assert.match(css, /@media \(max-width: 959px\) \{\s*\.home-layout \{ grid-template-columns: minmax\(0, 1fr\); \}\s*\}/);
+  assert.doesNotMatch(css, /\n\.home-layout \{ grid-template-columns: minmax\(0, 1fr\); \}/, "1열 규칙이 무조건 덮으면 데스크톱 2열 LNB가 깨진다");
   assert.match(css, /\.home-panels, \.home-panel,/);
   assert.match(css, /\.home-shell \{ padding-inline: 1rem; \}/);
 });

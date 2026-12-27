@@ -7,6 +7,7 @@ import { DEMO_CITY, DEMO_COUNTRY, DEMO_TRIP_SLUG, getDemoTrip } from "@/lib/data
 import { buildDay, buildHub } from "@/lib/public/build";
 import { shortDate, weekdayKo } from "@/lib/format";
 import { MELBOURNE_DAY_NARRATIVES } from "@/lib/data/day-narratives";
+import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_PATH } from "@/lib/og";
 
 interface Params {
   country: string;
@@ -31,11 +32,13 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const day = Number.isInteger(no) ? buildDay(state, no) : null;
   if (!day) return { title: "여행기를 찾지 못했어요" };
   const path = `${day.basePath}/day/${day.seriesNo}`;
+  const dayDesc = `${day.heading} — ${day.summary || day.intro}`.slice(0, 155);
   return {
     title: `${day.heading} (${day.date} ${day.weekday}) | ${day.seriesTitle}`,
-    description: `${day.heading} — ${day.summary || day.intro}`.slice(0, 155),
+    description: dayDesc,
     alternates: { canonical: path },
-    openGraph: { type: "article", title: `${day.heading}`, description: day.summary || day.intro, url: path },
+    openGraph: { type: "article", title: `${day.heading}`, description: day.summary || day.intro, url: path, images: [DEFAULT_OG_IMAGE] },
+    twitter: { card: "summary_large_image", title: day.heading, description: dayDesc, images: [DEFAULT_OG_IMAGE_PATH] },
   };
 }
 
@@ -128,7 +131,9 @@ export default async function DayPage({ params }: { params: Promise<Params> }) {
         ) : null}
 
         <h2>오늘의 일정</h2>
+        {/* 고지 문구는 제목 아래 배지(AffiliateBadge) 한 번만 — 여기서는 중복 표시하지 않는다 */}
         <AffiliateInline
+          showDisclosure={false}
           links={adminDayAffiliateLinks(
             { no: day.seriesNo, title: day.title, summary: day.summary, routeText: day.routeText, stay: day.stayLabel },
             { isOperatorTrip: true },
