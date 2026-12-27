@@ -104,7 +104,7 @@ export default function DaysTab({ state, update }: TabProps) {
                   <button
                     type="button"
                     className="text-xs text-red-700 underline"
-                    onClick={() => update((d) => { d.days[di].items.splice(ii, 1); })}
+                    onClick={() => { if (window.confirm("이 일정을 삭제할까요?")) update((d) => { d.days[di].items.splice(ii, 1); }); }}
                   >
                     삭제
                   </button>
@@ -169,7 +169,7 @@ export default function DaysTab({ state, update }: TabProps) {
                   <input type="checkbox" checked={t.isPublic} onChange={(e) => update((d) => { d.days[di].tips[ti].isPublic = e.target.checked; })} />
                   공개 글에 포함
                 </label>
-                <button type="button" className="ml-auto text-xs text-red-700 underline" onClick={() => update((d) => { d.days[di].tips.splice(ti, 1); })}>
+                <button type="button" className="ml-auto text-xs text-red-700 underline" onClick={() => { if (window.confirm("이 팁을 삭제할까요?")) update((d) => { d.days[di].tips.splice(ti, 1); }); }}>
                   삭제
                 </button>
               </div>

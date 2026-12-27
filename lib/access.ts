@@ -18,7 +18,7 @@ export const GUEST: Actor = { role: "guest" };
 
 /** 로그인 없이 볼 수 있는 경로인가 (공개 표면) */
 export function isPublicPath(pathname: string): boolean {
-  if (pathname === "/" || pathname === "/login") return true;
+  if (pathname === "/" || pathname === "/login" || pathname === "/sample") return true; // 샘플 읽기 전용 미리보기
   if (pathname === "/privacy" || pathname === "/terms") return true; // 정책 문서는 로그인 없이 공개
   if (pathname.startsWith("/blog")) return true; // 공개된 여행 블로그
   if (pathname.startsWith("/s/")) return true; // 공유 링크 열람

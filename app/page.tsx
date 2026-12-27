@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import InfographicSvg from "@/components/InfographicSvg";
 import AdSlot from "@/components/AdSlot";
 import Importer from "@/components/Importer";
-import { DEMO_APP_PATH, DEMO_HUB_PATH, getDemoTrip } from "@/lib/data/trip";
+import { DEMO_HUB_PATH, getDemoTrip } from "@/lib/data/trip";
 import { buildInfographicModel } from "@/lib/infographic/model";
 import { longDate, tripNights } from "@/lib/format";
 
 export const metadata: Metadata = {
-  title: "트래블모아 — 여행 전용 플랫폼 · 계획부터 동선지도·여행 블로그까지",
+  title: "트래블모아 — 여행 전용 플랫폼 · 계획부터 동선지도·여행기까지",
   description:
-    "여행 전용 플랫폼 트래블모아. 한눈에 설계하는 여행 계획과 공유, 지출·예약 관리, 동선 한 장 인포그래픽, 그리고 계획이 그대로 이어지는 날짜별 여행 블로그까지.",
+    "여행 전용 플랫폼 트래블모아. 한눈에 설계하는 여행 계획과 공유, 지출·예약 관리, 동선 한 장 인포그래픽, 그리고 계획이 그대로 이어지는 날짜별 여행기까지.",
   alternates: { canonical: "/" },
 };
 
@@ -18,22 +18,22 @@ const BENTO = [
     size: "lg",
     title: "동선 한 장",
     text: "도시·동선·이동시간·항공까지, 계획이 한 장 이미지로 자동 생성돼요.",
-    href: `${DEMO_APP_PATH}?tab=map`,
-    cta: "로그인하고 인포그래픽 만들기",
+    href: "/sample",
+    cta: "샘플 동선 한 장 보기",
   },
   {
     size: "sm",
     title: "지도에서 검색해 일정 추가",
     text: "장소를 검색해 일정에 넣고, 후기·맛집 참고자료를 바로 열어봐요.",
-    href: DEMO_APP_PATH,
-    cta: "로그인하고 플래너에서 해보기",
+    href: "/sample",
+    cta: "샘플 일정 둘러보기",
   },
   {
     size: "sm",
-    title: "계획이 이어지는 여행 블로그",
+    title: "계획이 이어지는 여행기",
     text: "날짜별 여행기를 쓰고 공개해요. 계획이 그대로 기록이 돼요.",
     href: "/blog",
-    cta: "여행 블로그 열기",
+    cta: "여행기 열기",
   },
 ] as const;
 
@@ -56,8 +56,8 @@ export default function HomePage() {
           </a>
           <nav className="home-nav" aria-label="주요 메뉴">
             <a href="#shared">공유한 여행</a>
-            <a href="/blog">여행 블로그</a>
-            <a href={DEMO_APP_PATH}>샘플 플래너</a>
+            <a href="/blog">여행기</a>
+            <a href="/sample">샘플 미리보기</a>
           </nav>
           <a href="/login?next=/app" className="home-nav-login">로그인</a>
           <a href="/app" className="home-cta">내 여행 시작하기</a>
@@ -78,7 +78,7 @@ export default function HomePage() {
             </h1>
             <p className="home-lead">
               지도에서 일정을 채우면 동선 한 장이 자동으로 만들어져요.
-              지출·예약부터 여행 블로그까지 한곳에서요.
+              지출·예약부터 여행기까지 한곳에서요.
             </p>
             <div className="home-hero-actions">
               <a href="/app" className="home-btn-primary">내 여행 설계 시작하기</a>
@@ -91,7 +91,7 @@ export default function HomePage() {
             <InfographicSvg model={ogModel} idPrefix="landing" ariaLabel="멜버른 7박 8일 동선 한 장 미리보기" />
             <figcaption>
               <span>계획에서 자동 생성된 동선 한 장</span>
-              <a href={`${DEMO_APP_PATH}?tab=map`}>로그인하고 만들어보기 →</a>
+              <a href="/sample">샘플 미리보기 →</a>
             </figcaption>
           </figure>
         </section>
@@ -107,8 +107,9 @@ export default function HomePage() {
           </div>
 
           <article className="home-trip-card">
-            <div className="home-trip-visual" aria-hidden="true">
-              <InfographicSvg model={ogModel} idPrefix="card" ariaLabel="" />
+            <div className="home-trip-visual home-trip-visual-compact" aria-hidden="true">
+              <span className="home-trip-visual-route">{routeCities.join(" → ")}</span>
+              <span className="home-trip-visual-meta">{nights}박 {days.length}일 · 숙소 {trip.stays.length}곳</span>
             </div>
             <div className="home-trip-body">
               <div className="home-trip-tags">
@@ -143,7 +144,7 @@ export default function HomePage() {
               <p className="home-trip-note">비식별 샘플 여행이에요. 실제 예약번호·실명은 들어 있지 않아요.</p>
               <div className="home-trip-actions">
                 <a href={DEMO_HUB_PATH} className="home-btn-primary">여행기 열기</a>
-                <a href={DEMO_APP_PATH} className="home-btn-quiet">로그인하고 복제하기</a>
+                <a href="/sample" className="home-btn-quiet">미리보기</a>
               </div>
             </div>
           </article>
@@ -197,7 +198,7 @@ export default function HomePage() {
       <footer className="home-footer">
         <div className="home-shell home-footer-inner">
           <p><strong>트래블모아</strong> · 여행 전용 플랫폼</p>
-          <p>계획·공유·지출·예약·여행 블로그 — 사진·예약번호는 공개 페이지에 들어가지 않아요.</p>
+          <p>계획·공유·지출·예약·여행기 — 사진·예약번호는 공개 페이지에 들어가지 않아요.</p>
           <nav className="flex flex-wrap gap-x-5 gap-y-2 font-bold" aria-label="정책 문서">
             <a href="/privacy" className="underline">개인정보처리방침</a>
             <a href="/terms" className="underline">이용약관</a>

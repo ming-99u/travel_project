@@ -61,7 +61,7 @@ export default async function DayPage({ params }: { params: Promise<Params> }) {
       description: day.summary,
       isPartOf: {
         "@type": "Blog",
-        name: `${day.seriesTitle} 시리즈`,
+        name: `${day.seriesTitle} 여행기`,
         url: `${site}${day.basePath}`,
       },
       mainEntityOfPage: canonical,
@@ -161,17 +161,17 @@ export default async function DayPage({ params }: { params: Promise<Params> }) {
       </nav>
 
       <div className="mt-4 flex flex-wrap gap-2">
-        <a href={day.hubHref} className="btn-primary">#0 전체 계획 · 동선지도로</a>
+        <a href={day.hubHref} className="btn-primary">전체 계획 · 동선지도로</a>
         <a href="/" className="btn-ghost">트래블모아 홈</a>
       </div>
 
       {/* 시리즈 목차 */}
       <details className="card mt-6 p-4" open>
-        <summary className="cursor-pointer text-sm font-extrabold">{day.seriesTitle} 시리즈 목차</summary>
+        <summary className="cursor-pointer text-sm font-extrabold">{day.seriesTitle} 여행기 목차</summary>
         <ol className="mt-2 divide-y divide-[var(--line)] text-sm">
           <li className="py-2">
             <a href={day.hubHref} className="hover:underline">
-              <span className="mr-1.5 rounded-full bg-[var(--ink)] px-2 py-0.5 text-xs font-bold text-white">#0</span>
+              <span className="mr-1.5 rounded-full bg-[var(--ink)] px-2 py-0.5 text-xs font-bold text-white">전체</span>
               전체 계획 · 동선 요약
             </a>
           </li>
@@ -187,7 +187,7 @@ export default async function DayPage({ params }: { params: Promise<Params> }) {
           ))}
         </ol>
         <p className="mt-2 text-xs" style={{ color: "var(--muted)" }}>
-          동선지도 인포그래픽은 <a href={day.hubHref} className="underline underline-offset-2">#0 전체 계획</a>에서 볼 수 있어요.
+          동선지도 인포그래픽은 <a href={day.hubHref} className="underline underline-offset-2">전체 계획</a>에서 볼 수 있어요.
         </p>
       </details>
 

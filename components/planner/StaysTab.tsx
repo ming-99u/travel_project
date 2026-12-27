@@ -52,7 +52,7 @@ export default function StaysTab({ state, update }: TabProps) {
                   />
                   공개 표에 포함
                 </label>
-                <button type="button" className="text-xs text-red-700 underline" onClick={() => update((d) => { d.stays.splice(i, 1); })}>
+                <button type="button" className="text-xs text-red-700 underline" onClick={() => { if (window.confirm("이 숙소를 삭제할까요?")) update((d) => { d.stays.splice(i, 1); }); }}>
                   삭제
                 </button>
               </div>

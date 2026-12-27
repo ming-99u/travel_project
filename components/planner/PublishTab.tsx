@@ -162,7 +162,7 @@ export default function PublishTab({ state, update }: TabProps) {
                 <input type="checkbox" checked={a.isActive} onChange={(e) => update((d) => { d.affiliates[i].isActive = e.target.checked; })} />
                 사용
               </label>
-              <button type="button" className="text-xs text-red-700 underline" onClick={() => update((d) => { d.affiliates.splice(i, 1); })}>삭제</button>
+              <button type="button" className="text-xs text-red-700 underline" onClick={() => { if (window.confirm("이 제휴 링크를 삭제할까요?")) update((d) => { d.affiliates.splice(i, 1); }); }}>삭제</button>
             </li>
           ))}
         </ul>
