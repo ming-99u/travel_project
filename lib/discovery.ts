@@ -25,6 +25,24 @@ export const POPULAR_DESTINATIONS = [
   "뉴욕",
 ] as const;
 
+/**
+ * 인기 도시 숙소 전체 검색 제휴 링크 (세시간전 아고다).
+ * 도시별 고정 검색 링크라 "숙소 전체 검색"에만 쓰고, 호텔·리조트 같은
+ * 키워드 카테고리에는 붙이지 않는다 (다른 검색으로 오인 방지).
+ */
+export const POPULAR_CITY_STAY_LINKS: Record<string, string> = {
+  "오사카": "https://3ha.in/r/1187836",
+  "도쿄": "https://3ha.in/r/1187844",
+  "후쿠오카": "https://3ha.in/r/1187848",
+  "타이베이": "https://3ha.in/r/1187856",
+  "방콕": "https://3ha.in/r/1187857",
+  "다낭": "https://3ha.in/r/1187861",
+  "발리": "https://3ha.in/r/1187863",
+  "파리": "https://3ha.in/r/1187864",
+  "런던": "https://3ha.in/r/1187866",
+  "뉴욕": "https://3ha.in/r/1187870",
+};
+
 export interface DiscoveryEntry {
   key: string;
   /** 화면에 보이는 카테고리 이름 */
@@ -96,6 +114,8 @@ export function discoveryLinks(
     let url: string | null = null;
     if (tpl.template && (hasPlaceholder || !entry.keyword)) {
       url = fillAffiliateTemplate(tpl.template, query);
+    } else if (!tpl.template && entry.category === "hotel" && !entry.keyword && POPULAR_CITY_STAY_LINKS[name]) {
+      url = POPULAR_CITY_STAY_LINKS[name];
     } else if (!tpl.template && name === "멜버른" && !entry.keyword) {
       url = fillAffiliateTemplate(tpl.melbourneDefaultUrl, name);
     }
