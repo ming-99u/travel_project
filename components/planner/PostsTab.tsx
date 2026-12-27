@@ -323,7 +323,7 @@ export default function PostsTab({ tripId, tripSlug, dayCount, onCountChange }: 
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.coverUrl} alt="" className="h-9 w-12 shrink-0 rounded-md object-cover" loading="lazy" data-testid="post-list-cover" />
                 ) : null}
-                <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${p.status === "published" ? "bg-emerald-100 text-emerald-900" : "bg-[var(--paper)]"}`}>{POST_STATUS_LABEL[p.status]}</span>
+                <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${p.status === "published" ? "bg-emerald-100 text-emerald-900" : "bg-[var(--paper)]"}`}>{POST_STATUS_LABEL[p.status]}</span>
                 <b>{p.title}</b>
                 <span className="text-xs" style={{ color: "var(--muted)" }}>
                   {p.dayNo ? `${p.dayNo}일차 · ` : ""}

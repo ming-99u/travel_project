@@ -29,3 +29,10 @@ test("홈 CSS: 모바일 스냅 카드와 고정 하단 CTA, 터치 타깃", () 
   assert.match(css, /min-height: 52px/);
   assert.match(css, /prefers-reduced-motion/);
 });
+
+test("UI 폴리시: 홈 CTA 절제와 플래너 모바일 하단 탭", () => {
+  assert.doesNotMatch(page, /home-quick-item/);
+  assert.doesNotMatch(page, /home-mobile-cta-sub/);
+  assert.match(css, /\.planner-bottom-nav \{/);
+  assert.match(css, /\.btn-primary \{[^}]*min-height: 44px/s);
+});

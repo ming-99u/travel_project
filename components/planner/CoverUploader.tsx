@@ -173,7 +173,7 @@ export default function CoverUploader({ savedUrl, picked, savedRemoved, disabled
             />
             <div className="min-w-0 grow text-xs">
               <p className="font-bold">커버 이미지</p>
-              <p className="mt-0.5 text-[11px]" style={{ color: "var(--muted)" }}>
+              <p className="mt-0.5 text-xs" style={{ color: "var(--muted)" }}>
                 {picked
                   ? `${picked.width}×${picked.height} · ${Math.max(1, Math.round(picked.blob.size / 1024))}KB WebP · 저장을 누르면 함께 올라가요`
                   : "공개 글 맨 위와 공유 미리보기에 이 이미지가 보여요"}
@@ -216,7 +216,7 @@ export default function CoverUploader({ savedUrl, picked, savedRemoved, disabled
         data-testid="post-cover-input"
       />
       {error ? (
-        <p className="mt-1 text-[11px] text-red-700" role="alert" data-testid="post-cover-error">
+        <p className="mt-1 text-xs text-red-700" role="alert" data-testid="post-cover-error">
           {error}
         </p>
       ) : null}

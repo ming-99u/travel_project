@@ -89,11 +89,11 @@ export default function ShareTab({ tripId, share, onChange, tripSlug }: Props) {
 
         {share.token ? (
           <div className="mt-3 rounded-xl bg-[var(--paper)] px-3 py-2 text-sm">
-            <p className="text-[11px] font-bold" style={{ color: "var(--muted)" }}>공유 주소 (공유를 꺼도 주소는 그대로 다시 쓸 수 있어요)</p>
+            <p className="text-xs font-bold" style={{ color: "var(--muted)" }}>공유 주소 (공유를 꺼도 주소는 그대로 다시 쓸 수 있어요)</p>
             <div className="mt-1 flex flex-wrap items-center gap-2">
               <code className="break-all text-xs" data-testid="share-url">{url}</code>
               {!share.enabled ? (
-                <button type="button" className="btn-ghost px-2.5 py-1 text-xs" onClick={() => void copy(url, "공유 링크를 복사했어요")}>링크 복사</button>
+                <button type="button" className="btn-ghost px-3.5 text-[13px]" onClick={() => void copy(url, "공유 링크를 복사했어요")}>링크 복사</button>
               ) : null}
             </div>
           </div>
