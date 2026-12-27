@@ -3,12 +3,11 @@ import InfographicSvg from "@/components/InfographicSvg";
 import AdSlot from "@/components/AdSlot";
 import Importer from "@/components/Importer";
 import HomeTabs from "@/components/HomeTabs";
-import ReferenceLinks from "@/components/ReferenceLinks";
-import { AffiliateInline } from "@/components/AffiliateSlot";
+import DiscoveryPanel from "@/components/DiscoveryPanel";
 import { DEMO_HUB_PATH, getDemoTrip } from "@/lib/data/trip";
 import { buildInfographicModel } from "@/lib/infographic/model";
 import { dateRange, tripNights } from "@/lib/format";
-import { adminStayAffiliateLinks, adminTripAffiliateLinks, operatorAffiliateLinks } from "@/lib/monetization";
+import { affiliateSearchTemplates } from "@/lib/monetization";
 
 export const metadata: Metadata = {
   title: "트래블모아 — 여행 전용 플랫폼 · 계획부터 동선지도·여행기까지",
@@ -149,67 +148,9 @@ export default function HomePage() {
     </>
   );
 
-  const stayPanel = (
-    <>
-      <div className="home-panel-head">
-        <h1>숙소 알아보기</h1>
-        <p>관리자 공개 여행의 숙소와, 지역별 숙소 검색을 한곳에서 비교해 보세요.</p>
-      </div>
-      <div className="home-stay-grid">
-        {stays.map((stay) => (
-          <article key={stay.id} className="home-stay-card">
-            <p className="home-stay-area">{stay.area} · {stay.nights}박</p>
-            <h2>{stay.namePublic}</h2>
-            <p className="home-stay-period">{stay.period}</p>
-            {stay.publicNote ? <p className="home-stay-note">{stay.publicNote}</p> : null}
-            {stay.features.length > 0 ? (
-              <ul className="home-stay-features">
-                {stay.features.map((f) => <li key={f}>{f}</li>)}
-              </ul>
-            ) : null}
-            <AffiliateInline
-              links={adminStayAffiliateLinks(stay.area, { isOperatorTrip: true })}
-              label={`${stay.area} 숙소 예약하기`}
-            />
-            <ReferenceLinks place={`${stay.area} 숙소`} context="호주" />
-          </article>
-        ))}
-      </div>
-      <p className="home-trip-note">가격·재고는 예약 사이트에서 확인하세요. 여기에는 가짜 가격을 표시하지 않아요.</p>
-    </>
-  );
-
-
-  const tourLinks = adminTripAffiliateLinks({ isOperatorTrip: true }).filter((l) =>
-    ["admin-item-phillip-island-tour", "admin-item-puffing-billy-ticket"].includes(l.id),
-  );
-  const tourSearchLinks = operatorAffiliateLinks("멜버른").filter((l) =>
-    ["operator-tour", "operator-ticket", "operator-usim", "operator-car", "operator-flight"].includes(l.id),
-  );
-  const tourPanel = (
-    <>
-      <div className="home-panel-head">
-        <h1>투어상품 알아보기</h1>
-        <p>마이리얼트립 같은 투어·액티비티 상품을 검색해서 비교해 보세요. 지금은 멜버른 기준이에요.</p>
-      </div>
-      <div className="home-stay-grid">
-        <article className="home-stay-card">
-          <p className="home-stay-area">멜버른 · 인기 상품</p>
-          <h2>관리자 여행에서 예약한 투어·티켓</h2>
-          <p className="home-stay-note">필립 아일랜드 투어와 퍼핑 빌리 기차표처럼, 실제 일정에 넣은 상품이에요.</p>
-          <AffiliateInline links={tourLinks} label="멜버른 투어상품 예약하기" />
-          <ReferenceLinks place="멜버른 투어" context="호주" />
-        </article>
-        <article className="home-stay-card">
-          <p className="home-stay-area">멜버른 · 검색해서 찾기</p>
-          <h2>투어·티켓·유심·렌터카 검색</h2>
-          <p className="home-stay-note">카테고리별로 검색 페이지에서 날짜와 조건을 골라 비교하세요.</p>
-          <AffiliateInline links={tourSearchLinks} label="멜버른 투어상품 검색하기" />
-        </article>
-      </div>
-      <p className="home-trip-note">가격·재고는 예약 사이트에서 확인하세요. 여기에는 가짜 가격을 표시하지 않아요.</p>
-    </>
-  );
+  const discoveryTemplates = affiliateSearchTemplates();
+  const stayPanel = <DiscoveryPanel kind="stay" templates={discoveryTemplates} />;
+  const tourPanel = <DiscoveryPanel kind="tour" templates={discoveryTemplates} />;
 
   const myPanel = (
     <>

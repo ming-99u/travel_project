@@ -43,14 +43,18 @@ interface SlotProps {
 export function AffiliateInline({
   links,
   label = "이 일정 예약하기",
+  showDisclosure = true,
 }: {
   links: SlotProps["links"];
   label?: string;
+  /** 그룹 전체 고지를 따로 표시하는 화면에서는 끈다 (고지 자체를 없애는 용도가 아님) */
+  showDisclosure?: boolean;
 }) {
   const items = toRenderableAffiliates(links);
   if (items.length === 0) return null;
   return (
     <div className="relative z-10 mt-2" aria-label={label}>
+      {showDisclosure ? (
       <p className="affiliate-disclosure flex flex-wrap items-center gap-1.5 text-xs leading-relaxed" style={{ color: "var(--muted)" }} role="note">
         <span
           className="inline-flex shrink-0 items-center rounded-full px-1.5 py-px text-[11px] font-extrabold text-white"
@@ -62,6 +66,7 @@ export function AffiliateInline({
           {AFFILIATE_BADGE_TITLE} {AFFILIATE_BADGE_BODY}
         </span>
       </p>
+      ) : null}
       <ul className="affiliate-chips affiliate-chip-grid mt-2 grid list-none grid-cols-2 gap-1.5 pl-0">
         {items.map((a) => (
           <li key={a.id} className="min-w-0 max-w-full">

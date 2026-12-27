@@ -82,6 +82,25 @@ export function fillAffiliateTemplate(template: string, city: string): string | 
  * 환경변수가 우선하고, 없으면 멜버른일 때만 기본 링크를 쓴다(다른 도시에 멜버른 링크를 붙이지 않음).
  * 반환값은 기존 AffiliateSlot 입력 형식과 같아 고지·rel 규칙을 그대로 탄다.
  */
+/**
+ * 일반 탐색(숙소·투어 탭)용 카테고리 템플릿.
+ * 환경변수 템플릿과 멜버른 기본 링크를 분리해서 넘긴다 —
+ * 멜버른 기본 링크가 다른 도시 검색으로 둔갑하지 않게 하기 위함.
+ */
+export function affiliateSearchTemplates(): {
+  category: AffiliateCategory;
+  partner: string;
+  template: string;
+  melbourneDefaultUrl: string;
+}[] {
+  return AFFILIATE_CATEGORIES.map((cat) => ({
+    category: cat.key,
+    partner: cat.partner,
+    template: env(cat.envName),
+    melbourneDefaultUrl: cat.melbourneDefaultUrl,
+  }));
+}
+
 export function operatorAffiliateLinks(city: string): OperatorAffiliateLink[] {
   const name = city.trim();
   if (!name) return [];

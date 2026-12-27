@@ -27,10 +27,11 @@ test("홈 탭: 공유한 여행/여행 계획하기/숙소 알아보기/투어�
   assert.match(page, /<HomeTabs/);
 });
 
-test("홈: 광고 슬롯 유지, 제휴는 숙소 탭에서 관리자 여행 링크+고지 컴포넌트로만", () => {
+test("홈: 광고 슬롯 유지, 숙소·투어 탭은 일반 탐색 패널 (특정 여행 상품 없음)", () => {
   assert.match(page, /<AdSlot slot="home"/);
-  assert.match(page, /adminStayAffiliateLinks\(stay\.area, \{ isOperatorTrip: true \}\)/);
-  assert.match(page, /<AffiliateInline/);
+  assert.match(page, /<DiscoveryPanel kind="stay"/);
+  assert.match(page, /<DiscoveryPanel kind="tour"/);
+  assert.doesNotMatch(page, /adminStayAffiliateLinks|adminTripAffiliateLinks/);
   assert.doesNotMatch(page, /3ha\.in/);
 });
 

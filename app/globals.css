@@ -995,3 +995,22 @@ img, svg, video, canvas { max-width: 100%; }
 @media (max-width: 359px) {
   .affiliate-chip-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* 숙소·투어 일반 탐색: 목적지 입력 + 인기 목적지 칩 + 카테고리 카드 */
+.home-discovery-search { margin-bottom: 1rem; min-width: 0; }
+.home-discovery-input {
+  width: 100%; max-width: 100%; min-height: 52px; box-sizing: border-box;
+  padding: 0.75rem 1rem; border: 1px solid var(--home-border); border-radius: 0.875rem;
+  background: var(--home-surface); color: var(--home-ink); font-size: 16px; font-weight: 600;
+}
+.home-discovery-input:focus-visible { outline: 2px solid var(--home-accent-ink); outline-offset: 2px; }
+.home-discovery-chips { margin-top: 0.625rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.home-discovery-chip {
+  min-height: 44px; padding: 0.5rem 0.875rem; border-radius: 999px;
+  border: 1px solid var(--home-border); background: var(--home-surface);
+  color: var(--home-ink); font-size: 0.9375rem; font-weight: 700; cursor: pointer;
+}
+.home-discovery-chip[aria-pressed="true"] { background: var(--home-ink); color: #fff; border-color: var(--home-ink); }
+.home-discovery-soon { margin-top: 0.75rem; font-size: 0.875rem; font-weight: 600; color: var(--home-muted); }
+.home-discovery-reference { margin-top: 1.25rem; min-width: 0; }
+.home-discovery-reference-title { margin-bottom: 0.5rem; font-size: 0.875rem; font-weight: 800; color: var(--home-muted); }
