@@ -134,7 +134,7 @@ export default async function DayPage({ params }: { params: Promise<Params> }) {
             { isOperatorTrip: true },
           )}
         />
-        <ol className="ml-1.5 mt-3 space-y-0 border-l-2 border-[var(--line)] pl-5">
+        <ol className="day-timeline ml-1.5 mt-3 list-none space-y-0 border-l-2 border-[var(--line)] pl-5">
           {day.items.map((it, i) => (
             <li key={`${it.time}-${i}`} className="relative pb-4">
               <span className="absolute -left-[27px] top-1.5 h-3 w-3 rounded-full border-2 border-white bg-[var(--teal)]" aria-hidden />
