@@ -160,12 +160,12 @@ export default function PrepTab({ state, update, secrets, setSecrets }: Props) {
                           })
                         }
                       />
-                      <button type="button" className="shrink-0 px-1.5 text-xs hover:text-red-700" style={{ color: "var(--muted)" }} aria-label="링크 삭제" onClick={() => update((d) => { d.sources.splice(i, 1); })}>
+                      <button type="button" className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center text-sm hover:text-red-700" style={{ color: "var(--muted)" }} aria-label="링크 삭제" onClick={() => update((d) => { d.sources.splice(i, 1); })}>
                         ✕
                       </button>
                     </div>
                     <input
-                      className="input mt-1.5 text-xs"
+                      className="input mt-1.5 text-sm"
                       value={s.url}
                       placeholder="https://…"
                       spellCheck={false}

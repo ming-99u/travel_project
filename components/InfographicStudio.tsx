@@ -130,34 +130,34 @@ export default function InfographicStudio({ state, update }: Props) {
 
           <h3 className="label mt-4">옵션</h3>
           <div className="mt-2 space-y-2 text-sm">
-            <label className="flex items-start gap-2">
-              <input type="checkbox" checked={options.mergeSameCity} onChange={(e) => setOpt("mergeSameCity", e.target.checked)} />
+            <label className="flex min-h-11 items-center gap-2">
+              <input type="checkbox" className="h-5 w-5 shrink-0" checked={options.mergeSameCity} onChange={(e) => setOpt("mergeSameCity", e.target.checked)} />
               <span>
                 같은 도시 연속 숙박 합치기
                 <small className="block text-xs" style={{ color: "var(--muted)" }}>멜버른 2박 + 1박 → 멜버른 3박</small>
               </span>
             </label>
-            <label className="flex items-center gap-2">
-              <input type="checkbox" checked={options.showPhotos} onChange={(e) => setOpt("showPhotos", e.target.checked)} />
+            <label className="flex min-h-11 items-center gap-2">
+              <input type="checkbox" className="h-5 w-5 shrink-0" checked={options.showPhotos} onChange={(e) => setOpt("showPhotos", e.target.checked)} />
               <span>구간 썸네일</span>
             </label>
-            <label className="flex items-center gap-2">
-              <input type="checkbox" checked={options.showFlightCards} onChange={(e) => setOpt("showFlightCards", e.target.checked)} />
+            <label className="flex min-h-11 items-center gap-2">
+              <input type="checkbox" className="h-5 w-5 shrink-0" checked={options.showFlightCards} onChange={(e) => setOpt("showFlightCards", e.target.checked)} />
               <span>하단 항공 카드</span>
             </label>
-            <label className="flex items-center gap-2">
-              <input type="checkbox" checked={options.showPartyBar} onChange={(e) => setOpt("showPartyBar", e.target.checked)} />
+            <label className="flex min-h-11 items-center gap-2">
+              <input type="checkbox" className="h-5 w-5 shrink-0" checked={options.showPartyBar} onChange={(e) => setOpt("showPartyBar", e.target.checked)} />
               <span>함께하는 기간 바</span>
             </label>
-            <label className="flex items-start gap-2">
-              <input type="checkbox" checked={options.watermark} onChange={(e) => setOpt("watermark", e.target.checked)} />
+            <label className="flex min-h-11 items-center gap-2">
+              <input type="checkbox" className="h-5 w-5 shrink-0" checked={options.watermark} onChange={(e) => setOpt("watermark", e.target.checked)} />
               <span>
                 핸들 워터마크
                 <small className="block text-xs" style={{ color: "var(--muted)" }}>공유 카드 하단에 @{state.trip.handle}</small>
               </span>
             </label>
-            <label className="flex items-start gap-2">
-              <input type="checkbox" checked={options.includeAmounts} onChange={(e) => setOpt("includeAmounts", e.target.checked)} />
+            <label className="flex min-h-11 items-center gap-2">
+              <input type="checkbox" className="h-5 w-5 shrink-0" checked={options.includeAmounts} onChange={(e) => setOpt("includeAmounts", e.target.checked)} />
               <span>
                 결제금액 표시 (기본 꺼짐)
                 <small className="block text-xs" style={{ color: "var(--muted)" }}>켜면 항공 1인 금액만 표시 · 지출·예산 금액은 절대 들어가지 않아요</small>
@@ -200,17 +200,17 @@ export default function InfographicStudio({ state, update }: Props) {
               <div className="mt-2 grid gap-2">
                 {state.segments.map((s, i) => (
                   <div key={s.id} className="grid gap-2 rounded-xl border border-[var(--line)] p-3 md:grid-cols-[1.2fr_0.8fr_0.5fr_0.7fr_1.2fr_0.5fr]">
-                    <input className="input" value={s.title} placeholder="제목" onChange={(e) => update((d) => { d.segments[i].title = e.target.value; })} />
-                    <input className="input" value={s.region} placeholder="지역 라벨" onChange={(e) => update((d) => { d.segments[i].region = e.target.value; })} />
-                    <input className="input" value={s.nights} type="number" min={0} placeholder="박" onChange={(e) => update((d) => { d.segments[i].nights = Number(e.target.value) || 0; })} />
-                    <input className="input" value={s.daysLabel} placeholder="1~3일차" onChange={(e) => update((d) => { d.segments[i].daysLabel = e.target.value; })} />
-                    <input className="input" value={s.audience} placeholder="부부" onChange={(e) => update((d) => { d.segments[i].audience = e.target.value; })} />
+                    <input className="input" value={s.title} placeholder="제목" aria-label="제목" onChange={(e) => update((d) => { d.segments[i].title = e.target.value; })} />
+                    <input className="input" value={s.region} placeholder="지역 라벨" aria-label="지역 라벨" onChange={(e) => update((d) => { d.segments[i].region = e.target.value; })} />
+                    <input className="input" value={s.nights} type="number" min={0} placeholder="박" aria-label="박" onChange={(e) => update((d) => { d.segments[i].nights = Number(e.target.value) || 0; })} />
+                    <input className="input" value={s.daysLabel} placeholder="1~3일차" aria-label="1~3일차" onChange={(e) => update((d) => { d.segments[i].daysLabel = e.target.value; })} />
+                    <input className="input" value={s.audience} placeholder="부부" aria-label="부부" onChange={(e) => update((d) => { d.segments[i].audience = e.target.value; })} />
                     <input className="input" type="color" value={s.color} title="색" onChange={(e) => update((d) => { d.segments[i].color = e.target.value; })} />
                     <ReferenceLinks place={s.title} context={s.region} showTitle={false} className="md:col-span-6" />
                   </div>
                 ))}
                 <p className="text-xs" style={{ color: "var(--muted)" }}>
-                  핀이 지도에 찍히려면 좌표가 필요해요. 좌표는 구간마다 lib/data/demo-trip.json 의 segments.lat/lng 또는 D1 trip_segments.lat_manual 에 있어요.
+                  구간 제목을 바꾸면 동선 카드에 바로 반영돼요.
                 </p>
               </div>
             </div>
@@ -225,10 +225,10 @@ export default function InfographicStudio({ state, update }: Props) {
                         <option key={m} value={m}>{MODE_LABEL[m]}</option>
                       ))}
                     </select>
-                    <input className="input" value={t.durationLabel} placeholder="약 3시간" onChange={(e) => update((d) => { d.transfers[i].durationLabel = e.target.value; })} />
-                    <input className="input" value={t.distanceKm ?? ""} placeholder="거리(km)" inputMode="numeric" onChange={(e) => update((d) => { d.transfers[i].distanceKm = numOrNull(e.target.value); })} />
+                    <input className="input" value={t.durationLabel} placeholder="약 3시간" aria-label="약 3시간" onChange={(e) => update((d) => { d.transfers[i].durationLabel = e.target.value; })} />
+                    <input className="input" value={t.distanceKm ?? ""} placeholder="거리(km)" aria-label="거리(km)" inputMode="numeric" onChange={(e) => update((d) => { d.transfers[i].distanceKm = numOrNull(e.target.value); })} />
                     <span className="self-center text-xs" style={{ color: "var(--muted)" }}>{t.from}→{t.to}</span>
-                    <input className="input" value={t.note} placeholder="메모" onChange={(e) => update((d) => { d.transfers[i].note = e.target.value; })} />
+                    <input className="input" value={t.note} placeholder="메모" aria-label="메모" onChange={(e) => update((d) => { d.transfers[i].note = e.target.value; })} />
                   </div>
                 ))}
               </div>
@@ -239,12 +239,12 @@ export default function InfographicStudio({ state, update }: Props) {
               <div className="mt-2 grid gap-2">
                 {state.flights.map((f, i) => (
                   <div key={f.id} className="grid gap-2 rounded-xl border border-[var(--line)] p-3 md:grid-cols-3">
-                    <input className="input" value={f.label} placeholder="부부 가는 편" onChange={(e) => update((d) => { d.flights[i].label = e.target.value; })} />
-                    <input className="input" value={f.airline} placeholder="항공사" onChange={(e) => update((d) => { d.flights[i].airline = e.target.value; })} />
-                    <input className="input" value={f.flightNo} placeholder="KE409" onChange={(e) => update((d) => { d.flights[i].flightNo = e.target.value; })} />
-                    <input className="input" value={f.dep} placeholder="인천 2/19(금) 08:00" onChange={(e) => update((d) => { d.flights[i].dep = e.target.value; })} />
-                    <input className="input" value={f.arr} placeholder="멜버른 2/19(금) 20:30" onChange={(e) => update((d) => { d.flights[i].arr = e.target.value; })} />
-                    <input className="input" value={f.transfer} placeholder="환승·구간 메모" onChange={(e) => update((d) => { d.flights[i].transfer = e.target.value; })} />
+                    <input className="input" value={f.label} placeholder="부부 가는 편" aria-label="부부 가는 편" onChange={(e) => update((d) => { d.flights[i].label = e.target.value; })} />
+                    <input className="input" value={f.airline} placeholder="항공사" aria-label="항공사" onChange={(e) => update((d) => { d.flights[i].airline = e.target.value; })} />
+                    <input className="input" value={f.flightNo} placeholder="KE409" aria-label="KE409" onChange={(e) => update((d) => { d.flights[i].flightNo = e.target.value; })} />
+                    <input className="input" value={f.dep} placeholder="인천 2/19(금) 08:00" aria-label="인천 2/19(금) 08:00" onChange={(e) => update((d) => { d.flights[i].dep = e.target.value; })} />
+                    <input className="input" value={f.arr} placeholder="멜버른 2/19(금) 20:30" aria-label="멜버른 2/19(금) 20:30" onChange={(e) => update((d) => { d.flights[i].arr = e.target.value; })} />
+                    <input className="input" value={f.transfer} placeholder="환승·구간 메모" aria-label="환승·구간 메모" onChange={(e) => update((d) => { d.flights[i].transfer = e.target.value; })} />
                   </div>
                 ))}
               </div>

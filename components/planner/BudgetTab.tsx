@@ -10,6 +10,7 @@ export default function BudgetTab({ state, update }: TabProps) {
   const initialCurrency = Object.keys(state.fx).find((c) => c !== "KRW") || "KRW";
   const [form, setForm] = useState({ name: "", amount: "", currency: initialCurrency, categoryId: state.budget[0]?.id ?? "", payer: "본인", spentOn: "", dayId: "", paid: true });
   const [newCat, setNewCat] = useState("");
+  const [formErr, setFormErr] = useState("");
   const [newFxCur, setNewFxCur] = useState("EUR");
   const [newFxRate, setNewFxRate] = useState("");
   const rate = state.fx.AUD ?? 900;
@@ -112,7 +113,7 @@ export default function BudgetTab({ state, update }: TabProps) {
                 setNewCat("");
               }}
             >
-              <input className="input w-32 py-1 text-xs" placeholder="새 카테고리" value={newCat} onChange={(e) => setNewCat(e.target.value)} aria-label="새 카테고리 이름" />
+              <input className="input w-32 py-1 text-sm" placeholder="새 카테고리" value={newCat} onChange={(e) => setNewCat(e.target.value)} aria-label="새 카테고리 이름" />
               <button type="submit" className="btn-ghost px-3.5 text-[13px]">+ 추가</button>
             </form>
           </div>
@@ -140,7 +141,7 @@ export default function BudgetTab({ state, update }: TabProps) {
                       {formatKrw(spent)} <span className="font-normal" style={{ color: "var(--muted)" }}>/ {formatManwon(g.planKrw)}</span>
                     </span>
                     {state.budget.length > 1 ? (
-                      <button type="button" className="text-xs text-red-700 underline" onClick={() => update((d) => { d.budget.splice(i, 1); })} aria-label={`${g.name} 카테고리 삭제`}>
+                      <button type="button" className="inline-flex min-h-11 items-center px-2 text-sm text-red-700 underline" onClick={() => update((d) => { d.budget.splice(i, 1); })} aria-label={`${g.name} 카테고리 삭제`}>
                         삭제
                       </button>
                     ) : null}
@@ -148,7 +149,7 @@ export default function BudgetTab({ state, update }: TabProps) {
                   <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[var(--line)]">
                     <div className={`h-full rounded-full ${over ? "bg-red-600" : ""}`} style={{ width: `${w}%`, background: over ? undefined : g.color }} />
                   </div>
-                  <input className="input mt-1 text-xs" value={g.note} placeholder="메모" onChange={(e) => update((d) => { d.budget[i].note = e.target.value; })} />
+                  <input className="input mt-1 text-sm" value={g.note} aria-label="카테고리 메모" placeholder="메모" onChange={(e) => update((d) => { d.budget[i].note = e.target.value; })} />
                 </li>
               );
             })}
@@ -182,7 +183,8 @@ export default function BudgetTab({ state, update }: TabProps) {
             onSubmit={(e) => {
               e.preventDefault();
               const amount = Number(form.amount);
-              if (!form.name.trim() || !Number.isFinite(amount) || amount <= 0) return;
+              if (!form.name.trim() || !Number.isFinite(amount) || amount <= 0) { setFormErr("지출 이름과 0보다 큰 금액을 입력해 주세요."); return; }
+              setFormErr("");
               update((d) => {
                 // 환율을 아직 안 넣은 외화라면 기본 참고 환율을 자동으로 등록해 원화 환산이 1원이 되지 않게 한다
                 if (form.currency !== "KRW" && !d.fx[form.currency]) d.fx[form.currency] = DEFAULT_FX[form.currency] ?? 1000;
@@ -226,10 +228,11 @@ export default function BudgetTab({ state, update }: TabProps) {
                 <option key={d.id} value={d.id}>D{d.no} {d.date.slice(5)}</option>
               ))}
             </select>
-            <label className="col-span-2 flex items-center gap-2 text-xs">
-              <input type="checkbox" checked={form.paid} onChange={(e) => setForm({ ...form, paid: e.target.checked })} />
+            <label className="col-span-2 flex min-h-11 items-center gap-2 text-sm">
+              <input type="checkbox" className="h-5 w-5" checked={form.paid} onChange={(e) => setForm({ ...form, paid: e.target.checked })} />
               이미 결제했어요 (체크 해제하면 미결제로 기록)
             </label>
+            {formErr ? <p className="col-span-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{formErr}</p> : null}
             <button type="submit" className="btn-primary col-span-2">추가</button>
           </form>
 
@@ -244,7 +247,7 @@ export default function BudgetTab({ state, update }: TabProps) {
                       type="button"
                       onClick={() => update((d) => { d.expenses[i].paid = !paid; })}
                       aria-pressed={paid}
-                      className={`shrink-0 rounded-full border px-2 py-0.5 text-xs font-bold ${paid ? "border-emerald-300 bg-emerald-50 text-emerald-900" : "border-amber-300 bg-amber-50 text-amber-900"}`}
+                      className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-3 text-xs font-bold ${paid ? "border-emerald-300 bg-emerald-50 text-emerald-900" : "border-amber-300 bg-amber-50 text-amber-900"}`}
                       title="누르면 결제 여부를 바꿔요"
                     >
                       {paid ? "✓ 결제완료" : "○ 미결제"}
@@ -254,7 +257,7 @@ export default function BudgetTab({ state, update }: TabProps) {
                       {e.currency === "KRW" ? formatKrw(e.amount) : formatMoney(e.amount, e.currency)}
                       {e.currency !== "KRW" ? <span style={{ color: "var(--muted)" }}> ≈ {formatKrw(expenseKrw(e.amount, e.currency, state.fx))}</span> : null}
                     </span>
-                    <button type="button" className="ml-auto text-xs text-red-700 underline" onClick={() => update((d) => { d.expenses.splice(i, 1); })}>삭제</button>
+                    <button type="button" className="ml-auto inline-flex min-h-11 items-center px-2 text-sm text-red-700 underline" onClick={() => update((d) => { d.expenses.splice(i, 1); })}>삭제</button>
                   </div>
                   <div className="text-xs" style={{ color: "var(--muted)" }}>
                     {catName(e.categoryId)} · {e.payer}
@@ -318,7 +321,7 @@ export default function BudgetTab({ state, update }: TabProps) {
                   onChange={(e) => update((d) => { d.fx[cur] = Math.max(0.0001, Number(e.target.value) || 0.0001); })}
                 />
                 <span>원</span>
-                <button type="button" className="ml-auto text-xs text-red-700 underline" onClick={() => update((d) => { delete d.fx[cur]; })}>빼기</button>
+                <button type="button" className="ml-auto inline-flex min-h-11 items-center px-2 text-sm text-red-700 underline" onClick={() => update((d) => { delete d.fx[cur]; })}>빼기</button>
               </li>
             ))}
             {Object.keys(state.fx).length === 0 ? <li className="text-xs" style={{ color: "var(--muted)" }}>등록된 외화가 없어요. 아래에서 추가하세요.</li> : null}

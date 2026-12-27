@@ -31,7 +31,7 @@ export default async function LoginPage({
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-5 py-10">
-      <a href="/" className="text-sm font-bold" style={{ color: "var(--muted)" }}>
+      <a href="/" className="inline-flex min-h-11 items-center text-sm font-bold" style={{ color: "var(--muted)" }}>
         ← 트래블모아 홈
       </a>
       <h1 className="mt-6 font-serif text-3xl font-extrabold tracking-tight">로그인하고 내 여행을 설계하세요</h1>

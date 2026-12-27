@@ -19,14 +19,14 @@ const BENTO = [
     title: "동선 한 장",
     text: "도시·동선·이동시간·항공까지, 계획이 한 장 이미지로 자동 생성돼요.",
     href: `${DEMO_APP_PATH}?tab=map`,
-    cta: "인포그래픽 만들기",
+    cta: "로그인하고 인포그래픽 만들기",
   },
   {
     size: "sm",
     title: "지도에서 검색해 일정 추가",
     text: "장소를 검색해 일정에 넣고, 후기·맛집 참고자료를 바로 열어봐요.",
     href: DEMO_APP_PATH,
-    cta: "플래너에서 해보기",
+    cta: "로그인하고 플래너에서 해보기",
   },
   {
     size: "sm",
@@ -91,7 +91,7 @@ export default function HomePage() {
             <InfographicSvg model={ogModel} idPrefix="landing" ariaLabel="멜버른 7박 8일 동선 한 장 미리보기" />
             <figcaption>
               <span>계획에서 자동 생성된 동선 한 장</span>
-              <a href={`${DEMO_APP_PATH}?tab=map`}>직접 만들어보기 →</a>
+              <a href={`${DEMO_APP_PATH}?tab=map`}>로그인하고 만들어보기 →</a>
             </figcaption>
           </figure>
         </section>
@@ -143,7 +143,7 @@ export default function HomePage() {
               <p className="home-trip-note">비식별 샘플 여행이에요. 실제 예약번호·실명은 들어 있지 않아요.</p>
               <div className="home-trip-actions">
                 <a href={DEMO_HUB_PATH} className="home-btn-primary">여행기 열기</a>
-                <a href={DEMO_APP_PATH} className="home-btn-quiet">플래너로 복제하기</a>
+                <a href={DEMO_APP_PATH} className="home-btn-quiet">로그인하고 복제하기</a>
               </div>
             </div>
           </article>

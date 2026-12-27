@@ -145,7 +145,7 @@ export default function MyTrips() {
         <a href="/" className="font-serif text-xl font-extrabold tracking-tight">
           트래블모아 <span className="text-xs font-normal" style={{ color: "var(--muted)" }}>내 여행</span>
         </a>
-        <a href="/" className="btn-ghost text-sm">← 홈</a>
+        <span className="flex items-center gap-2"><a href="/" className="btn-ghost text-sm">← 홈</a><form method="post" action="/api/auth/logout"><button type="submit" className="btn-ghost text-sm">로그아웃</button></form></span>
       </header>
 
       <section className="mt-4 grid gap-4 lg:grid-cols-[1.1fr_1fr]">
@@ -193,7 +193,7 @@ export default function MyTrips() {
             <button type="button" className="btn-ghost text-xs" disabled={busy} onClick={() => void startDemo()} data-testid="start-demo">
               샘플 “멜버른 7박 8일” 복사해서 시작
             </button>
-            <span>· 무료 · 로그인 없이 바로</span>
+            <span>· 무료</span>
           </div>
         </div>
 
@@ -201,7 +201,7 @@ export default function MyTrips() {
         <div className="card p-4 md:p-5">
           <h2 className="font-serif text-xl font-extrabold">내 프로필 (선택)</h2>
           <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>
-            로그인 없이 이 브라우저에 내 여행이 자동으로 저장돼요. 핸들·이메일은 내가 알아보기 쉽게 적어 두는 메모예요. 어디에도 공개되지 않아요.
+            핸들·이메일은 내가 알아보기 쉽게 적어 두는 메모예요. 어디에도 공개되지 않아요.
           </p>
           {profile ? (
             <form className="mt-3 grid gap-2 sm:grid-cols-2" onSubmit={saveProfile}>
@@ -219,7 +219,7 @@ export default function MyTrips() {
               </label>
               <div className="flex items-center gap-2 sm:col-span-2">
                 <button type="submit" className="btn-ghost text-sm" disabled={busy}>프로필 저장</button>
-                <span className="text-xs" style={{ color: "var(--muted)" }}>지금 쓰는 브라우저에만 저장돼요</span>
+                <span className="text-xs" style={{ color: "var(--muted)" }}>계정에 저장돼요</span>
               </div>
             </form>
           ) : (
@@ -267,7 +267,7 @@ export default function MyTrips() {
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     <a href={`/app/trips/${t.id}`} className="btn-primary px-3 py-1.5 text-xs">플래너 열기</a>
                     <a href={`/app/trips/${t.id}?tab=share`} className="btn-ghost px-3 py-1.5 text-xs">{t.shareEnabled ? "공유 중" : "공유"}</a>
-                    <button type="button" className="ml-auto text-xs text-red-700 underline" disabled={busy} onClick={() => void removeTrip(t)}>삭제</button>
+                    <button type="button" className="ml-auto inline-flex min-h-11 items-center px-2 text-sm text-red-700 underline" disabled={busy} onClick={() => void removeTrip(t)}>삭제</button>
                   </div>
                 </article>
               );
