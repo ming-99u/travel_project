@@ -101,7 +101,7 @@ export interface GeoProvider {
 export const NOMINATIM_ENDPOINT = "https://nominatim.openstreetmap.org";
 export const PHOTON_ENDPOINT = "https://photon.komoot.io/api/";
 export const OPEN_METEO_ENDPOINT = "https://geocoding-api.open-meteo.com/v1/search";
-export const GEO_USER_AGENT = "TripMoa/3.0 (+https://travel.mmiinngg.com)";
+export const GEO_USER_AGENT = "TravelMoa/3.0 (+https://travel.mmiinngg.com)";
 export const UPSTREAM_TIMEOUT_MS = 5500;
 
 const HANGUL_RE = /[\u3131-\u318e\uac00-\ud7a3]/;

@@ -3,7 +3,7 @@ import LegalPage, { LEGAL_CONTACT_EMAIL } from "@/components/LegalPage";
 
 export const metadata: Metadata = {
   title: "이용약관",
-  description: "트립모아 서비스 이용 조건, 계정, 이용자 콘텐츠, 광고·제휴 링크 고지와 책임 범위를 안내합니다.",
+  description: "트래블모아 서비스 이용 조건, 계정, 이용자 콘텐츠, 광고·제휴 링크 고지와 책임 범위를 안내합니다.",
   alternates: { canonical: "/terms" },
 };
 
@@ -11,12 +11,12 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="이용약관"
-      intro="이 약관은 트립모아(travel.mmiinngg.com) 서비스 이용에 관한 기본 조건을 정합니다. 서비스를 이용하면 이 약관에 동의한 것으로 봅니다."
+      intro="이 약관은 트래블모아(travel.mmiinngg.com) 서비스 이용에 관한 기본 조건을 정합니다. 서비스를 이용하면 이 약관에 동의한 것으로 봅니다."
     >
       <section>
         <h2>1. 서비스 내용</h2>
         <p>
-          트립모아는 여행 계획·일정 설계와 공유, 지출·예약 관리, 동선 인포그래픽, 날짜별 여행 블로그 작성
+          트래블모아는 여행 계획·일정 설계와 공유, 지출·예약 관리, 동선 인포그래픽, 날짜별 여행 블로그 작성
           기능을 제공하는 여행 전용 플랫폼입니다. 관리자가 공개한 여행과 공유받은 여행은 로그인 없이 볼 수
           있고, 내 여행 만들기·편집과 블로그 작성은 로그인 후 이용할 수 있습니다.
         </p>

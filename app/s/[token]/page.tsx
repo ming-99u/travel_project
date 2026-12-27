@@ -10,7 +10,7 @@ import { formatKrw, longDate, shortDate, tripNights, weekdayKo } from "@/lib/for
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "공유된 여행 계획 | 트립모아",
+  title: "공유된 여행 계획 | 트래블모아",
   robots: { index: false, follow: false, nocache: true },
 };
 
@@ -51,7 +51,7 @@ export default async function SharedTripPage({ params }: { params: Promise<{ tok
   return (
     <main className="mx-auto max-w-5xl px-4 pb-20 pt-5 md:px-6" data-testid="shared-trip">
       <header className="flex flex-wrap items-center justify-between gap-2 text-xs" style={{ color: "var(--muted)" }}>
-        <a href="/" className="font-serif text-lg font-extrabold tracking-tight" style={{ color: "var(--ink)" }}>트립모아</a>
+        <a href="/" className="font-serif text-lg font-extrabold tracking-tight" style={{ color: "var(--ink)" }}>트래블모아</a>
         <span>공유된 여행 계획 · 읽기 전용</span>
       </header>
 
@@ -247,7 +247,7 @@ export default async function SharedTripPage({ params }: { params: Promise<{ tok
 
       <footer className="mt-10 border-t border-[var(--line)] pt-4 text-xs" style={{ color: "var(--muted)" }}>
         <p>이 페이지는 공유 링크로만 볼 수 있고 검색에 노출되지 않아요. 예약번호·연락처·개인 메모·지출 내역은 자동으로 빠졌어요.</p>
-        <p className="mt-1"><a href="/" className="underline">트립모아에서 내 여행 설계하기 →</a></p>
+        <p className="mt-1"><a href="/" className="underline">트래블모아에서 내 여행 설계하기 →</a></p>
       </footer>
     </main>
   );

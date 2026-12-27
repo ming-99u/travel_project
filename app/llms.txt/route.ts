@@ -9,7 +9,7 @@ export function GET() {
   const state = getDemoTrip();
   const hub = buildHub(state);
   const lines = [
-    "# 트립모아 (travel_project)",
+    "# 트래블모아 (travel_project)",
     "",
     "> 여행 계획을 동선지도 인포그래픽과 날짜별 여행기 시리즈로 발행하는 개인 여행 플래너.",
     "",

@@ -52,7 +52,7 @@ export default function LegalPage({
           이용약관
         </a>
         <a href="/" className="underline">
-          트립모아 홈
+          트래블모아 홈
         </a>
       </footer>
     </main>

@@ -143,7 +143,7 @@ export default function MyTrips() {
     <main className="mx-auto max-w-6xl px-4 pb-20 pt-5 md:px-6" data-testid="my-trips">
       <header className="flex flex-wrap items-center justify-between gap-2">
         <a href="/" className="font-serif text-xl font-extrabold tracking-tight">
-          트립모아 <span className="text-xs font-normal" style={{ color: "var(--muted)" }}>내 여행</span>
+          트래블모아 <span className="text-xs font-normal" style={{ color: "var(--muted)" }}>내 여행</span>
         </a>
         <a href="/" className="btn-ghost text-sm">← 홈</a>
       </header>

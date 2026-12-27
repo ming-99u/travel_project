@@ -162,7 +162,7 @@ export default async function DayPage({ params }: { params: Promise<Params> }) {
 
       <div className="mt-4 flex flex-wrap gap-2">
         <a href={day.hubHref} className="btn-primary">#0 전체 계획 · 동선지도로</a>
-        <a href="/" className="btn-ghost">트립모아 홈</a>
+        <a href="/" className="btn-ghost">트래블모아 홈</a>
       </div>
 
       {/* 시리즈 목차 */}

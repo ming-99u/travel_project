@@ -3,7 +3,7 @@ import LegalPage, { LEGAL_CONTACT_EMAIL } from "@/components/LegalPage";
 
 export const metadata: Metadata = {
   title: "개인정보처리방침",
-  description: "트립모아가 수집하는 개인정보 항목과 이용 목적, 보유 기간, 제3자 제공, 이용자 권리를 안내합니다.",
+  description: "트래블모아가 수집하는 개인정보 항목과 이용 목적, 보유 기간, 제3자 제공, 이용자 권리를 안내합니다.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -11,12 +11,12 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="개인정보처리방침"
-      intro="트립모아(travel.mmiinngg.com)는 이용자의 개인정보를 소중히 다루며, 아래와 같이 수집·이용·보관합니다."
+      intro="트래블모아(travel.mmiinngg.com)는 이용자의 개인정보를 소중히 다루며, 아래와 같이 수집·이용·보관합니다."
     >
       <section>
         <h2>1. 운영자 및 문의처</h2>
         <p>
-          이 서비스는 트립모아가 운영합니다. 개인정보와 관련한 문의, 열람·삭제 요청은{" "}
+          이 서비스는 트래블모아가 운영합니다. 개인정보와 관련한 문의, 열람·삭제 요청은{" "}
           <a href={`mailto:${LEGAL_CONTACT_EMAIL}`}>{LEGAL_CONTACT_EMAIL}</a> 으로 보내 주세요.
         </p>
       </section>

@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const desc = redactSensitive(post.excerpt || post.title).text.slice(0, 155);
   const cover = publicCoverUrl(post.coverUrl, SITE_URL);
   return {
-    title: `${title} | 트립모아`,
+    title: `${title} | 트래블모아`,
     description: desc,
     alternates: { canonical: `/blog/${tripSlug}/${postSlug}` },
     openGraph: {
@@ -169,7 +169,7 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
       ) : null}
 
       <footer className="mt-8 border-t border-[var(--line)] pt-4 text-xs" style={{ color: "var(--muted)" }}>
-        <p>이 글은 트립모아에서 여행 계획과 함께 작성·공개됐어요. 이메일·전화번호·예약번호 형태는 공개 시 자동으로 가려져요.</p>
+        <p>이 글은 트래블모아에서 여행 계획과 함께 작성·공개됐어요. 이메일·전화번호·예약번호 형태는 공개 시 자동으로 가려져요.</p>
       </footer>
     </main>
   );

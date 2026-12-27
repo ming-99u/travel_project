@@ -320,7 +320,7 @@ export default async function HubPage({ params }: { params: Promise<Params> }) {
         </p>
         <p className="mt-1">
           <a href={`/${hub.country.slug}/${hub.city.slug}`} className="underline-offset-2 hover:underline">{hub.city.name} 시리즈 목록</a> ·{" "}
-          <a href="/" className="underline-offset-2 hover:underline">트립모아 홈</a>
+          <a href="/" className="underline-offset-2 hover:underline">트래블모아 홈</a>
         </p>
       </footer>
     </main>
