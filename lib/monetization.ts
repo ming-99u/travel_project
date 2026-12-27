@@ -3,8 +3,9 @@
  *
  * 1) AdSense — 환경변수로만 켠다. 게시자 ID를 코드에 하드코딩하지 않으며,
  *    NEXT_PUBLIC_ADSENSE_CLIENT_ID 가 없으면 광고 슬롯은 아무것도 렌더하지 않는다.
- * 2) 세시간전 제휴 링크 — 카테고리별 링크 템플릿을 환경변수로 받는다.
- *    템플릿 안의 {city} {query} 는 도시명으로 치환된다. 비어 있으면 링크를 만들지 않는다.
+ * 2) 세시간전 제휴 링크 — 운영자 본인의 공개 제휴 링크를 기본값으로 코드에 둔다
+ *    (비밀값이 아님). 환경변수가 있으면 그쪽이 우선한다.
+ *    템플릿 안의 {city} {query} 는 도시명으로 치환된다.
  *    제휴 링크가 붙는 화면에는 공정위 대가성 고지가 항상 함께 표시된다
  *    (components/AffiliateSlot.tsx 의 섹션 고지 + 링크별 캡션, 끌 수 없음).
  */
@@ -41,15 +42,16 @@ export function adSenseConfig(): AdSenseConfig | null {
 
 export type AffiliateCategory = "hotel" | "flight" | "tour" | "ticket" | "usim" | "car";
 
-export const AFFILIATE_CATEGORIES: { key: AffiliateCategory; label: string; envName: string }[] = [
+export const AFFILIATE_CATEGORIES: { key: AffiliateCategory; label: string; partner: string; envName: string; melbourneDefaultUrl: string }[] = [
   // 세시간전 제휴 링크는 상품 링크뿐 아니라 검색·목록·카테고리 페이지 링크도 된다.
   // 그래서 도시 기준 "검색해서 예약하기" 진입 링크로 구성한다 (관리자가 생성한 링크를 템플릿에 넣음).
-  { key: "hotel", label: "숙소 검색해서 예약하기", envName: "NEXT_PUBLIC_AFFILIATE_HOTEL_URL" },
-  { key: "flight", label: "항공권 검색하기", envName: "NEXT_PUBLIC_AFFILIATE_FLIGHT_URL" },
-  { key: "tour", label: "투어·액티비티 검색하기", envName: "NEXT_PUBLIC_AFFILIATE_TOUR_URL" },
-  { key: "ticket", label: "입장권·티켓 검색하기", envName: "NEXT_PUBLIC_AFFILIATE_TICKET_URL" },
-  { key: "usim", label: "유심·eSIM 보기", envName: "NEXT_PUBLIC_AFFILIATE_USIM_URL" },
-  { key: "car", label: "렌터카 검색하기", envName: "NEXT_PUBLIC_AFFILIATE_CAR_URL" },
+  // 기본값은 멜버른 여행용 링크이므로 멜버른일 때만 쓰고, 환경변수가 있으면 그쪽이 우선한다.
+  { key: "hotel", label: "숙소 검색해서 예약하기 (아고다)", partner: "agoda", envName: "NEXT_PUBLIC_AFFILIATE_HOTEL_URL", melbourneDefaultUrl: "https://3ha.in/r/1186497" },
+  { key: "flight", label: "항공권 검색하기 (카약)", partner: "kayak", envName: "NEXT_PUBLIC_AFFILIATE_FLIGHT_URL", melbourneDefaultUrl: "https://3ha.in/r/1186509" },
+  { key: "tour", label: "투어·액티비티 예약하기 (마이리얼트립)", partner: "myrealtrip", envName: "NEXT_PUBLIC_AFFILIATE_TOUR_URL", melbourneDefaultUrl: "https://3ha.in/r/1178553" },
+  { key: "ticket", label: "입장권·티켓 예약하기 (클룩)", partner: "klook", envName: "NEXT_PUBLIC_AFFILIATE_TICKET_URL", melbourneDefaultUrl: "https://3ha.in/r/1178561" },
+  { key: "usim", label: "유심·eSIM 보기 (유심사)", partner: "usimsa", envName: "NEXT_PUBLIC_AFFILIATE_USIM_URL", melbourneDefaultUrl: "https://3ha.in/r/1178555" },
+  { key: "car", label: "렌터카 검색해서 예약하기 (카약)", partner: "kayak", envName: "NEXT_PUBLIC_AFFILIATE_CAR_URL", melbourneDefaultUrl: "https://3ha.in/r/1186508" },
 ];
 
 export interface OperatorAffiliateLink {
@@ -77,7 +79,7 @@ export function fillAffiliateTemplate(template: string, city: string): string | 
 
 /**
  * 운영자 제휴 링크 (세시간전 등) — 도시 기준으로 카테고리 링크를 만든다.
- * 환경변수가 비어 있으면 빈 배열이라 화면에 아무것도 붙지 않는다.
+ * 환경변수가 우선하고, 없으면 멜버른일 때만 기본 링크를 쓴다(다른 도시에 멜버른 링크를 붙이지 않음).
  * 반환값은 기존 AffiliateSlot 입력 형식과 같아 고지·rel 규칙을 그대로 탄다.
  */
 export function operatorAffiliateLinks(city: string): OperatorAffiliateLink[] {
@@ -85,11 +87,12 @@ export function operatorAffiliateLinks(city: string): OperatorAffiliateLink[] {
   if (!name) return [];
   const out: OperatorAffiliateLink[] = [];
   for (const cat of AFFILIATE_CATEGORIES) {
-    const url = fillAffiliateTemplate(env(cat.envName), name);
+    const template = env(cat.envName) || (name === "멜버른" ? cat.melbourneDefaultUrl : "");
+    const url = fillAffiliateTemplate(template, name);
     if (!url) continue;
     out.push({
       id: `operator-${cat.key}`,
-      partner: "partner",
+      partner: cat.partner,
       label: `${name} ${cat.label}`,
       url,
       isActive: true,
@@ -114,34 +117,42 @@ export function operatorAffiliateLinksForTrip(
 
 // ── 관리자 공개 여행의 예약 항목별 제휴 링크 ──────────────────────────────────
 // 실제 예약한 항목(숙소·투어·티켓·렌터카·항공)마다 세시간전 제휴 링크를 하나씩 붙인다.
-// 링크 값은 환경변수로만 받는다(관리자 계정으로 세시간전 Studio에서 생성해 넣음).
+// 운영자 본인의 공개 제휴 링크(2026-12-27 세시간전 Studio에서 확인)를 기본값으로 둔다.
+// 빌드 환경변수가 전달되지 않아도 표시되며, 환경변수가 있으면 그쪽이 우선한다.
 // 코드·샘플 데이터에는 예약번호·실명·결제 정보를 넣지 않는다 — 일반 라벨만 둔다.
 
 export interface AdminAffiliateItem {
   key: string;
   category: AffiliateCategory;
   label: string;
+  partner: string;
   envName: string;
+  defaultUrl: string;
   linkKind: "product" | "search";
 }
 
 export const ADMIN_AFFILIATE_ITEMS: AdminAffiliateItem[] = [
-  { key: "melbourne-stay", category: "hotel", label: "멜버른 숙소 예약하기", envName: "NEXT_PUBLIC_AFFILIATE_ITEM_MELBOURNE_STAY_URL", linkKind: "product" },
-  { key: "port-campbell-stay", category: "hotel", label: "포트 캠벨 숙소 예약하기", envName: "NEXT_PUBLIC_AFFILIATE_ITEM_PORT_CAMPBELL_STAY_URL", linkKind: "product" },
-  { key: "phillip-island-tour", category: "tour", label: "필립 아일랜드 투어 예약하기", envName: "NEXT_PUBLIC_AFFILIATE_ITEM_PHILLIP_ISLAND_TOUR_URL", linkKind: "product" },
-  { key: "puffing-billy-ticket", category: "ticket", label: "퍼핑 빌리 기차표 예약하기", envName: "NEXT_PUBLIC_AFFILIATE_ITEM_PUFFING_BILLY_URL", linkKind: "product" },
-  { key: "rental-car", category: "car", label: "렌터카 검색해서 예약하기", envName: "NEXT_PUBLIC_AFFILIATE_ITEM_RENTAL_CAR_URL", linkKind: "search" },
-  { key: "flight", category: "flight", label: "항공권 검색하기", envName: "NEXT_PUBLIC_AFFILIATE_ITEM_FLIGHT_URL", linkKind: "search" },
+  { key: "melbourne-stay", category: "hotel", label: "멜버른 숙소 검색해서 예약하기 (아고다)", partner: "agoda", envName: "NEXT_PUBLIC_AFFILIATE_ITEM_MELBOURNE_STAY_URL", defaultUrl: "https://3ha.in/r/1186497", linkKind: "search" },
+  { key: "voco-melbourne-central", category: "hotel", label: "보코 멜버른 센트럴 예약하기", partner: "partner", envName: "NEXT_PUBLIC_AFFILIATE_ITEM_VOCO_MELBOURNE_URL", defaultUrl: "https://3ha.in/r/1178541", linkKind: "product" },
+  { key: "rydges-melbourne", category: "hotel", label: "리지스 멜번 예약하기", partner: "partner", envName: "NEXT_PUBLIC_AFFILIATE_ITEM_RYDGES_MELBOURNE_URL", defaultUrl: "https://3ha.in/r/1178533", linkKind: "product" },
+  { key: "melbourne-city-suites", category: "hotel", label: "멜버른 시티 스위트 예약하기", partner: "partner", envName: "NEXT_PUBLIC_AFFILIATE_ITEM_MELBOURNE_CITY_SUITES_URL", defaultUrl: "https://3ha.in/r/1178521", linkKind: "product" },
+  { key: "port-campbell-stay", category: "hotel", label: "포트 캠벨 숙소 검색해서 예약하기 (아고다)", partner: "agoda", envName: "NEXT_PUBLIC_AFFILIATE_ITEM_PORT_CAMPBELL_STAY_URL", defaultUrl: "https://3ha.in/r/1186500", linkKind: "search" },
+  { key: "sea-foam-villas", category: "hotel", label: "시 폼 빌라 포트 캠벨 예약하기", partner: "partner", envName: "NEXT_PUBLIC_AFFILIATE_ITEM_SEA_FOAM_VILLAS_URL", defaultUrl: "https://3ha.in/r/1178527", linkKind: "product" },
+  { key: "phillip-island-tour", category: "tour", label: "필립 아일랜드 투어 예약하기 (마이리얼트립)", partner: "myrealtrip", envName: "NEXT_PUBLIC_AFFILIATE_ITEM_PHILLIP_ISLAND_TOUR_URL", defaultUrl: "https://3ha.in/r/1178553", linkKind: "product" },
+  { key: "puffing-billy-ticket", category: "ticket", label: "퍼핑 빌리 기차표 예약하기 (클룩)", partner: "klook", envName: "NEXT_PUBLIC_AFFILIATE_ITEM_PUFFING_BILLY_URL", defaultUrl: "https://3ha.in/r/1178561", linkKind: "product" },
+  { key: "australia-usim", category: "usim", label: "호주 유심·eSIM 보기 (유심사)", partner: "usimsa", envName: "NEXT_PUBLIC_AFFILIATE_ITEM_AUSTRALIA_USIM_URL", defaultUrl: "https://3ha.in/r/1178555", linkKind: "product" },
+  { key: "rental-car", category: "car", label: "멜버른 렌터카 검색해서 예약하기 (카약)", partner: "kayak", envName: "NEXT_PUBLIC_AFFILIATE_ITEM_RENTAL_CAR_URL", defaultUrl: "https://3ha.in/r/1186508", linkKind: "search" },
+  { key: "flight", category: "flight", label: "멜버른 항공권 검색하기 (카약)", partner: "kayak", envName: "NEXT_PUBLIC_AFFILIATE_ITEM_FLIGHT_URL", defaultUrl: "https://3ha.in/r/1186509", linkKind: "search" },
 ];
 
-/** 관리자 공개 여행에만 붙는 항목별 제휴 링크. env 미설정 항목은 만들지 않는다. */
+/** 관리자 공개 여행에만 붙는 항목별 제휴 링크. 환경변수가 있으면 우선, 없으면 기본 링크. */
 export function adminTripAffiliateLinks(opts: { isOperatorTrip?: boolean } = {}): OperatorAffiliateLink[] {
   if (!opts.isOperatorTrip) return [];
   const out: OperatorAffiliateLink[] = [];
   for (const item of ADMIN_AFFILIATE_ITEMS) {
-    const url = fillAffiliateTemplate(env(item.envName), "");
+    const url = fillAffiliateTemplate(env(item.envName) || item.defaultUrl, "");
     if (!url) continue;
-    out.push({ id: `admin-item-${item.key}`, partner: "partner", label: item.label, url, isActive: true });
+    out.push({ id: `admin-item-${item.key}`, partner: item.partner, label: item.label, url, isActive: true });
   }
   return out;
 }

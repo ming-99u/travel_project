@@ -73,20 +73,24 @@ test("서명 세션 토큰은 검증·만료·위조를 구분한다", async () 
 
 import { adminTripAffiliateLinks, mergeAffiliateLinks } from "../lib/monetization";
 
-test("관리자 예약 항목 제휴 링크는 env가 있을 때만, 관리자 여행에만 붙는다", () => {
+test("관리자 예약 항목 제휴 링크는 기본 링크로, 관리자 여행에만 붙는다", () => {
   const name = "NEXT_PUBLIC_AFFILIATE_ITEM_MELBOURNE_STAY_URL";
   const prev = process.env[name];
   try {
     delete process.env[name];
-    assert.deepEqual(adminTripAffiliateLinks({ isOperatorTrip: true }), []);
-    process.env[name] = "https://example.com/stay";
     assert.deepEqual(adminTripAffiliateLinks({ isOperatorTrip: false }), []);
     assert.deepEqual(adminTripAffiliateLinks(), []);
+    const defaults = adminTripAffiliateLinks({ isOperatorTrip: true });
+    assert.equal(defaults.length, 11);
+    assert.ok(defaults.every((l) => l.url.startsWith("https://3ha.in/r/")));
+    // 환경변수가 있으면 기본 링크보다 우선한다
+    process.env[name] = "https://example.com/stay";
     const links = adminTripAffiliateLinks({ isOperatorTrip: true });
-    assert.equal(links.length, 1);
+    assert.equal(links.length, 11);
+    assert.equal(links[0].url, "https://example.com/stay");
     assert.match(links[0].label, /멜버른 숙소/);
     // 예약번호·실명 같은 민감정보가 라벨에 없다
-    assert.doesNotMatch(links[0].label, /\d{5,}/);
+    assert.ok(links.every((l) => !/\d{5,}/.test(l.label)));
   } finally {
     if (prev === undefined) delete process.env[name];
     else process.env[name] = prev;

@@ -27,11 +27,14 @@ test("운영자 제휴 링크는 관리자 제공 공개 여행에만 붙는다"
     // 일반 사용자 여행 블로그 등: 기본값은 붙이지 않음
     assert.deepEqual(operatorAffiliateLinksForTrip("멜버른"), []);
     assert.deepEqual(operatorAffiliateLinksForTrip("멜버른", { isOperatorTrip: false }), []);
-    // 관리자 제공 공개 여행: 검색 진입 링크 생성
+    // 관리자 제공 공개 여행: 환경변수 링크가 우선하고 나머지는 멜버른 기본 링크
     const links = operatorAffiliateLinksForTrip("멜버른", { isOperatorTrip: true });
-    assert.equal(links.length, 1);
+    assert.equal(links.length, 6);
     assert.match(links[0].label, /멜버른 숙소 검색해서 예약하기/);
     assert.match(links[0].url, /q=%EB%A9%9C%EB%B2%84%EB%A5%B8/);
+    // 다른 도시에는 멜버른 기본 링크를 붙이지 않는다
+    const other = operatorAffiliateLinksForTrip("시드니", { isOperatorTrip: true });
+    assert.equal(other.length, 1);
   } finally {
     delete process.env.NEXT_PUBLIC_AFFILIATE_HOTEL_URL;
   }
