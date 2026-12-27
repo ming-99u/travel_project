@@ -7,7 +7,7 @@ import ReferenceLinks from "@/components/ReferenceLinks";
 import { AffiliateInline } from "@/components/AffiliateSlot";
 import { DEMO_HUB_PATH, getDemoTrip } from "@/lib/data/trip";
 import { buildInfographicModel } from "@/lib/infographic/model";
-import { longDate, tripNights } from "@/lib/format";
+import { dateRange, tripNights } from "@/lib/format";
 import { adminStayAffiliateLinks, adminTripAffiliateLinks, operatorAffiliateLinks } from "@/lib/monetization";
 
 export const metadata: Metadata = {
@@ -80,7 +80,7 @@ export default function HomePage() {
             ))}
           </p>
           <dl className="home-trip-meta">
-            <div><dt>기간</dt><dd>{longDate(trip.trip.startDate)} ~ {longDate(trip.trip.endDate)}</dd></div>
+            <div><dt>기간</dt><dd className="home-trip-period">{dateRange(trip.trip.startDate, trip.trip.endDate)}</dd></div>
             <div><dt>숙소</dt><dd>{stays.length}곳</dd></div>
             <div><dt>일정</dt><dd>{days.length}일 기록</dd></div>
           </dl>
