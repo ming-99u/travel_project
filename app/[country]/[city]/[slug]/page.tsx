@@ -322,7 +322,7 @@ export default async function HubPage({ params }: { params: Promise<Params> }) {
       </footer>
 
       {/* 모바일 엄지 영역 고정 복제 CTA */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--line)] bg-white/95 p-3 backdrop-blur md:hidden" style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--line)] bg-white p-3 md:hidden" style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
         <a href={loginUrlFor(DEMO_APP_PATH)} className="btn-primary flex min-h-12 w-full items-center justify-center">이 동선으로 내 여행 시작</a>
       </div>
     </main>

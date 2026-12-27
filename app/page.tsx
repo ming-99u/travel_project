@@ -91,6 +91,7 @@ export default function HomePage() {
           </div>
         </div>
       </article>
+      <p className="home-day-hint" aria-hidden="true">날짜별 카드 · 옆으로 밀어 보기 →</p>
       <div className="home-day-row" aria-label="날짜별 여행기 카드">
         {days.map((d) => (
           <a key={d.id} href={`${DEMO_HUB_PATH}/day/${d.no}`} className="home-day-card">

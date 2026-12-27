@@ -7,7 +7,7 @@
   --color-card: #ffffff;
   --color-ink: #1c1b18;
   --color-title: #1c1b18;
-  --color-muted: #6e6a61;
+  --color-muted: #59554c;
   --color-line: #e8e4dc;
   --color-teal: #0f6b73;
   --color-coral: #e46a4f;
@@ -18,7 +18,7 @@
   --card: #ffffff;
   --ink: #1c1b18;
   --title: #1c1b18;
-  --muted: #6e6a61;
+  --muted: #59554c;
   --line: #e8e4dc;
   --teal: #0f6b73;
   --coral: #e46a4f;
@@ -26,10 +26,12 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
-  overflow-x: hidden;
+  overflow-x: clip;
+  max-width: 100%;
   background: var(--paper);
   color: var(--ink);
   font-family: "Pretendard", "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
@@ -279,7 +281,7 @@ table.trip-table tr:last-child td {
   --home-surface-2: #f4f1ea;
   --home-border: #e8e4dc;
   --home-ink: #1c1b18;
-  --home-muted: #6e6a61;
+  --home-muted: #59554c;
   --home-accent: #0f6b73;
   --home-accent-ink: #0b4f55;
   --home-coral: #d95f43;
@@ -310,7 +312,7 @@ table.trip-table tr:last-child td {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: color-mix(in srgb, var(--home-bg) 86%, transparent);
+  background: var(--home-bg);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid color-mix(in srgb, var(--home-border) 70%, transparent);
@@ -774,7 +776,7 @@ table.trip-table tr:last-child td {
   display: flex;
   gap: 0.625rem;
   padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
-  background: color-mix(in srgb, var(--home-bg) 88%, transparent);
+  background: var(--home-bg);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-top: 1px solid var(--home-border);
@@ -822,7 +824,7 @@ details > summary::-webkit-details-marker { display: none; }
   position: fixed; inset-inline: 0; bottom: 0; z-index: 40;
   display: grid; grid-template-columns: repeat(4, 1fr);
   padding-bottom: env(safe-area-inset-bottom);
-  background: color-mix(in srgb, #ffffff 90%, transparent);
+  background: #ffffff;
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border-top: 1px solid var(--line);
 }
@@ -851,7 +853,7 @@ details > summary::-webkit-details-marker { display: none; }
   position: fixed; inset-inline: 0; bottom: 0; z-index: 40;
   display: grid; grid-template-columns: repeat(5, 1fr);
   padding-bottom: env(safe-area-inset-bottom);
-  background: color-mix(in srgb, var(--home-surface) 92%, transparent);
+  background: var(--home-surface);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border-top: 1px solid var(--home-border);
 }
@@ -910,3 +912,86 @@ details > summary::-webkit-details-marker { display: none; }
 .home-bento-item h2 { font-family: var(--font-serif); font-size: 1.375rem; font-weight: 800; letter-spacing: -0.015em; line-height: 1.35; }
 .home-tab-label { text-align: center; line-height: 1.25; }
 @media (min-width: 960px) { .home-tab-label { text-align: left; } }
+
+/* ── 모바일 최적화 (2026-12-27): 360 갤럭시 · 390/393 아이폰 · 412/430 대형 · 540 · 768 · 1280 ──
+   그리드 최소 콘텐츠 너비가 화면을 밀어내던 가로 넘침을 끊고, 카드·버튼을 유동 너비로 맞춘다. */
+img, svg, video, canvas { max-width: 100%; }
+.home, .home-shell, .home-layout, .home-panels, .home-panel,
+.home-trip-card, .home-trip-body, .home-stay-card, .home-bento-item { min-width: 0; max-width: 100%; }
+.home-shell { padding-inline: 1rem; }
+@media (min-width: 640px) { .home-shell { padding-inline: 1.25rem; } }
+@media (min-width: 768px) { .home-shell { padding-inline: 2rem; } }
+.home-layout { grid-template-columns: minmax(0, 1fr); }
+.home-header-inner { gap: 0.5rem; }
+.home-logo { font-size: 1.25rem; }
+.home-nav-login { padding-inline: 0.5rem; font-size: 0.9375rem; }
+.home-cta { padding-inline: 0.875rem; font-size: 0.875rem; }
+@media (min-width: 640px) {
+  .home-logo { font-size: 1.375rem; }
+  .home-nav-login { padding-inline: 0.875rem; }
+  .home-cta { padding-inline: 1.125rem; font-size: 0.9375rem; }
+}
+.home-panel-head h1, .home-trip-body h2, .home-stay-card h2 { overflow-wrap: break-word; }
+.home-trip-body { padding: 1.25rem; }
+.home-trip-visual-compact { padding: 1.25rem; }
+.home-trip-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem 1rem; }
+.home-trip-meta > div:first-child { grid-column: span 2; }
+.home-trip-period { white-space: normal; overflow-wrap: anywhere; }
+@media (min-width: 640px) {
+  .home-trip-meta { grid-template-columns: minmax(0, 1.9fr) minmax(0, 0.6fr) minmax(0, 0.9fr); }
+  .home-trip-meta > div:first-child { grid-column: auto; }
+  .home-trip-period { white-space: nowrap; }
+}
+.home-trip-actions .home-btn-primary,
+.home-trip-actions .home-btn-quiet { flex: 1 1 0; min-width: 0; padding-inline: 0.75rem; }
+.home-my-actions > a { flex: 1 1 100%; }
+@media (min-width: 640px) { .home-my-actions > a { flex: 0 1 auto; } }
+.home-hero-actions .home-btn-primary { flex: 1 1 100%; }
+@media (min-width: 640px) { .home-hero-actions .home-btn-primary { flex: 0 1 auto; } }
+
+/* 날짜별 카드: 다음 카드가 살짝 보이는 스냅 스크롤 + 힌트 */
+.home-day-hint { margin-top: 1rem; font-size: 0.8125rem; font-weight: 700; color: var(--home-muted); }
+.home-day-row {
+  margin-top: 0.5rem;
+  margin-inline: -1rem;
+  padding-inline: 1rem;
+  scroll-padding-inline: 1rem;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.home-day-card { flex-basis: 78%; min-width: 0; }
+.home-day-card strong { overflow-wrap: break-word; }
+@media (min-width: 640px) {
+  .home-day-row { margin-inline: -1.25rem; padding-inline: 1.25rem; scroll-padding-inline: 1.25rem; }
+  .home-day-card { flex-basis: 44%; }
+}
+@media (min-width: 768px) {
+  .home-day-row { margin-inline: -2rem; padding-inline: 2rem; scroll-padding-inline: 2rem; }
+  .home-day-card { flex-basis: 31%; }
+}
+@media (min-width: 960px) {
+  .home-day-hint { display: none; }
+  .home-day-row { margin-top: 1rem; margin-inline: 0; padding-inline: 0; }
+  .home-day-card { flex-basis: auto; }
+  .home-trip-body { padding: 2rem; }
+}
+
+/* 하단 탭바: 짧은 라벨로 360px에서도 한 줄, 읽을 수 있는 크기 */
+.home-tab { font-size: 0.8125rem; min-width: 0; }
+.home-tab-label { white-space: nowrap; }
+.home-tab-label-full { display: none; }
+.home-tab-label-short { display: block; }
+@media (min-width: 960px) {
+  .home-tab { font-size: 0.9375rem; }
+  .home-tab-label-full { display: block; }
+  .home-tab-label-short { display: none; }
+}
+
+/* 숙소·투어 카드: 패딩 축소, 제휴 버튼 균일 그리드로 카드 길이 단축 */
+.home-stay-card { padding: 1.25rem; }
+@media (min-width: 760px) { .home-stay-card { padding: 1.5rem; } }
+.affiliate-chip-grid > li { min-width: 0; }
+.affiliate-disclosure { color: var(--muted); }
+@media (max-width: 359px) {
+  .affiliate-chip-grid { grid-template-columns: minmax(0, 1fr); }
+}

@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 export const HOME_TABS = [
-  { id: "shared", label: "공유한 여행", hint: "공개 여행 둘러보기" },
-  { id: "plan", label: "여행 계획하기", hint: "동선 한 장 만들기" },
-  { id: "stay", label: "숙소 알아보기", hint: "숙소 비교·검색" },
-  { id: "tour", label: "투어상품 알아보기", hint: "투어·티켓 검색" },
-  { id: "my", label: "내 여행", hint: "로그인하고 이어가기" },
+  { id: "shared", label: "공유한 여행", shortLabel: "공유 여행", hint: "공개 여행 둘러보기" },
+  { id: "plan", label: "여행 계획하기", shortLabel: "계획하기", hint: "동선 한 장 만들기" },
+  { id: "stay", label: "숙소 알아보기", shortLabel: "숙소 찾기", hint: "숙소 비교·검색" },
+  { id: "tour", label: "투어상품 알아보기", shortLabel: "투어상품", hint: "투어·티켓 검색" },
+  { id: "my", label: "내 여행", shortLabel: "내 여행", hint: "로그인하고 이어가기" },
 ] as const;
 
 export type HomeTabId = (typeof HOME_TABS)[number]["id"];
@@ -104,6 +104,7 @@ export default function HomeTabs({ panels }: { panels: Record<HomeTabId, ReactNo
               id={`home-tab-${tab.id}`}
               aria-selected={active === tab.id}
               aria-controls={`home-panel-${tab.id}`}
+              aria-label={tab.label}
               tabIndex={active === tab.id ? 0 : -1}
               className="home-tab"
               onClick={() => select(tab.id)}
@@ -111,7 +112,8 @@ export default function HomeTabs({ panels }: { panels: Record<HomeTabId, ReactNo
             >
               <TabIcon id={tab.id} />
               <span className="home-tab-text">
-                <span className="home-tab-label">{tab.label}</span>
+                <span className="home-tab-label home-tab-label-full">{tab.label}</span>
+                <span className="home-tab-label home-tab-label-short" aria-hidden="true">{tab.shortLabel}</span>
                 <span className="home-tab-hint">{tab.hint}</span>
               </span>
               <span className="home-tab-dot" aria-hidden="true" />
