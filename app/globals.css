@@ -29,6 +29,7 @@ html {
 }
 
 body {
+  overflow-x: hidden;
   background: var(--paper);
   color: var(--ink);
   font-family: "Pretendard", "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
@@ -232,4 +233,20 @@ table.trip-table td {
 table.trip-table tr:last-child td {
   border-bottom: none;
 }
+}
+
+/* 모바일웹: 터치 타깃 최소 높이 + 입력 확대 방지 */
+@media (max-width: 767px) {
+  .btn-primary,
+  .btn-ghost {
+    min-height: 44px;
+  }
+  .chip {
+    min-height: 40px;
+    padding: 0.45rem 0.9rem;
+  }
+  .input {
+    min-height: 40px;
+    font-size: 16px; /* iOS 포커스 자동 확대 방지 */
+  }
 }

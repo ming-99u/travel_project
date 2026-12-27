@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import InfographicSvg from "@/components/InfographicSvg";
 import PngDownloadButton from "@/components/PngDownloadButton";
 import AffiliateSlot, { AffiliateBadge } from "@/components/AffiliateSlot";
+import AdSlot from "@/components/AdSlot";
+import { operatorAffiliateLinksForTrip } from "@/lib/monetization";
 import JsonLd from "@/components/JsonLd";
 import { DEMO_CITY, DEMO_COUNTRY, DEMO_TRIP_SLUG, getDemoTrip } from "@/lib/data/trip";
 import { buildHub } from "@/lib/public/build";
@@ -276,7 +278,16 @@ export default async function HubPage({ params }: { params: Promise<Params> }) {
       ) : null}
 
       <div className="mt-10">
-        <AffiliateSlot links={hub.affiliates} title="이 여행 예약 정보" />
+        <AffiliateSlot
+          links={[
+            ...hub.affiliates,
+            // 이 허브는 관리자 제공 공개 샘플 여행이라 운영자 제휴 링크를 붙일 수 있다.
+            // 일반 사용자 여행 블로그에는 붙이지 않는다 (lib/monetization.ts 규칙).
+            ...operatorAffiliateLinksForTrip(hub.city.name, { isOperatorTrip: true }),
+          ]}
+          title="이 여행 예약 정보"
+        />
+        <AdSlot slot="hub" className="my-6" />
       </div>
 
       {/* 시리즈 목차 */}

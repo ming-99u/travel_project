@@ -5,6 +5,7 @@ import type { TripState } from "@/lib/types";
 import TripMap, { type TripMapPin, type TripMapPath } from "@/components/TripMap";
 import { classifyPlace, type GeoPlace } from "@/lib/geo";
 import { summarizeBudget } from "@/lib/budget";
+import ReferenceLinks from "@/components/ReferenceLinks";
 import { formatKrw, formatManwon, shortDate } from "@/lib/format";
 
 interface PendingPin {
@@ -564,6 +565,9 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                     );
                   })}
                 </ul>
+                <div className="border-t border-[var(--line)] px-3 py-2.5">
+                  <ReferenceLinks place={q.trim()} showTitle={false} />
+                </div>
               </div>
             ) : null}
 
@@ -642,6 +646,11 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                       onChange={(e) => updatePopupField("note", e.target.value)}
                       data-testid="pin-popup-note"
                     />
+                    <ReferenceLinks
+                      place={popupItem.placeName || popupItem.text}
+                      context={day.title}
+                      className="mt-2"
+                    />
                     <div className="mt-2 flex items-center gap-2">
                       <button
                         type="button"
@@ -682,6 +691,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                         {[popupSegment.seg.region, popupSegment.seg.daysLabel].filter(Boolean).join(" · ")}
                       </p>
                     ) : null}
+                    <ReferenceLinks place={popupSegment.seg.title} context={popupSegment.seg.region} className="mt-2" />
                   </>
                 ) : null}
               </div>

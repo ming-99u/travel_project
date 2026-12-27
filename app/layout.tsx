@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     template: "%s | 트립모아",
   },
   description:
-    "여행 계획(일정·숙소·체크리스트·예산)을 그대로 동선지도 인포그래픽과 날짜별 여행기 시리즈로 발행하는 개인 여행 플래너.",
+    "여행 전용 플랫폼. 한눈에 설계하는 여행 계획·공유·지출·예약 관리부터 동선 한 장 인포그래픽과 날짜별 여행 블로그까지.",
   robots: { index: true, follow: true },
   openGraph: {
     type: "website",

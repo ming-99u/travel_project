@@ -5,7 +5,7 @@
 import type { TransferMode } from "@/lib/types";
 
 export type TemplateKey = "ivory-editorial" | "dark" | "minimal";
-export type PresetKey = "editorial" | "og";
+export type PresetKey = "editorial" | "portrait" | "og";
 
 export interface TemplateTokens {
   key: TemplateKey;
@@ -159,11 +159,13 @@ export interface PresetDef {
 }
 
 export const PRESETS: Record<PresetKey, PresetDef> = {
-  editorial: { key: "editorial", name: "에디토리얼 4:3 (2000×1500)", w: 2000, h: 1500, outW: 2000, outH: 1500, compact: false },
+  editorial: { key: "editorial", name: "가로 에디토리얼 4:3 (2000×1500)", w: 2000, h: 1500, outW: 2000, outH: 1500, compact: false },
+  // 세로형 — 모바일 공유·저장용. 지도 먼저, 도시 목록·항공 카드가 아래로 쌓인다.
+  portrait: { key: "portrait", name: "세로 모바일 3:4 (1500×2000)", w: 1500, h: 2000, outW: 1500, outH: 2000, compact: false },
   og: { key: "og", name: "공유·OG (1200×630)", w: 2000, h: 1050, outW: 1200, outH: 630, compact: true },
 };
 
-export const PRESET_ORDER: PresetKey[] = ["editorial", "og"];
+export const PRESET_ORDER: PresetKey[] = ["editorial", "portrait", "og"];
 
 export const MODE_LABEL: Record<TransferMode, string> = {
   train: "기차",

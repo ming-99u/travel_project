@@ -40,7 +40,18 @@ export default function AffiliateSlot({ links, title = "이 여행 예약 정보
   const Heading = headingLevel;
   return (
     <section className="card p-5" aria-label={title}>
-      <Heading className="font-serif text-xl font-extrabold">{title}</Heading>
+      <div className="flex flex-wrap items-center gap-2">
+        <Heading className="font-serif text-xl font-extrabold">{title}</Heading>
+        <span
+          className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-extrabold text-white"
+          style={{ background: "var(--coral)" }}
+        >
+          제휴
+        </span>
+      </div>
+      <p className="mt-1.5 text-[13px] font-bold leading-snug" style={{ color: "var(--coral)" }} role="note">
+        {AFFILIATE_BADGE_TITLE} {AFFILIATE_BADGE_BODY}
+      </p>
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">
         {items.map((a) => (
           <li key={a.id} className="rounded-xl border border-[var(--line)] p-3">

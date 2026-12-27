@@ -93,6 +93,8 @@ export interface InfographicModel {
   title: string;
   subtitle: string;
   showPhotos: boolean;
+  showFlightCards: boolean;
+  showPartyBar: boolean;
   segments: ModelSegment[];
   transfers: ModelTransfer[];
   flights: ModelFlight[];
@@ -264,6 +266,8 @@ export function buildInfographicModel(state: TripState, options: Partial<Infogra
     title: clean(opts.titleOverride?.trim() || `${state.trip.title} 여행 동선`),
     subtitle: clean(opts.subtitleOverride?.trim() || defaultSubtitle),
     showPhotos: Boolean(opts.showPhotos),
+    showFlightCards: Boolean(opts.showFlightCards),
+    showPartyBar: Boolean(opts.showPartyBar),
     segments,
     transfers,
     flights,
