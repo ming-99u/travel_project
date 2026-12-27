@@ -39,7 +39,7 @@ export default async function CountryIndexPage({ params }: { params: Promise<{ c
         <ul className="mt-3 grid gap-1 text-sm sm:grid-cols-2">
           <li><a className="font-bold underline underline-offset-2" href={hub.basePath}>{hub.title} 전체 계획 · 동선 요약</a></li>
           {toc.map((t) => (
-            <li key={t.no}><a className="hover:underline" href={t.href}>#{t.no} {t.no}일차 · {t.title} <span className="text-xs" style={{ color: "var(--muted)" }}>{shortDate(t.date)}</span></a></li>
+            <li key={t.no}><a className="flex min-h-11 flex-wrap items-center gap-x-2 gap-y-1 rounded-lg px-2 py-2 transition hover:bg-[var(--paper)] focus-visible:outline-2 focus-visible:outline-[var(--coral)]" href={t.href} aria-label={`${t.no}일차 ${t.title} 여행기 열기`}><span className="rounded-full bg-[var(--paper)] px-2 py-0.5 text-xs font-bold ring-1 ring-[var(--line)]">{t.no}일차</span><span>{t.title}</span><span className="ml-auto text-xs" style={{ color: "var(--muted)" }}>{shortDate(t.date)}</span></a></li>
           ))}
         </ul>
       </section>

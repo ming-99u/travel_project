@@ -138,7 +138,7 @@ export default function HomePage() {
                 </div>
                 <div>
                   <dt>일정</dt>
-                  <dd>{days.length}일차 기록</dd>
+                  <dd>{days.length}일 기록</dd>
                 </div>
               </dl>
               <p className="home-trip-note">비식별 샘플 여행이에요. 실제 예약번호·실명은 들어 있지 않아요.</p>

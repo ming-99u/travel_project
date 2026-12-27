@@ -58,7 +58,12 @@ export default function SamplePreviewPage() {
         <h2 id="sample-days-title" className="font-serif text-2xl font-extrabold tracking-tight">일자별 일정</h2>
         <ol className="mt-3 grid gap-3">
           {days.map((d) => (
-            <li key={d.id} className="card p-4">
+            <li key={d.id} className="card group relative p-4 transition hover:border-[var(--coral)] hover:shadow-md focus-within:border-[var(--coral)] active:scale-[0.995]">
+              <a
+                href={`${DEMO_HUB_PATH}/day/${d.no}`}
+                className="absolute inset-0 rounded-[1.25rem] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--coral)]"
+                aria-label={`${d.no}일차 ${d.title} 여행기 열기`}
+              />
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <span className="rounded-full bg-[var(--ink)] px-2 py-0.5 text-xs font-bold text-white">{d.no}일차</span>
                 <b>{d.title}</b>
@@ -68,7 +73,7 @@ export default function SamplePreviewPage() {
               <ul className="mt-2 space-y-1 text-sm">
                 {d.items.filter((it) => it.isPublic).map((it) => (
                   <li key={it.id} className="flex gap-2">
-                    <span className="w-24 shrink-0 text-xs leading-5" style={{ color: "var(--muted)" }}>{it.time}</span>
+                    <span className="w-28 shrink-0 break-words text-xs leading-5" style={{ color: "var(--muted)" }}>{it.time}</span>
                     <span>{it.text}</span>
                   </li>
                 ))}
