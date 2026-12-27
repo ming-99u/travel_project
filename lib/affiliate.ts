@@ -23,6 +23,7 @@ export const PARTNERS: Record<string, { name: string; rate: string }> = {
   tripcom: { name: "트립닷컴", rate: "5%" },
   jjimcar: { name: "찜카", rate: "6%" },
   yeogi: { name: "여기어때", rate: "6%" },
+  kayak: { name: "카약", rate: "" },
 };
 
 export const COUPANG_BLOCK_MESSAGE =
@@ -102,7 +103,7 @@ export function toRenderableAffiliates(
     out.push({
       id: l.id,
       partner,
-      partnerName: PARTNERS[partner]?.name ?? partner,
+      partnerName: PARTNERS[partner]?.name ?? (partner === "partner" ? "제휴 파트너" : partner),
       label: l.label,
       url: l.url,
       rel: AFFILIATE_REL,
