@@ -110,8 +110,10 @@ export default function HomeTabs({ panels }: { panels: Record<HomeTabId, ReactNo
               onKeyDown={(e) => onKeyDown(e, i)}
             >
               <TabIcon id={tab.id} />
-              <span className="home-tab-label">{tab.label}</span>
-              <span className="home-tab-hint">{tab.hint}</span>
+              <span className="home-tab-text">
+                <span className="home-tab-label">{tab.label}</span>
+                <span className="home-tab-hint">{tab.hint}</span>
+              </span>
               <span className="home-tab-dot" aria-hidden="true" />
             </button>
           ))}

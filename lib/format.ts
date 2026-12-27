@@ -26,6 +26,17 @@ export function longDate(iso: string): string {
   return `${iso.replaceAll("-", ".")}(${weekdayKo(iso)})`;
 }
 
+/** 기간 한 줄 표기: 같은 달이면 "2027.02.19(금)–26(금)", 같은 해면 "2027.02.19(금)–03.02(화)" */
+export function dateRange(startIso: string, endIso: string): string {
+  if (!startIso || !endIso) return longDate(startIso || endIso);
+  if (startIso === endIso) return longDate(startIso);
+  const [sy, sm] = startIso.split("-");
+  const [ey, em, ed] = endIso.split("-");
+  if (sy === ey && sm === em) return `${longDate(startIso)}–${ed}(${weekdayKo(endIso)})`;
+  if (sy === ey) return `${longDate(startIso)}–${em}.${ed}(${weekdayKo(endIso)})`;
+  return `${longDate(startIso)}–${longDate(endIso)}`;
+}
+
 /** "2027-02-19" → "2/19" */
 export function monthDay(iso: string): string {
   if (!iso) return "";
