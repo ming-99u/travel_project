@@ -1,5 +1,6 @@
 import { getD1 } from "@/lib/db";
-import { ensureProfile, getOwnedTripRow, parseState, saveTripState } from "@/lib/server/store";
+import { requireProfile } from "@/lib/server/auth";
+import {getOwnedTripRow, parseState, saveTripState} from "@/lib/server/store";
 import { deleteItem, updateItem } from "@/lib/trip-mutations";
 import { jsonFail, jsonOk, readJson } from "@/lib/server/route-helpers";
 
@@ -14,7 +15,9 @@ export async function PATCH(req: Request, ctx: Ctx) {
   const { id, itemId } = await ctx.params;
   const db = await getD1();
   if (!db) return jsonFail("db_unavailable", 503);
-  const { profile } = await ensureProfile(db, req);
+  const auth = await requireProfile(db, req);
+  if (!auth.profile) return auth.response;
+  const profile = auth.profile;
   const row = await getOwnedTripRow(db, id, profile.id);
   if (!row) return jsonFail("trip_not_found", 404);
   const state = parseState(row.state_json);
@@ -31,7 +34,9 @@ export async function DELETE(req: Request, ctx: Ctx) {
   const { id, itemId } = await ctx.params;
   const db = await getD1();
   if (!db) return jsonFail("db_unavailable", 503);
-  const { profile } = await ensureProfile(db, req);
+  const auth = await requireProfile(db, req);
+  if (!auth.profile) return auth.response;
+  const profile = auth.profile;
   const row = await getOwnedTripRow(db, id, profile.id);
   if (!row) return jsonFail("trip_not_found", 404);
   const state = parseState(row.state_json);

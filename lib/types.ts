@@ -255,6 +255,8 @@ export interface TripParty {
   color: string;
 }
 
+export type AffiliateCategoryKey = "hotel" | "flight" | "tour" | "ticket" | "usim" | "car";
+
 export interface AffiliateLink {
   id: string;
   dayId: string | null;
@@ -262,6 +264,12 @@ export interface AffiliateLink {
   label: string;
   url: string;
   isActive: boolean;
+  /** 숙소/항공/투어/티켓/유심/렌터카 (관리자 공개 여행 예약 항목용) */
+  category?: AffiliateCategoryKey;
+  /** 연결된 예약 항목 id (bookings[].id) — 예약번호 등 민감정보는 넣지 않는다 */
+  bookingId?: string | null;
+  /** product=특정 상품 링크, search=검색·목록 진입 링크 */
+  linkKind?: "product" | "search";
 }
 
 export interface PublicationMeta {

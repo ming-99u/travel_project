@@ -1,16 +1,8 @@
 import { NextResponse } from "next/server";
 import { getD1 } from "@/lib/db";
+import { requireProfile } from "@/lib/server/auth";
 import type { TripState } from "@/lib/types";
-import {
-  deleteTripRow,
-  ensureProfile,
-  getOwnedTripRow,
-  listOptions,
-  normalizeState,
-  parseState,
-  saveTripState,
-  tripMetaFromRow,
-} from "@/lib/server/store";
+import {deleteTripRow, getOwnedTripRow, listOptions, normalizeState, parseState, saveTripState, tripMetaFromRow} from "@/lib/server/store";
 import { jsonFail, jsonOk, readJson } from "@/lib/server/route-helpers";
 
 export const dynamic = "force-dynamic";
@@ -24,13 +16,15 @@ export async function GET(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
   const db = await getD1();
   if (!db) return jsonFail("db_unavailable", 503);
-  const { profile, setCookie } = await ensureProfile(db, req);
+  const auth = await requireProfile(db, req);
+  if (!auth.profile) return auth.response;
+  const profile = auth.profile;
   const row = await getOwnedTripRow(db, id, profile.id);
   if (!row) return jsonFail("trip_not_found", 404);
   const state = parseState(row.state_json);
   if (!state) return jsonFail("state_corrupt", 500);
   const options = await listOptions(db, row.id);
-  return jsonOk({ trip: tripMetaFromRow(row, state), state, options }, { setCookie });
+  return jsonOk({ trip: tripMetaFromRow(row, state), state, options });
 }
 
 /** PUT /api/trips/:id — 플래너 전체 상태 저장(자동 저장 · 문서 단위) */
@@ -38,7 +32,9 @@ export async function PUT(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
   const db = await getD1();
   if (!db) return jsonFail("db_unavailable", 503);
-  const { profile } = await ensureProfile(db, req);
+  const auth = await requireProfile(db, req);
+  if (!auth.profile) return auth.response;
+  const profile = auth.profile;
   const row = await getOwnedTripRow(db, id, profile.id);
   if (!row) return jsonFail("trip_not_found", 404);
   const body = await readJson<{ state?: TripState }>(req);
@@ -55,7 +51,9 @@ export async function PATCH(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
   const db = await getD1();
   if (!db) return jsonFail("db_unavailable", 503);
-  const { profile } = await ensureProfile(db, req);
+  const auth = await requireProfile(db, req);
+  if (!auth.profile) return auth.response;
+  const profile = auth.profile;
   const row = await getOwnedTripRow(db, id, profile.id);
   if (!row) return jsonFail("trip_not_found", 404);
   const state = parseState(row.state_json);
@@ -83,7 +81,9 @@ export async function DELETE(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
   const db = await getD1();
   if (!db) return jsonFail("db_unavailable", 503);
-  const { profile } = await ensureProfile(db, req);
+  const auth = await requireProfile(db, req);
+  if (!auth.profile) return auth.response;
+  const profile = auth.profile;
   const ok = await deleteTripRow(db, id, profile.id);
   if (!ok) return jsonFail("trip_not_found", 404);
   return jsonOk({ deleted: true });

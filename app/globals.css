@@ -345,6 +345,16 @@ table.trip-table tr:last-child td {
   .home-cta { margin-left: 0; }
 }
 .home-cta:hover { background: var(--home-accent-ink); }
+.home-nav-login {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.625rem 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.home-nav-login + .home-cta { margin-left: 0; }
 .home-cta:active { transform: scale(0.98); }
 
 /* 히어로 */

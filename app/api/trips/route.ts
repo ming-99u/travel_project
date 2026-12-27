@@ -1,5 +1,6 @@
 import { getD1 } from "@/lib/db";
-import { buildBlankState, cloneDemoState, createTripRow, ensureProfile, listMyTrips, normalizeState } from "@/lib/server/store";
+import { requireProfile } from "@/lib/server/auth";
+import {buildBlankState, cloneDemoState, createTripRow, listMyTrips, normalizeState} from "@/lib/server/store";
 import { jsonFail, jsonOk, readJson } from "@/lib/server/route-helpers";
 import type { TripState } from "@/lib/types";
 
@@ -7,13 +8,15 @@ export const dynamic = "force-dynamic";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** GET /api/trips — 내 여행 목록 (게스트 쿠키 기준) */
+/** GET /api/trips — 로그인한 내 여행 목록 (비로그인 401) */
 export async function GET(req: Request) {
   const db = await getD1();
   if (!db) return jsonFail("db_unavailable", 503);
-  const { profile, setCookie } = await ensureProfile(db, req);
+  const auth = await requireProfile(db, req);
+  if (!auth.profile) return auth.response;
+  const profile = auth.profile;
   const trips = await listMyTrips(db, profile.id);
-  return jsonOk({ profile: { id: profile.id, handle: profile.handle, displayName: profile.displayName, email: profile.email }, trips }, { setCookie });
+  return jsonOk({ profile: { id: profile.id, handle: profile.handle, displayName: profile.displayName, email: profile.email, isAdmin: profile.isAdmin, avatarUrl: profile.avatarUrl }, trips });
 }
 
 interface CreateBody {
@@ -33,7 +36,9 @@ export async function POST(req: Request) {
   if (!db) return jsonFail("db_unavailable", 503);
   const body = await readJson<CreateBody>(req);
   if (!body) return jsonFail("invalid_json", 400);
-  const { profile, setCookie } = await ensureProfile(db, req);
+  const auth = await requireProfile(db, req);
+  if (!auth.profile) return auth.response;
+  const profile = auth.profile;
   const template = body.template ?? "blank";
 
   let state: TripState;
@@ -60,5 +65,5 @@ export async function POST(req: Request) {
   const title = (body.title ?? "").trim() || state.trip.title;
   const currency = (body.currency ?? "KRW").toUpperCase();
   const { id, slug } = await createTripRow(db, profile, state, { title, currency, slugSource: title });
-  return jsonOk({ id, slug, trip: { id, slug, title } }, { status: 201, setCookie });
+  return jsonOk({ id, slug, trip: { id, slug, title } }, { status: 201 });
 }

@@ -8,7 +8,7 @@ import { COUPANG_BLOCK_MESSAGE, guardAffiliateUrl, PARTNERS } from "@/lib/affili
 import { DEMO_HUB_PATH, DEMO_TRIP_ID } from "@/lib/data/trip";
 
 export default function PublishTab({ state, update }: TabProps) {
-  const [affForm, setAffForm] = useState({ url: "", label: "", dayId: "", error: "" });
+  const [affForm, setAffForm] = useState({ url: "", label: "", dayId: "", category: "hotel", bookingId: "", linkKind: "product", error: "" });
   const [toast, setToast] = useState("");
 
   const base = publicBase(state);
@@ -57,9 +57,12 @@ export default function PublishTab({ state, update }: TabProps) {
         label: affForm.label.trim() || `${PARTNERS[partner]?.name ?? partner}에서 보기`,
         url: affForm.url.trim(),
         isActive: true,
+        category: affForm.category as typeof d.affiliates[number]["category"],
+        bookingId: affForm.bookingId || null,
+        linkKind: affForm.linkKind as "product" | "search",
       });
     });
-    setAffForm({ url: "", label: "", dayId: "", error: "" });
+    setAffForm({ url: "", label: "", dayId: "", category: "hotel", bookingId: "", linkKind: "product", error: "" });
   };
 
   const publishSnapshot = () => {
@@ -147,7 +150,12 @@ export default function PublishTab({ state, update }: TabProps) {
           {state.affiliates.map((a, i) => (
             <li key={a.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--line)] px-3 py-2 text-sm">
               <span className="rounded-full bg-[var(--paper)] px-2 py-0.5 text-xs font-bold">{PARTNERS[a.partner]?.name ?? a.partner}</span>
-              <span className="text-xs" style={{ color: "var(--muted)" }}>{a.dayId ? `${state.days.find((d) => d.id === a.dayId)?.no ?? "?"}일차 글` : "허브(#0)"}</span>
+              <span className="text-xs" style={{ color: "var(--muted)" }}>
+                {a.dayId ? `${state.days.find((d) => d.id === a.dayId)?.no ?? "?"}일차 글` : "허브(#0)"}
+                {a.category ? ` · ${{ hotel: "숙소", flight: "항공", tour: "투어", ticket: "티켓", usim: "유심", car: "렌터카" }[a.category]}` : ""}
+                {a.bookingId ? ` · 예약: ${state.bookings.find((b) => b.id === a.bookingId)?.name ?? "연결됨"}` : ""}
+                {a.linkKind === "search" ? " · 검색 링크" : ""}
+              </span>
               <input className="input w-56 grow" value={a.label} onChange={(e) => update((d) => { d.affiliates[i].label = e.target.value; })} aria-label="링크 라벨" />
               <input className="input w-64" value={a.url} onChange={(e) => update((d) => { d.affiliates[i].url = e.target.value; })} aria-label="링크 URL" spellCheck={false} />
               <label className="flex items-center gap-1 text-xs">
@@ -166,6 +174,24 @@ export default function PublishTab({ state, update }: TabProps) {
             {state.days.map((d) => (
               <option key={d.id} value={d.id}>{d.no}일차 · {d.title}</option>
             ))}
+          </select>
+          <select className="input" value={affForm.category} onChange={(e) => setAffForm({ ...affForm, category: e.target.value })} aria-label="제휴 카테고리">
+            <option value="hotel">숙소</option>
+            <option value="flight">항공</option>
+            <option value="tour">투어</option>
+            <option value="ticket">티켓</option>
+            <option value="usim">유심</option>
+            <option value="car">렌터카</option>
+          </select>
+          <select className="input" value={affForm.bookingId} onChange={(e) => setAffForm({ ...affForm, bookingId: e.target.value })} aria-label="연결할 예약 항목">
+            <option value="">예약 항목 연결 안 함</option>
+            {state.bookings.map((b) => (
+              <option key={b.id} value={b.id}>{b.name}</option>
+            ))}
+          </select>
+          <select className="input" value={affForm.linkKind} onChange={(e) => setAffForm({ ...affForm, linkKind: e.target.value })} aria-label="링크 종류">
+            <option value="product">상품 링크</option>
+            <option value="search">검색·목록 링크</option>
           </select>
           <button type="button" className="btn-ghost" onClick={addAffiliate}>추가</button>
         </div>

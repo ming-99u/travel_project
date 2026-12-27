@@ -175,6 +175,33 @@ Actions 를 켜려면 두 파일을 `.github/workflows/` 로 복사해 커밋하
   - 필요한 저장소 Secrets: `CLOUDFLARE_API_TOKEN`(Workers Scripts Edit + D1 Edit + R2 Edit), `CLOUDFLARE_ACCOUNT_ID`
   - 선택 Variables: `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`(브라우저 키), `NEXT_PUBLIC_SITE_URL`
 
+### 6.1b 로그인 (Google OAuth, 로그인 베이스)
+- 공개: 홈, 관리자 공개 여행, 공개 블로그, 공유 링크. 로그인 필요: 내 여행 만들기/편집, 지출·예약, 블로그 작성, 공유 관리.
+- Google Cloud Console에서 OAuth 클라이언트(웹)를 만들고 승인된 리디렉션 URI에
+  `https://travel.mmiinngg.com/api/auth/google/callback` 를 등록한다.
+- Worker 시크릿으로 등록한다(코드·저장소에 값 금지):
+  `npx wrangler secret put GOOGLE_OAUTH_CLIENT_ID`
+  `npx wrangler secret put GOOGLE_OAUTH_CLIENT_SECRET`
+  `npx wrangler secret put AUTH_SECRET`  (긴 무작위 문자열)
+  `npx wrangler secret put ADMIN_EMAILS` (관리자 이메일, 쉼표 구분)
+- 마이그레이션 `db/migrations/0003_auth.sql` 을 원격 D1에 적용한다:
+  `npm run db:migrate:remote` (배포 워크플로는 마이그레이션을 자동 적용하지 않는다)
+- 기존 게스트 여행은 같은 브라우저에서 처음 로그인할 때 계정으로 승계된다.
+
+### 6.1c 관리자 공개 여행 제휴 링크 (세시간전)
+- 관리자 공개 여행(멜버른 샘플 허브)에는 예약 항목별 제휴 링크가 붙는다. 일반 사용자 블로그에는 붙지 않는다.
+- 항목 링크는 세시간전 Studio에서 관리자 계정으로 생성해 빌드 환경변수(GitHub Variables 또는 로컬 env)에 넣는다.
+  값이 비어 있으면 링크가 표시되지 않는다. 예약번호·실명·결제 정보는 코드/샘플에 넣지 않는다.
+  - `NEXT_PUBLIC_AFFILIATE_ITEM_MELBOURNE_STAY_URL` (멜버른 숙소)
+  - `NEXT_PUBLIC_AFFILIATE_ITEM_PORT_CAMPBELL_STAY_URL` (포트 캠벨 숙소)
+  - `NEXT_PUBLIC_AFFILIATE_ITEM_PHILLIP_ISLAND_TOUR_URL` (필립 아일랜드 투어)
+  - `NEXT_PUBLIC_AFFILIATE_ITEM_PUFFING_BILLY_URL` (퍼핑 빌리 티켓)
+  - `NEXT_PUBLIC_AFFILIATE_ITEM_RENTAL_CAR_URL` (렌터카 검색)
+  - `NEXT_PUBLIC_AFFILIATE_ITEM_FLIGHT_URL` (항공권 검색)
+- 도시 카테고리 검색 링크: `NEXT_PUBLIC_AFFILIATE_HOTEL_URL` 등 (`{city}` 치환, lib/monetization.ts).
+- 플래너 발행 탭에서도 항목별 링크를 직접 편집할 수 있다(카테고리·예약 항목 연결·상품/검색 종류).
+- 모든 제휴 영역에는 공정위 대가성 고지가 자동 표시된다.
+
 ### 6.2 Cloudflare D1
 ```bash
 npx wrangler login
