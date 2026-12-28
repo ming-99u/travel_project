@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import InfographicSvg from "@/components/InfographicSvg";
+import BackButton from "@/components/BackButton";
 import { DEMO_APP_PATH, DEMO_HUB_PATH, getDemoTrip } from "@/lib/data/trip";
 import { loginUrlFor } from "@/lib/access";
 import { buildInfographicModel } from "@/lib/infographic/model";
@@ -26,6 +27,7 @@ export default function SamplePreviewPage() {
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 pb-28 pt-5 md:px-6 md:pb-16">
+      <BackButton fallback="/" label="홈" />
       <nav aria-label="breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs" style={{ color: "var(--muted)" }}>
         <a href="/" className="inline-flex min-h-11 items-center underline-offset-2 hover:underline">홈</a>
         <span aria-hidden>›</span>

@@ -145,7 +145,7 @@ export default function MyTrips() {
         <a href="/" className="font-serif text-xl font-extrabold tracking-tight">
           트래블모아 <span className="text-xs font-normal" style={{ color: "var(--muted)" }}>내 여행</span>
         </a>
-        <span className="flex items-center gap-2"><a href="/" className="btn-ghost text-sm">← 홈</a><form method="post" action="/api/auth/logout"><button type="submit" className="btn-ghost text-sm">로그아웃</button></form></span>
+        <span className="flex items-center gap-2"><a href="/" className="back-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg><span>홈</span></a><form method="post" action="/api/auth/logout"><button type="submit" className="btn-ghost text-sm">로그아웃</button></form></span>
       </header>
       {msg ? <p className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900" role="status">{msg}</p> : null}
       {err ? <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{err}</p> : null}

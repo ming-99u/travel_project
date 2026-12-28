@@ -8,7 +8,7 @@ const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8")
 
 test("홈: 공유한 여행을 카드 형식으로 보여준다", () => {
   assert.match(page, /home-trip-card/);
-  assert.match(page, /home-day-card/);
+  assert.match(page, /SharedTripCards/);
   assert.match(page, /관리자 공개 여행/);
 });
 

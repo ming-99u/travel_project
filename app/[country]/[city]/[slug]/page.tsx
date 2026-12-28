@@ -6,6 +6,7 @@ import { AffiliateBadge, AffiliateInline } from "@/components/AffiliateSlot";
 import AdSlot from "@/components/AdSlot";
 import { adminDayAffiliateLinks, adminStayAffiliateLinks } from "@/lib/monetization";
 import JsonLd from "@/components/JsonLd";
+import BackButton from "@/components/BackButton";
 import { DEMO_APP_PATH, DEMO_CITY, DEMO_COUNTRY, DEMO_TRIP_SLUG, getDemoTrip } from "@/lib/data/trip";
 import { loginUrlFor } from "@/lib/access";
 import { buildHub } from "@/lib/public/build";
@@ -101,6 +102,7 @@ export default async function HubPage({ params }: { params: Promise<Params> }) {
 
   return (
     <main className="mx-auto max-w-5xl px-4 pb-20 pt-5 md:px-6">
+      <BackButton fallback="/#shared" label="공유한 여행" />
       <JsonLd data={jsonLd} />
       <nav aria-label="breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs" style={{ color: "var(--muted)" }}>
         <a href="/" className="underline-offset-2 hover:underline">홈</a>

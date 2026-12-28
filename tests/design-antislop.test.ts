@@ -18,7 +18,7 @@ test("재디자인: 벤토 그리드와 eyebrow, 화살표 장식이 없다", ()
   assert.match(page, /home-feature-list/);
 });
 
-test("재디자인: 날짜 번호는 정차점 원으로 한 번만 나온다", () => {
-  assert.match(page, /home-day-no" aria-label=/);
-  assert.match(css, /\.home-day-no \{[^}]*border: 2px solid var\(--route\)/s);
+test("재디자인: 홈에 날짜 카드가 없어 번호 중복이 없다", () => {
+  assert.doesNotMatch(page, /home-day-no/);
+  assert.match(page, /SharedTripCards/);
 });
