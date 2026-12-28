@@ -1161,3 +1161,40 @@ body { font-variant-numeric: tabular-nums; }
 .home-hero-note, .home-panel-head p { text-wrap: balance; word-break: keep-all; }
 /* 지도 로딩 자리 */
 .home-trip-visual { position: relative; background: var(--home-surface-2, #eef0f3); }
+
+/* Muse식 메뉴 정돈: 플로팅 알약 탭바 + 아이콘·라벨 행 + 검은 주 버튼 하나 */
+@media (max-width: 959px) {
+  .home-lnb {
+    inset-inline: 0.75rem;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    padding: 0.375rem;
+    border: 1px solid var(--home-border);
+    border-radius: 999px;
+    background: var(--home-surface);
+    box-shadow: 0 8px 28px rgba(20, 24, 31, 0.14);
+  }
+  .home-tab {
+    min-height: 52px; border-radius: 999px; gap: 1px;
+    font-size: 0.6875rem;
+  }
+  .home-tab[aria-selected="true"] {
+    background: var(--home-ink); color: #fff;
+  }
+  .home-tab[aria-selected="true"] .home-tab-dot { display: none; }
+  .home-footer { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 960px) {
+  .home-lnb {
+    border: 0; background: transparent; padding: 0; gap: 0.125rem;
+  }
+  .home-tab {
+    min-height: 48px; border-radius: 999px; padding-inline: 1rem;
+    font-size: 1rem; font-weight: 600; color: var(--home-ink);
+  }
+  .home-tab-hint { display: none; }
+  .home-tab:hover { background: var(--home-surface-2); }
+  .home-tab[aria-selected="true"] { background: var(--home-surface-2); font-weight: 800; }
+  .home-lnb-cta { margin-top: 1rem; min-height: 52px; background: #000; }
+}
+.home-btn-primary, .home-cta { background: #000; border-radius: 999px; }
+.home-btn-primary:hover, .home-cta:hover { background: #222; }
