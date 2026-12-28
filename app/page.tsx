@@ -96,11 +96,11 @@ export default function HomePage() {
           </div>
         </div>
       </article>
-      <p className="home-day-hint" aria-hidden="true">날짜별 카드 · 옆으로 밀어 보기 →</p>
+      <p className="home-day-hint" aria-hidden="true">날짜별 카드 · 옆으로 밀어 보기</p>
       <div className="home-day-row" aria-label="날짜별 여행기 카드">
         {days.map((d) => (
           <a key={d.id} href={`${DEMO_HUB_PATH}/day/${d.no}`} className="home-day-card">
-            <span className="home-day-no">{d.no}일차</span>
+            <span className="home-day-no" aria-label={`${d.no}일차`}>{d.no}</span>
             <span className="home-day-date">{d.date.slice(5).replace("-", "/")}</span>
             <strong>{d.title}</strong>
             <span className="home-day-stay">{d.stay} 숙박</span>
@@ -108,7 +108,7 @@ export default function HomePage() {
         ))}
         <a href="/app" className="home-day-card home-day-card-cta">
           <strong>내 여행도 카드로 공유하기</strong>
-          <span>계획을 만들면 이런 카드가 생겨요 →</span>
+          <span>계획을 만들면 이런 카드가 생겨요</span>
         </a>
       </div>
       <AdSlot slot="home" className="home-ad" />
@@ -119,12 +119,11 @@ export default function HomePage() {
     <>
       <section className="home-hero" aria-labelledby="home-title">
         <div className="home-hero-copy">
-          <p className="home-eyebrow">여행 전용 플랫폼</p>
           <h1 id="home-title">여행 계획,<br />한눈에 설계하고<br />한 장으로 공유하세요.</h1>
           <p className="home-lead">지도에서 일정을 채우면 동선 한 장이 자동으로 만들어져요. 지출·예약부터 여행기까지 한곳에서요.</p>
           <div className="home-hero-actions">
             <a href="/app" className="home-btn-primary">내 여행 설계 시작하기</a>
-            <a href="/sample" className="home-text-link">샘플 먼저 보기 →</a>
+            <a href="/sample" className="home-text-link">샘플 먼저 보기</a>
           </div>
           <p className="home-hero-note">공개 여행은 로그인 없이 볼 수 있어요</p>
         </div>
@@ -132,22 +131,22 @@ export default function HomePage() {
           <InfographicSvg model={ogModel} idPrefix="landing" ariaLabel="멜버른 7박 8일 동선 한 장 미리보기" />
           <figcaption>
             <span>계획에서 자동 생성된 동선 한 장</span>
-            <a href="/sample">샘플 미리보기 →</a>
+            <a href="/sample">샘플 미리보기</a>
           </figcaption>
         </figure>
       </section>
-      <div className="home-bento">
+      <div className="home-feature-list">
         {BENTO.map((f) => (
-          <article key={f.title} className={`home-bento-item home-bento-${f.size}`}>
+          <article key={f.title} className="home-feature-row">
             <h2>{f.title}</h2>
             <p>{f.text}</p>
-            <a href={f.href} className="home-text-link">{f.cta} →</a>
+            <a href={f.href} className="home-text-link">{f.cta}</a>
           </article>
         ))}
       </div>
       <section id="import" className="home-section home-import" aria-labelledby="import-title">
         <details>
-          <summary className="home-text-link" id="import-title">이미 만든 계획 불러오기 →</summary>
+          <summary className="home-text-link" id="import-title">이미 만든 계획 불러오기</summary>
           <div className="mt-4"><Importer /></div>
         </details>
       </section>

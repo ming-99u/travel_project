@@ -1,27 +1,27 @@
 @import "tailwindcss";
 
 @theme {
-  --font-serif: "Noto Serif KR", "Noto Serif CJK KR", "Nanum Myeongjo", "AppleMyungjo", Georgia, "Times New Roman", serif;
+  --font-serif: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", system-ui, sans-serif; /* 제목도 산세리프 단일 패밀리 (2026-12-28 재디자인) */
   --font-sans: "Pretendard", "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
-  --color-paper: #faf9f7;
+  --color-paper: #fbfbf9;
   --color-card: #ffffff;
-  --color-ink: #1c1b18;
-  --color-title: #1c1b18;
+  --color-ink: #14181f;
+  --color-title: #14181f;
   --color-muted: #59554c;
-  --color-line: #e8e4dc;
-  --color-teal: #0f6b73;
-  --color-coral: #e46a4f;
+  --color-line: #e3e6ea;
+  --color-teal: #1648c9;
+  --color-coral: #e4572e;
 }
 
 :root {
-  --paper: #faf9f7;
+  --paper: #fbfbf9;
   --card: #ffffff;
-  --ink: #1c1b18;
-  --title: #1c1b18;
+  --ink: #14181f;
+  --title: #14181f;
   --muted: #59554c;
-  --line: #e8e4dc;
-  --teal: #0f6b73;
-  --coral: #e46a4f;
+  --line: #e3e6ea;
+  --teal: #1648c9;
+  --coral: #e4572e;
 }
 
 html {
@@ -70,7 +70,7 @@ body {
 }
 .input:focus {
   border-color: var(--teal);
-  box-shadow: 0 0 0 3px rgba(15, 107, 115, 0.12);
+  box-shadow: 0 0 0 3px rgba(22, 72, 201, 0.14);
 }
 textarea.input {
   resize: vertical;
@@ -817,7 +817,7 @@ table.trip-table tr:last-child td {
 }
 
 /* ── UI 폴리시 (2026-12-27): AI 제품식 절제 ── */
-::selection { background: rgba(15, 107, 115, 0.18); }
+::selection { background: rgba(22, 72, 201, 0.16); }
 :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 0.375rem; }
 details > summary { cursor: pointer; list-style: none; }
 details > summary::-webkit-details-marker { display: none; }
@@ -1019,3 +1019,92 @@ img, svg, video, canvas { max-width: 100%; }
 .home-discovery-soon { margin-top: 0.75rem; font-size: 0.875rem; font-weight: 600; color: var(--home-muted); }
 .home-discovery-reference { margin-top: 1.25rem; min-width: 0; }
 .home-discovery-reference-title { margin-bottom: 0.5rem; font-size: 0.875rem; font-weight: 800; color: var(--home-muted); }
+
+/* ── 재디자인 (2026-12-28): 항로선(route line)이 브랜드 장치 ──────────
+   근거: frontend_design_antislop 스킬. 크림+명조+코랄, 동일 둥근 카드,
+   알약 버튼, eyebrow, 화살표 장식을 걷어내고 지도·일정표의 문법으로.
+   항로 블루 1색, 그림자 대신 선과 배경 단계, 숫자는 한 번만. */
+:root { --route: #1648c9; --route-ink: #0f379c; --signal: #e4572e; }
+body { font-variant-numeric: tabular-nums; }
+.card { border-radius: 12px; box-shadow: none; }
+.btn-primary, .btn-ghost { border-radius: 10px; }
+.btn-primary { background: var(--route); }
+.btn-primary:hover { background: var(--route-ink); }
+.chip { border-radius: 10px; }
+.input { border-radius: 10px; }
+.label { letter-spacing: 0; font-size: 13px; }
+
+.home {
+  --home-bg: #fbfbf9;
+  --home-surface: #ffffff;
+  --home-surface-2: #f1f3f6;
+  --home-border: #e3e6ea;
+  --home-ink: #14181f;
+  --home-muted: #59554c;
+  --home-accent: #1648c9;
+  --home-accent-ink: #0f379c;
+  --home-coral: #e4572e;
+  --home-radius: 12px;
+  --home-shadow: none;
+}
+.home-logo { letter-spacing: -0.03em; }
+.home-cta, .home-btn-primary, .home-btn-quiet, .home-lnb-cta { border-radius: 10px; }
+.home-cta, .home-btn-primary, .home-lnb-cta { background: var(--route); }
+.home-cta:hover, .home-btn-primary:hover, .home-lnb-cta:hover { background: var(--route-ink); }
+.home-panel-head h1 { font-size: clamp(1.625rem, 5vw, 2.25rem); letter-spacing: -0.025em; }
+.home-hero h1 { font-size: clamp(2rem, 7vw, 3.25rem); line-height: 1.18; letter-spacing: -0.03em; }
+.home-hero-visual, .home-trip-card { border-radius: 14px; box-shadow: none; }
+.home-hero-visual svg, .home-trip-visual svg { border-radius: 8px; }
+
+/* 동선 스파인: 도시를 잇는 선 + 정차점 */
+.home-trip-visual-compact { background: var(--home-surface-2); }
+.home-trip-visual-route { font-size: 1.25rem; letter-spacing: -0.02em; }
+.home-route-city {
+  border: 0; background: transparent; padding: 0.25rem 0; border-radius: 0;
+  position: relative; padding-left: 1.125rem;
+}
+.home-route-city::before {
+  content: ""; position: absolute; left: 0; top: 50%; translate: 0 -50%;
+  width: 9px; height: 9px; border-radius: 999px;
+  background: #fff; border: 2.5px solid var(--route);
+}
+.home-route-arrow { color: var(--route); font-weight: 400; }
+.home-tag { border-radius: 6px; background: var(--home-surface-2); }
+.home-tag-accent { background: var(--route); }
+
+/* 날짜 카드: 동일 카드 그리드 대신 정차점 번호가 있는 일정 행 */
+.home-day-card { border-radius: 12px; box-shadow: none; }
+.home-day-no {
+  display: inline-grid; place-items: center; width: 28px; height: 28px;
+  border-radius: 999px; border: 2px solid var(--route); color: var(--route-ink);
+  font-size: 0.8125rem; background: #fff;
+}
+.home-day-card-cta { background: var(--route); border-color: var(--route); }
+.home-day-card-cta .home-day-no { border-color: #fff; color: #fff; background: transparent; }
+
+/* 기능 목록: 벤토 그리드 대신 헤어라인 행 */
+.home-feature-list { border-top: 1px solid var(--home-border); }
+.home-feature-row {
+  display: grid; gap: 0.25rem 2rem; padding-block: 1.375rem;
+  border-bottom: 1px solid var(--home-border);
+}
+@media (min-width: 760px) {
+  .home-feature-row { grid-template-columns: 16rem minmax(0, 1fr) auto; align-items: baseline; }
+}
+.home-feature-row h2 { font-size: 1.1875rem; font-weight: 800; letter-spacing: -0.02em; }
+.home-feature-row p { color: var(--home-muted); line-height: 1.65; font-size: 0.9375rem; }
+.home-feature-row .home-text-link { color: var(--route-ink); }
+
+/* LNB/탭바: 선택 상태는 배경 단계 + 항로 점 */
+.home-tab[aria-selected="true"] .home-tab-dot { background: var(--route); }
+@media (min-width: 960px) {
+  .home-lnb { border-radius: 14px; box-shadow: none; }
+  .home-tab { border-radius: 10px; }
+}
+.home-discovery-input { border-radius: 999px; padding-inline: 1.25rem; }
+.home-discovery-chip { border-radius: 10px; }
+.home-discovery-chip[aria-pressed="true"] { background: var(--route); border-color: var(--route); }
+.home-stay-card { border-radius: 12px; box-shadow: none; }
+.home-stay-features li { border-radius: 6px; }
+.planner-bottom-nav button[aria-current="page"] .dot { background: var(--route); }
+.prose-trip blockquote { border-left-color: var(--route); border-radius: 0; }
