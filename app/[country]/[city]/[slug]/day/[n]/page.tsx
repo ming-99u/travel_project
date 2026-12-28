@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { AffiliateBadge, AffiliateInline } from "@/components/AffiliateSlot";
 import { adminDayAffiliateLinks } from "@/lib/monetization";
 import JsonLd from "@/components/JsonLd";
+import BackButton from "@/components/BackButton";
 import { DEMO_CITY, DEMO_COUNTRY, DEMO_TRIP_SLUG, getDemoTrip } from "@/lib/data/trip";
 import { buildDay, buildHub } from "@/lib/public/build";
 import { shortDate, weekdayKo } from "@/lib/format";
@@ -85,6 +86,7 @@ export default async function DayPage({ params }: { params: Promise<Params> }) {
 
   return (
     <main className="mx-auto max-w-3xl px-4 pb-20 pt-5 md:px-6">
+      <BackButton fallback={day.hubHref} label="전체 계획" />
       <JsonLd data={jsonLd} />
       <nav aria-label="breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs" style={{ color: "var(--muted)" }}>
         <a href="/" className="hover:underline">홈</a>

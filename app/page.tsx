@@ -4,6 +4,7 @@ import AdSlot from "@/components/AdSlot";
 import Importer from "@/components/Importer";
 import HomeTabs from "@/components/HomeTabs";
 import DiscoveryPanel from "@/components/DiscoveryPanel";
+import SharedTripCards from "@/components/SharedTripCards";
 import { DEMO_HUB_PATH, getDemoTrip } from "@/lib/data/trip";
 import { buildInfographicModel } from "@/lib/infographic/model";
 import { dateRange, tripNights } from "@/lib/format";
@@ -55,62 +56,60 @@ export default function HomePage() {
     <>
       <div className="home-panel-head">
         <h2>공유한 여행</h2>
-        <p>공개된 여행을 카드로 둘러보세요. 로그인 없이 볼 수 있어요.</p>
+        <p>공개된 여행을 넘겨보며 둘러보세요. 로그인 없이 볼 수 있어요.</p>
       </div>
-      <article className="home-trip-card">
-        <div className="home-trip-visual home-trip-visual-cover">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/home-trip-cover.png"
-            alt={`${trip.trip.title} 동선 지도 — ${routeCities.join(" → ")}`}
-            width={1200}
-            height={800}
-            loading="lazy"
-          />
-        </div>
-        <div className="home-trip-body">
-          <div className="home-trip-tags">
-            <span className="home-tag home-tag-accent">관리자 공개 여행</span>
-            <span className="home-tag">{nights}박 {days.length}일</span>
-            <span className="home-tag">부부 2인</span>
+      <SharedTripCards count={3}>
+        <article className="home-trip-card shared-card">
+          <div className="home-trip-visual home-trip-visual-cover">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/home-trip-cover.png" alt={`${trip.trip.title} 동선 지도 — ${routeCities.join(" → ")}`} width={1200} height={800} loading="lazy" />
           </div>
-          <h2>{trip.trip.title}</h2>
-          <p className="home-trip-sub">{trip.trip.tagline}</p>
-          <p className="home-trip-route" aria-label="동선">
-            {routeCities.map((c, i) => (
-              <span key={`${c}-${i}`}>
-                {i > 0 && <span className="home-route-arrow" aria-hidden="true">→</span>}
-                <span className="home-route-city">{c}</span>
-              </span>
-            ))}
-          </p>
-          <dl className="home-trip-meta">
-            <div><dt>기간</dt><dd className="home-trip-period">{dateRange(trip.trip.startDate, trip.trip.endDate)}</dd></div>
-            <div><dt>숙소</dt><dd>{stays.length}곳</dd></div>
-            <div><dt>일정</dt><dd>{days.length}일 기록</dd></div>
-          </dl>
-          <p className="home-trip-note">비식별 샘플 여행이에요. 실제 예약번호·실명은 들어 있지 않아요.</p>
-          <div className="home-trip-actions">
-            <a href={DEMO_HUB_PATH} className="home-btn-primary">여행기 열기</a>
-            <a href="/sample" className="home-btn-quiet">미리보기</a>
+          <div className="home-trip-body">
+            <div className="home-trip-tags">
+              <span className="home-tag home-tag-accent">관리자 공개 여행</span>
+              <span className="home-tag">{nights}박 {days.length}일</span>
+            </div>
+            <h2>{trip.trip.title}</h2>
+            <p className="home-trip-sub">{trip.trip.tagline}</p>
+            <p className="home-trip-route" aria-label="동선">
+              {routeCities.map((c, i) => (
+                <span key={`${c}-${i}`}>
+                  {i > 0 && <span className="home-route-arrow" aria-hidden="true">→</span>}
+                  <span className="home-route-city">{c}</span>
+                </span>
+              ))}
+            </p>
+            <dl className="home-trip-meta">
+              <div><dt>기간</dt><dd className="home-trip-period">{dateRange(trip.trip.startDate, trip.trip.endDate)}</dd></div>
+              <div><dt>숙소</dt><dd>{stays.length}곳</dd></div>
+              <div><dt>일정</dt><dd>{days.length}일 기록</dd></div>
+            </dl>
+            <div className="home-trip-actions">
+              <a href={DEMO_HUB_PATH} className="home-btn-primary">여행기 열기</a>
+            </div>
           </div>
-        </div>
-      </article>
-      <p className="home-day-hint" aria-hidden="true">날짜별 카드 · 옆으로 밀어 보기</p>
-      <div className="home-day-row" aria-label="날짜별 여행기 카드">
-        {days.map((d) => (
-          <a key={d.id} href={`${DEMO_HUB_PATH}/day/${d.no}`} className="home-day-card">
-            <span className="home-day-no" aria-label={`${d.no}일차`}>{d.no}</span>
-            <span className="home-day-date">{d.date.slice(5).replace("-", "/")}</span>
-            <strong>{d.title}</strong>
-            <span className="home-day-stay">{d.stay} 숙박</span>
-          </a>
-        ))}
-        <a href="/app" className="home-day-card home-day-card-cta">
-          <strong>내 여행도 카드로 공유하기</strong>
-          <span>계획을 만들면 이런 카드가 생겨요</span>
-        </a>
-      </div>
+        </article>
+        <article className="home-trip-card shared-card shared-card-plain">
+          <div className="home-trip-body">
+            <div className="home-trip-tags"><span className="home-tag">샘플</span></div>
+            <h2>샘플 여행 미리보기</h2>
+            <p className="home-trip-sub">로그인 없이 일정·숙소·동선 한 장을 둘러보고, 마음에 들면 복사해서 내 여행으로 시작하세요.</p>
+            <div className="home-trip-actions">
+              <a href="/sample" className="home-btn-primary">미리보기</a>
+            </div>
+          </div>
+        </article>
+        <article className="home-trip-card shared-card shared-card-plain">
+          <div className="home-trip-body">
+            <div className="home-trip-tags"><span className="home-tag">새 여행</span></div>
+            <h2>내 여행도 카드로 공유하기</h2>
+            <p className="home-trip-sub">계획을 만들면 동선 한 장과 이런 카드가 생겨요. 날짜별 일정은 여행 안에서 봐요.</p>
+            <div className="home-trip-actions">
+              <a href="/app" className="home-btn-primary">여행 만들기</a>
+            </div>
+          </div>
+        </article>
+      </SharedTripCards>
       <AdSlot slot="home" className="home-ad" />
     </>
   );

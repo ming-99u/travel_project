@@ -24,12 +24,12 @@ test("모바일: 여행 카드 정보 그리드 2열, 기간이 화면을 밀지
   assert.match(css, /\.home-trip-actions \.home-btn-primary,[^}]*flex: 1 1 0;/s);
 });
 
-test("모바일: 날짜별 카드 스냅 스크롤에 다음 카드 peek와 힌트", () => {
-  assert.match(page, /home-day-hint/);
-  assert.match(page, /옆으로 밀어 보기/);
-  assert.match(css, /\.home-day-card \{ flex-basis: 78%;/);
-  assert.match(css, /scroll-padding-inline: 1rem;/);
-  assert.match(css, /@media \(min-width: 960px\) \{[\s\S]*?\.home-day-hint \{ display: none; \}/);
+test("모바일: 공유 여행 카드 스냅 캐러셀, 날짜 슬라이드 없음", () => {
+  assert.match(page, /SharedTripCards/);
+  assert.doesNotMatch(page, /home-day-row/);
+  assert.match(css, /\.shared-card \{ flex: 0 0 86%;/);
+  assert.match(css, /scroll-snap-type: x mandatory/);
+  assert.match(css, /\.shared-dots/);
 });
 
 test("모바일: 헤더·하단 탭바 불투명 배경 (스크롤 시 본문 비침 없음)", () => {
@@ -39,7 +39,7 @@ test("모바일: 헤더·하단 탭바 불투명 배경 (스크롤 시 본문 �
 });
 
 test("모바일: 하단 탭 짧은 라벨 한 줄, 데스크톱은 전체 라벨", () => {
-  for (const short of ["공유 여행", "계획하기", "숙소 찾기", "투어상품"]) {
+  for (const short of ["공유한 여행", "계획하기", "숙소", "투어상품"]) {
     assert.match(tabs, new RegExp(`shortLabel: "${short}"`));
   }
   assert.match(tabs, /aria-label=\{tab\.label\}/);

@@ -361,7 +361,7 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
           )}
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
-          <a href="/app" className="btn-ghost">← 내 여행</a>
+          <a href="/app" className="back-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg><span>내 여행</span></a>
           {isDemoId ? (
             <button type="button" className="btn-primary" disabled={cloning} onClick={() => void cloneDemoHere()} data-testid="clone-demo">
               {cloning ? "복사 중…" : "샘플 여행 복사해서 시작하기"}
@@ -382,7 +382,7 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
       <header className="mb-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <a href="/app" className="inline-flex min-h-11 items-center text-sm font-semibold hover:underline" style={{ color: "var(--muted)" }}>← 내 여행</a>
+            <a href="/app" className="back-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg><span>내 여행</span></a>
             <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
               <h1 className="font-serif text-2xl font-extrabold tracking-tight md:text-[32px] md:leading-tight">{state.trip.title}</h1>
               <span className="rounded-full bg-[var(--ink)] px-2 py-0.5 text-[11px] font-bold text-white">{ddayLabel}</span>
