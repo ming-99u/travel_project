@@ -1324,3 +1324,17 @@ body { background: #ffffff; }
   }
   html { scroll-behavior: auto; }
 }
+
+/* UX 5차: 실기기 라이브 점검 수정
+   - 뒤로가기 스크롤 복원 시 고정 헤더(4rem)가 카드 배지 윗부분을 가림
+     → 문서 스크롤 패딩 + 카드 스크롤 마진으로 헤더 아래에 멈추게
+   - 플로팅 탭바가 첫 화면 카드 아랫부분을 가림
+     → 모바일 패널·카드 트랙 아래 여백을 탭바 높이만큼 확보 */
+html { scroll-padding-top: 4.75rem; }
+.home-trip-card, .shared-card, .home-panel-head, .home-section { scroll-margin-top: 4.75rem; }
+@media (max-width: 959px) {
+  .home-layout { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+  .home-panel { padding-bottom: 1rem; }
+  .shared-track { padding-bottom: 1.25rem; }
+  .shared-dots { padding-bottom: 0.5rem; }
+}
