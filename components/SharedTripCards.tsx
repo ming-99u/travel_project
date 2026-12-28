@@ -170,7 +170,7 @@ export default function SharedTripCards({ items }: { items: SharedFeedItem[] }) 
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="도시·여행 이름으로 찾기 (예: 멜버른)"
+          placeholder="도시·여행 이름 찾기"
           autoComplete="off"
           enterKeyHint="search"
           className="shared-search"
