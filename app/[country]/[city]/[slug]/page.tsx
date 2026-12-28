@@ -105,11 +105,11 @@ export default async function HubPage({ params }: { params: Promise<Params> }) {
       <BackButton fallback="/#shared" label="공유한 여행" />
       <JsonLd data={jsonLd} />
       <nav aria-label="breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs" style={{ color: "var(--muted)" }}>
-        <a href="/" className="underline-offset-2 hover:underline">홈</a>
+        <a href="/" className="inline-flex min-h-11 items-center underline-offset-2 hover:underline">홈</a>
         <span aria-hidden>›</span>
-        <a href={`/${hub.country.slug}`} className="underline-offset-2 hover:underline">{hub.country.name}</a>
+        <a href={`/${hub.country.slug}`} className="inline-flex min-h-11 items-center underline-offset-2 hover:underline">{hub.country.name}</a>
         <span aria-hidden>›</span>
-        <a href={`/${hub.country.slug}/${hub.city.slug}`} className="underline-offset-2 hover:underline">{hub.city.name}</a>
+        <a href={`/${hub.country.slug}/${hub.city.slug}`} className="inline-flex min-h-11 items-center underline-offset-2 hover:underline">{hub.city.name}</a>
         <span aria-hidden>›</span>
         <span>{hub.title}</span>
         <span aria-hidden>›</span>
@@ -326,8 +326,8 @@ export default async function HubPage({ params }: { params: Promise<Params> }) {
           발행{hub.publishedAt ? ` · ${hub.publishedAt.slice(0, 10)}` : ""} · 지도 배경 Natural Earth (public domain) · 이동 시간은 대략치예요.
         </p>
         <p className="mt-1">
-          <a href={`/${hub.country.slug}/${hub.city.slug}`} className="underline-offset-2 hover:underline">{hub.city.name} 여행기 목록</a> ·{" "}
-          <a href="/" className="underline-offset-2 hover:underline">트래블모아 홈</a>
+          <a href={`/${hub.country.slug}/${hub.city.slug}`} className="inline-flex min-h-11 items-center underline-offset-2 hover:underline">{hub.city.name} 여행기 목록</a> ·{" "}
+          <a href="/" className="inline-flex min-h-11 items-center underline-offset-2 hover:underline">트래블모아 홈</a>
         </p>
       </footer>
 

@@ -1198,3 +1198,129 @@ body { font-variant-numeric: tabular-nums; }
 }
 .home-btn-primary, .home-cta { background: #000; border-radius: 999px; }
 .home-btn-primary:hover, .home-cta:hover { background: #222; }
+
+/* UX 2차: 화이트 셸 + 클린 LNB (Claude/ChatGPT/Gemini 웹 셸 참고)
+   PC는 흰 바탕에 아이콘+라벨 행 LNB, 선택은 연한 알약. 모바일은 하단 플로팅 알약 유지. */
+:root { --paper: #ffffff; }
+body { background: #ffffff; }
+.home { --home-bg: #ffffff; --home-surface-2: #f4f5f7; background: #ffffff; }
+.home-header { background: rgba(255,255,255,.92); }
+.home-lnb-section { display: none; }
+@media (min-width: 960px) {
+  .home-lnb {
+    position: sticky; top: 5rem; align-self: start;
+    background: #ffffff; border: 1px solid var(--home-border);
+    border-radius: 16px; padding: 0.75rem;
+  }
+  .home-lnb-section {
+    display: block; padding: 0.75rem 1rem 0.25rem;
+    font-size: 0.8125rem; font-weight: 700; color: var(--home-muted);
+  }
+  .home-lnb-section:first-child { padding-top: 0.25rem; }
+  .home-tab { min-height: 48px; }
+  .home-tab[aria-selected="true"] { background: #f0f2f5; }
+}
+/* 계획 불러오기: 접힌 링크가 아니라 보이는 행 */
+.home-import-details { border: 1px solid var(--home-border); border-radius: 12px; background: #fff; padding: 0 1rem 1rem; }
+.home-import-summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  min-height: 64px; padding-block: 0.75rem; cursor: pointer; list-style: none;
+}
+.home-import-summary::-webkit-details-marker { display: none; }
+.home-import-title { display: block; font-size: 1.0625rem; font-weight: 800; color: var(--home-ink); }
+.home-import-desc { display: block; margin-top: 0.125rem; font-size: 0.875rem; color: var(--home-muted); }
+.home-import-chevron { font-size: 1.5rem; line-height: 1; color: var(--home-muted); transition: transform .2s; }
+.home-import-details[open] .home-import-chevron { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .home-import-chevron { transition: none; } }
+/* 숙소·투어: 입력+검색 한 행, 결과로 바로 이동 */
+.home-discovery-row { display: flex; gap: 0.5rem; min-width: 0; }
+.home-discovery-row .home-discovery-input { flex: 1 1 auto; min-width: 0; }
+.home-discovery-submit {
+  flex: none; min-height: 52px; padding-inline: 1.125rem; border-radius: 999px;
+  background: #000; color: #fff; font-weight: 800; font-size: 0.9375rem; cursor: pointer;
+}
+.home-discovery-submit:disabled { background: #d8dce2; color: #6b7280; cursor: not-allowed; }
+.home-discovery-empty {
+  border: 1px dashed var(--home-border); border-radius: 12px; background: #fff;
+  padding: 1rem; margin-bottom: 1rem; font-size: 0.9375rem; color: var(--home-muted);
+}
+.home-discovery-results { scroll-margin-top: 5rem; }
+/* 플래너 첫 진입 한 줄 안내 */
+.planner-onboarding {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem;
+  margin-top: 0.75rem; border: 1px solid var(--line); border-radius: 12px;
+  background: #f7f9ff; padding: 0.75rem 1rem; font-size: 0.9375rem; line-height: 1.6;
+}
+.planner-onboarding p { flex: 1 1 16rem; min-width: 0; }
+.planner-onboarding-close {
+  flex: none; min-height: 44px; padding-inline: 1rem; border-radius: 999px;
+  background: #000; color: #fff; font-weight: 700; cursor: pointer;
+}
+/* 지도: 로딩 표시 + 작은 글자·줌 버튼 정리 */
+.trip-map-loading {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 0.625rem;
+  background: #eef1f4; color: #3c4450; font-size: 0.9375rem; font-weight: 700; z-index: 500; pointer-events: none;
+}
+.trip-map-spinner {
+  width: 18px; height: 18px; border-radius: 999px; flex: none;
+  border: 2.5px solid #c6ced8; border-top-color: var(--route, #1648c9);
+  animation: trip-map-spin .8s linear infinite;
+}
+@keyframes trip-map-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .trip-map-spinner { animation: none; } }
+.trip-map-wrap .leaflet-bar a {
+  width: 44px; height: 44px; line-height: 44px; font-size: 20px;
+}
+.trip-map-wrap .leaflet-control-attribution {
+  font-size: 11px; line-height: 1.5; padding: 2px 6px; background: rgba(255,255,255,.9);
+}
+.trip-map-wrap .leaflet-tooltip.trip-pin-tip { font-size: 13px; font-weight: 700; padding: 4px 8px; }
+.home-my-actions .home-hero-note { flex: 1 1 100%; margin-top: 0; }
+
+/* UX 3차: 공유 피드 검색·필터·정렬 + 동선 썸네일 + 모션 다듬기 */
+/* 칩 터치 영역 44px (예약 필터·일차·인포그래픽 프리셋 공통) */
+.chip { min-height: 44px; }
+@media (max-width: 767px) { .chip { min-height: 44px; } }
+.shared-toolbar { display: flex; gap: 0.5rem; min-width: 0; margin-bottom: 0.625rem; }
+.shared-search {
+  flex: 1 1 auto; min-width: 0; min-height: 52px; box-sizing: border-box;
+  padding: 0.75rem 1.25rem; border: 1px solid var(--home-border); border-radius: 999px;
+  background: #fff; color: var(--home-ink); font-size: 16px; font-weight: 600;
+}
+.shared-search:focus-visible, .shared-sort:focus-visible { outline: 2px solid var(--route, #1648c9); outline-offset: 2px; }
+.shared-sort {
+  flex: none; min-height: 52px; max-width: 42%; padding-inline: 0.75rem;
+  border: 1px solid var(--home-border); border-radius: 999px; background: #fff;
+  color: var(--home-ink); font-size: 0.9375rem; font-weight: 700; cursor: pointer;
+}
+.shared-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
+.shared-filter {
+  min-height: 44px; padding: 0.5rem 0.9375rem; border-radius: 999px;
+  border: 1px solid var(--home-border); background: #fff; color: var(--home-ink);
+  font-size: 0.9375rem; font-weight: 700; cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.shared-filter:hover { border-color: var(--route, #1648c9); }
+.shared-filter.is-on { background: #000; border-color: #000; color: #fff; }
+.shared-count { margin-left: auto; font-size: 0.875rem; font-weight: 700; color: var(--home-muted); }
+.shared-empty {
+  border: 1px dashed var(--home-border); border-radius: 12px; background: #fff;
+  padding: 1.5rem 1.25rem; display: grid; gap: 1rem; justify-items: start;
+  color: var(--home-muted); line-height: 1.65;
+}
+.shared-empty strong { color: var(--home-ink); }
+.shared-thumb { display: grid; place-items: center; min-height: 13rem; padding: 1rem; background: #f4f6fb; }
+.shared-thumb svg { width: 100%; max-width: 22rem; height: auto; display: block; }
+.shared-card { transition: border-color 0.15s ease; }
+.shared-card:hover { border-color: #c3cad4; }
+/* 탭 전환·카드 등장: 행동에 답하는 짧은 모션만 */
+@keyframes home-panel-in { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+.home-panel:not([hidden]) { animation: home-panel-in 0.18s ease-out; }
+.home-tab { transition: background 0.15s ease, color 0.15s ease; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+  }
+  html { scroll-behavior: auto; }
+}

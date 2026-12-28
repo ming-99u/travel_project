@@ -23,10 +23,11 @@ test("감사 후속 #2: 공개 허브에 복제 CTA가 있다", () => {
 test("감사 후속 #3: 홈 카드에서 동선 이미지 중복을 줄이고 대표 커버로 채운다", () => {
   const home = read("app/page.tsx");
   assert.equal((home.match(/<InfographicSvg/g) ?? []).length, 1);
-  assert.match(home, /home-trip-visual-cover/);
-  assert.match(home, /src="\/home-trip-cover\.png"/);
+  const feed = read("components/SharedTripCards.tsx");
+  assert.match(feed, /home-trip-visual-cover/);
+  assert.match(home, /src: "\/home-trip-cover\.png"/);
   assert.doesNotMatch(home, /home-trip-visual-compact/);
-  assert.match(home, /href="\/sample"/);
+  assert.match(home, /href: "\/sample"/);
 });
 
 test("감사 후속 #4: 주요 삭제에 확인이 있다", () => {

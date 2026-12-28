@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import BackButton from "@/components/BackButton";
 
 /** 개인정보처리방침·이용약관에 공개하는 운영자 문의 이메일 (의도적으로 공개하는 연락처) */
 export const LEGAL_CONTACT_EMAIL = "gmg0405@gmail.com";
@@ -20,8 +21,9 @@ export default function LegalPage({
 }) {
   return (
     <main className="mx-auto w-full max-w-3xl px-4 pb-20 pt-6 md:px-6">
+      <BackButton fallback="/" label="홈" />
       <nav className="text-xs" style={{ color: "var(--muted)" }} aria-label="위치">
-        <a href="/" className="hover:underline">
+        <a href="/" className="inline-flex min-h-11 items-center hover:underline">
           홈
         </a>{" "}
         <span aria-hidden>›</span>{" "}
@@ -45,13 +47,13 @@ export default function LegalPage({
         className="mt-8 flex flex-wrap gap-x-5 gap-y-2 border-t border-[var(--line)] pt-4 text-sm font-bold"
         aria-label="정책 문서"
       >
-        <a href="/privacy" className="underline">
+        <a href="/privacy" className="inline-flex min-h-11 items-center underline">
           개인정보처리방침
         </a>
-        <a href="/terms" className="underline">
+        <a href="/terms" className="inline-flex min-h-11 items-center underline">
           이용약관
         </a>
-        <a href="/" className="underline">
+        <a href="/" className="inline-flex min-h-11 items-center underline">
           트래블모아 홈
         </a>
       </footer>

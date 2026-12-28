@@ -32,8 +32,8 @@ export default async function CityIndexPage({ params }: { params: Promise<Params
   return (
     <main className="mx-auto max-w-3xl px-4 pb-20 pt-6 md:px-6">
       <nav aria-label="breadcrumb" className="text-xs" style={{ color: "var(--muted)" }}>
-        <a href="/" className="hover:underline">홈</a> <span aria-hidden>›</span>
-        <a href={`/${hub.country.slug}`} className="hover:underline">{hub.country.name}</a> <span aria-hidden>›</span>
+        <a href="/" className="inline-flex min-h-11 items-center hover:underline">홈</a> <span aria-hidden>›</span>
+        <a href={`/${hub.country.slug}`} className="inline-flex min-h-11 items-center hover:underline">{hub.country.name}</a> <span aria-hidden>›</span>
         <span className="font-bold" style={{ color: "var(--ink)" }}>{hub.city.name}</span>
       </nav>
       <h1 className="mt-2 font-serif text-3xl font-extrabold tracking-tight">{hub.city.name} 여행기</h1>

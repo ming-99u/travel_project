@@ -27,8 +27,8 @@ test("홈 <h1>은 1개(히어로)만, 탭 패널 제목은 h2", () => {
 });
 
 test("홈 공유 여행 카드: 빈 베이지 박스 대신 정적 대표 커버(og-default.png)로 채운다", () => {
-  assert.match(page, /home-trip-visual-cover/);
-  assert.match(page, /src="\/home-trip-cover\.png"/);
+  assert.match(read("components/SharedTripCards.tsx"), /home-trip-visual-cover/);
+  assert.match(page, /src: "\/home-trip-cover\.png"/);
   assert.match(css, /\.home-trip-visual-cover img \{[^}]*object-fit: cover/s);
   for (const rel of ["../public/og-default.png", "../public/home-trip-cover.png"]) {
     assert.ok(existsSync(new URL(rel, import.meta.url)), rel);

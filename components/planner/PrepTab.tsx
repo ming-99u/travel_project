@@ -17,7 +17,7 @@ function SectionTitle({ title, desc, right }: { title: string; desc?: string; ri
   return (
     <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
       <div>
-        <h2 className="font-serif text-2xl font-extrabold tracking-tight">{title}</h2>
+        <h2 tabIndex={-1} className="font-serif text-2xl font-extrabold tracking-tight outline-none">{title}</h2>
         {desc ? (
           <p className="mt-0.5 text-xs" style={{ color: "var(--muted)" }}>
             {desc}
@@ -52,7 +52,11 @@ export default function PrepTab({ state, update, secrets, setSecrets }: Props) {
             href={`#${id}`}
             onClick={(e) => {
               e.preventDefault();
-              document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+              const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+              const section = document.getElementById(id);
+              section?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+              // 키보드 포커스도 섹션 제목으로 옮겨 다음 Tab이 그 섹션부터 이어지게
+              section?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
             }}
             className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-[var(--line)] bg-white px-4 text-sm font-semibold hover:bg-[var(--paper)]"
           >
@@ -61,7 +65,7 @@ export default function PrepTab({ state, update, secrets, setSecrets }: Props) {
         ))}
       </nav>
       {/* 숙소 */}
-      <section id="prep-stays" className="scroll-mt-6">
+      <section id="prep-stays" className="scroll-mt-24">
         <SectionTitle
           title="숙소"
           desc={`${state.stays.length}곳 · ${stayNights}박 · 머무는 곳과 체크인·체크아웃을 정리해요.`}
@@ -70,7 +74,7 @@ export default function PrepTab({ state, update, secrets, setSecrets }: Props) {
       </section>
 
       {/* 예약 */}
-      <section id="prep-bookings" className="scroll-mt-6">
+      <section id="prep-bookings" className="scroll-mt-24">
         <SectionTitle
           title="예약"
           desc={`${state.bookings.length}건 · 완료 ${bookingDone}건 · 항공·숙소·투어 예약을 확인해요. 예약번호 같은 민감정보는 따로 안전하게 보관돼요.`}
@@ -79,13 +83,13 @@ export default function PrepTab({ state, update, secrets, setSecrets }: Props) {
       </section>
 
       {/* 체크리스트 */}
-      <section id="prep-checks" className="scroll-mt-6">
+      <section id="prep-checks" className="scroll-mt-24">
         <SectionTitle title="체크리스트" desc={`${checkDone}/${checkTotal} 완료 · 출발 전에 챙길 것을 묶음별로 확인해요.`} />
         <ChecksTab state={state} update={update} />
       </section>
 
       {/* 여행 정보 · 메모 */}
-      <section id="prep-memo" className="scroll-mt-6">
+      <section id="prep-memo" className="scroll-mt-24">
         <SectionTitle title="여행 정보 · 메모" desc="나만 보는 메모와 여행 소개 문장을 적어 두는 곳이에요." />
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="card space-y-3 p-4">

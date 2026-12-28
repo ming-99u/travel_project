@@ -60,6 +60,7 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
   const [notice, setNotice] = useState("");
   const [cloning, setCloning] = useState(false);
   const [postsCount, setPostsCount] = useState(0);
+  const [showOnboarding, setShowOnboarding] = useState(false);
   const firstSave = useRef(true);
   const saveTimer = useRef<number | null>(null);
   const prevSecrets = useRef<BookingSecrets>(EMPTY_SECRETS);
@@ -227,15 +228,41 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
     [tripId, meta],
   );
 
-  // 안 메뉴 바깥 클릭 시 닫기
+  // 안 메뉴 바깥 클릭·Escape 시 닫기 (Escape면 버튼으로 포커스 복귀)
   useEffect(() => {
     if (!optionMenuOpen) return;
     const onDown = (e: MouseEvent) => {
       if (optionMenuRef.current && !optionMenuRef.current.contains(e.target as Node)) setOptionMenuOpen(false);
     };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOptionMenuOpen(false);
+      optionMenuRef.current?.querySelector<HTMLButtonElement>('[data-testid="option-menu-button"]')?.focus();
+    };
     document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
   }, [optionMenuOpen]);
+
+  useEffect(() => {
+    try {
+      setShowOnboarding(window.localStorage.getItem(`travel-project:onboarded:${tripId}`) !== "1");
+    } catch {
+      setShowOnboarding(true);
+    }
+  }, [tripId]);
+
+  const dismissOnboarding = useCallback(() => {
+    setShowOnboarding(false);
+    try {
+      window.localStorage.setItem(`travel-project:onboarded:${tripId}`, "1");
+    } catch {
+      /* ignore */
+    }
+  }, [tripId]);
 
   const changeTab = useCallback((k: TabKey) => {
     setTab(k);
@@ -247,10 +274,11 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
   const jumpTab = useCallback(
     (k: TabKey, anchor?: string) => {
       changeTab(k);
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (anchor) {
-        window.setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+        window.setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }), 80);
       } else {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
       }
     },
     [changeTab],
@@ -395,7 +423,7 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
             <div className="relative mt-1.5 inline-block" ref={optionMenuRef}>
               <button
                 type="button"
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[var(--line)] bg-white px-3.5 py-1.5 text-[13px] font-semibold hover:bg-[var(--paper)]"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--line)] bg-white px-3.5 py-1.5 text-[13px] font-semibold hover:bg-[var(--paper)]"
                 onClick={() => {
                   setOptionMenuOpen((v) => !v);
                   if (!optionMenuOpen) void refreshOptions();
@@ -416,7 +444,7 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
                         role="menuitemradio"
                         aria-checked={o.isActive}
                         onClick={() => (o.isActive ? setOptionMenuOpen(false) : void switchOption(o.id))}
-                        className={`flex min-w-0 grow items-center gap-1.5 rounded-xl px-2.5 py-2.5 text-left text-sm hover:bg-[var(--paper)] ${o.isActive ? "font-extrabold" : ""}`}
+                        className={`flex min-h-11 min-w-0 grow items-center gap-1.5 rounded-xl px-2.5 py-2 text-left text-sm hover:bg-[var(--paper)] ${o.isActive ? "font-extrabold" : ""}`}
                         data-testid={`option-${o.name}`}
                       >
                         <span className="w-3 shrink-0" style={{ color: "var(--teal)" }}>{o.isActive ? "✓" : ""}</span>
@@ -430,14 +458,14 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
                     </div>
                   ))}
                   <div className="my-1 border-t border-[var(--line)]" />
-                  <button type="button" role="menuitem" className="block w-full rounded-xl px-2.5 py-2.5 text-left text-sm hover:bg-[var(--paper)]" onClick={() => void cloneOption()} data-testid="option-clone">
+                  <button type="button" role="menuitem" className="flex min-h-11 w-full items-center rounded-xl px-2.5 py-2 text-left text-sm hover:bg-[var(--paper)]" onClick={() => void cloneOption()} data-testid="option-clone">
                     + 안 복제 (지금 설계를 하나 더)
                   </button>
                   {options.length > 1 ? (
                     <button
                       type="button"
                       role="menuitem"
-                      className="block w-full rounded-xl px-2.5 py-1.5 text-left text-xs hover:bg-[var(--paper)]"
+                      className="flex min-h-11 w-full items-center rounded-xl px-2.5 py-1.5 text-left text-sm hover:bg-[var(--paper)]"
                       onClick={() => {
                         setOptionMenuOpen(false);
                         setShowCompare(true);
@@ -467,7 +495,7 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
           <div className="card mt-3 overflow-x-auto p-3" data-testid="option-compare-table">
             <div className="mb-2 flex items-center justify-between gap-2">
               <h3 className="text-sm font-extrabold">안 비교</h3>
-              <button type="button" className="text-xs underline" style={{ color: "var(--muted)" }} onClick={() => setShowCompare(false)}>
+              <button type="button" className="inline-flex min-h-11 items-center px-2 text-sm underline" style={{ color: "var(--muted)" }} onClick={() => setShowCompare(false)}>
                 닫기
               </button>
             </div>
@@ -501,6 +529,17 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
                 ))}
               </tbody>
             </table>
+          </div>
+        ) : null}
+
+        {showOnboarding ? (
+          <div className="planner-onboarding" role="note" data-testid="planner-onboarding">
+            <p>
+              <b>처음이세요?</b> 장소 검색으로 일정을 넣고, 날짜별 골라놓기에서 숙소·투어를 모은 뒤, 비용·준비 탭을 채우면 돼요. 바꾸면 자동 저장돼요.
+            </p>
+            <button type="button" className="planner-onboarding-close" onClick={dismissOnboarding} aria-label="안내 닫기">
+              알겠어요
+            </button>
           </div>
         ) : null}
 

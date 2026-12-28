@@ -289,14 +289,14 @@ export default function PostsTab({ tripId, tripSlug, dayCount, onCountChange }: 
             <button type="button" className="btn-primary text-sm" disabled={busy} onClick={() => save("published")} data-testid="post-save-publish">{draft.status === "published" ? "공개 수정 저장" : "공개 발행"}</button>
             <button type="button" className="btn-ghost text-sm" onClick={() => { setDraft(null); setError(""); resetCover(); }}>닫기</button>
             {draft.id && draft.status === "published" ? (
-              <a className="text-sm font-bold underline" href={`/blog/${tripSlug}/${draft.slug || ""}`} target="_blank" rel="noopener noreferrer" data-testid="post-public-link">
+              <a className="inline-flex min-h-11 items-center text-sm font-bold underline" href={`/blog/${tripSlug}/${draft.slug || ""}`} target="_blank" rel="noopener noreferrer" data-testid="post-public-link">
                 공개 글 보기 ↗
               </a>
             ) : null}
             {draft.id ? (
               <button
                 type="button"
-                className="ml-auto text-xs text-red-700 underline"
+                className="ml-auto inline-flex min-h-11 items-center px-2 text-sm text-red-700 underline"
                 onClick={() => {
                   const p = posts.find((x) => x.id === draft.id);
                   if (p) void remove(p);
@@ -332,11 +332,11 @@ export default function PostsTab({ tripId, tripSlug, dayCount, onCountChange }: 
                 </span>
                 <span className="ml-auto flex items-center gap-2">
                   {p.status === "published" ? (
-                    <a className="text-xs underline" href={`/blog/${tripSlug}/${p.slug}`} target="_blank" rel="noopener noreferrer">/blog/{tripSlug}/{p.slug} ↗</a>
+                    <a className="inline-flex min-h-11 items-center break-all text-sm underline" href={`/blog/${tripSlug}/${p.slug}`} target="_blank" rel="noopener noreferrer">/blog/{tripSlug}/{p.slug} ↗</a>
                   ) : null}
-                  <button type="button" className="text-xs underline" onClick={() => openEditor(toDraft(p))}>편집</button>
-                  <button type="button" className="text-xs underline" disabled={busy} onClick={() => void togglePublish(p)}>{p.status === "published" ? "공개 해제" : "공개"}</button>
-                  <button type="button" className="text-xs text-red-700 underline" disabled={busy} onClick={() => void remove(p)}>삭제</button>
+                  <button type="button" className="inline-flex min-h-11 items-center px-1 text-sm underline" onClick={() => openEditor(toDraft(p))}>편집</button>
+                  <button type="button" className="inline-flex min-h-11 items-center px-1 text-sm underline" disabled={busy} onClick={() => void togglePublish(p)}>{p.status === "published" ? "공개 해제" : "공개"}</button>
+                  <button type="button" className="inline-flex min-h-11 items-center px-1 text-sm text-red-700 underline" disabled={busy} onClick={() => void remove(p)}>삭제</button>
                 </span>
               </li>
             ))}

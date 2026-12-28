@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { TripState } from "@/lib/types";
 import ShareTab, { type ShareState } from "@/components/planner/ShareTab";
 import InfographicStudio from "@/components/InfographicStudio";
@@ -19,21 +19,43 @@ interface Props {
 /** 공유 모달 — 여행 전체 공유 ON/OFF + 링크 복사 + 개인정보 자동 숨김 안내 + 동선 지도 이미지로 저장 */
 export default function ShareModal({ open, onClose, tripId, tripSlug, share, onChange, state, update }: Props) {
   const [showImage, setShowImage] = useState(false);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!open) {
       setShowImage(false);
       return;
     }
+    // 열리면 포커스를 모달 안으로, 닫히면 열었던 버튼으로 돌려준다
+    const opener = document.activeElement as HTMLElement | null;
+    const focusTimer = window.setTimeout(() => {
+      dialogRef.current?.querySelector<HTMLButtonElement>('[data-testid="share-close"]')?.focus();
+    }, 30);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
+      if (e.key !== "Tab" || !dialogRef.current) return;
+      const focusables = [...dialogRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input, select, textarea, summary, [tabindex]:not([tabindex="-1"])',
+      )].filter((el) => el.offsetParent !== null);
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
+      window.clearTimeout(focusTimer);
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
+      opener?.focus?.();
     };
   }, [open, onClose]);
 
@@ -50,7 +72,7 @@ export default function ShareModal({ open, onClose, tripId, tripSlug, share, onC
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-3xl rounded-3xl border border-[var(--line)] bg-[var(--paper)] p-4 shadow-2xl md:p-6">
+      <div ref={dialogRef} className="w-full max-w-3xl rounded-3xl border border-[var(--line)] bg-[var(--paper)] p-4 shadow-2xl md:p-6">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="font-serif text-2xl font-extrabold tracking-tight">공유</h2>
           <button type="button" className="btn-ghost px-3 py-1.5 text-sm" onClick={onClose} data-testid="share-close">

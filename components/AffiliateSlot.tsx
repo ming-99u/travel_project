@@ -19,7 +19,7 @@ export function AffiliateBadge({ show }: { show: boolean }) {
     >
       <p className="text-xs leading-relaxed" style={{ color: "var(--muted)" }}>
         <span
-          className="mr-1.5 inline-flex items-center rounded-full px-1.5 py-px align-middle text-[10px] font-extrabold text-white"
+          className="mr-1.5 inline-flex items-center rounded-full px-1.5 py-px align-middle text-[11px] font-extrabold text-white"
           style={{ background: "var(--coral)" }}
         >
           제휴
@@ -108,7 +108,7 @@ export default function AffiliateSlot({ links, title = "이 여행 예약 정보
       <ul className="affiliate-chips mt-3 grid list-none gap-2 pl-0 sm:grid-cols-2">
         {items.map((a) => (
           <li key={a.id} className="rounded-xl border border-[var(--line)] p-3">
-            <a href={a.url} target={a.target} rel={a.rel} className="font-bold underline decoration-[var(--coral)] decoration-2 underline-offset-4">
+            <a href={a.url} target={a.target} rel={a.rel} className="inline-flex min-h-11 items-center font-bold underline decoration-[var(--coral)] decoration-2 underline-offset-4">
               <span className="min-w-0 break-words">{a.label}</span> <span aria-hidden className="shrink-0">↗</span>
             </a>
             <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>

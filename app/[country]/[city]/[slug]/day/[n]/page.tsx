@@ -88,28 +88,17 @@ export default async function DayPage({ params }: { params: Promise<Params> }) {
     <main className="mx-auto max-w-3xl px-4 pb-20 pt-5 md:px-6">
       <BackButton fallback={day.hubHref} label="전체 계획" />
       <JsonLd data={jsonLd} />
-      <nav aria-label="breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs" style={{ color: "var(--muted)" }}>
-        <a href="/" className="hover:underline">홈</a>
-        <span aria-hidden>›</span>
-        <a href={`/${day.country.slug}`} className="hover:underline">{day.country.name}</a>
-        <span aria-hidden>›</span>
-        <a href={`/${day.country.slug}/${day.city.slug}`} className="hover:underline">{day.city.name}</a>
-        <span aria-hidden>›</span>
-        <a href={day.hubHref} className="hover:underline">{day.seriesTitle}</a>
-        <span aria-hidden>›</span>
-        <span className="font-bold" style={{ color: "var(--ink)" }}>{day.seriesNo}일차</span>
-      </nav>
 
       <header className="mt-3">
-        <p className="text-xs font-extrabold tracking-[0.14em]" style={{ color: "var(--coral)" }}>
-          {day.seriesTitle} · 전체 {day.total}일 중 {day.seriesNo}일차 · {day.date} {weekdayKo(day.date)}
+        <p className="text-sm font-extrabold" style={{ color: "var(--coral)" }}>
+          전체 {day.total}일 중 {day.seriesNo}일차 · {day.date} {weekdayKo(day.date)}
         </p>
         <h1 className="mt-2 font-serif text-3xl font-extrabold leading-tight tracking-tight md:text-4xl">{day.heading}</h1>
         {day.summary ? <p className="mt-2 text-base" style={{ color: "var(--muted)" }}>{day.summary}</p> : null}
-        <ul className="mt-3 flex flex-wrap gap-1.5 text-xs">
-          {day.routeText ? <li className="rounded-full bg-white px-2.5 py-1 ring-1 ring-[var(--line)]">동선 · {day.routeText}</li> : null}
-          {day.stayLabel ? <li className="rounded-full bg-white px-2.5 py-1 ring-1 ring-[var(--line)]">숙소 · {day.stayLabel}</li> : null}
-          {day.food ? <li className="rounded-full bg-white px-2.5 py-1 ring-1 ring-[var(--line)]">먹거리 · {day.food}</li> : null}
+        <ul className="mt-3 flex flex-wrap gap-1.5 text-[13px]">
+          {day.routeText ? <li className="rounded-full bg-white px-3 py-1.5 ring-1 ring-[var(--line)]">동선 · {day.routeText}</li> : null}
+          {day.stayLabel ? <li className="rounded-full bg-white px-3 py-1.5 ring-1 ring-[var(--line)]">숙소 · {day.stayLabel}</li> : null}
+          {day.food ? <li className="rounded-full bg-white px-3 py-1.5 ring-1 ring-[var(--line)]">먹거리 · {day.food}</li> : null}
         </ul>
       </header>
 
@@ -145,11 +134,14 @@ export default async function DayPage({ params }: { params: Promise<Params> }) {
           {day.items.map((it, i) => (
             <li key={`${it.time}-${i}`} className="relative pb-4">
               <span className="absolute -left-[27px] top-1.5 h-3 w-3 rounded-full border-2 border-white bg-[var(--teal)]" aria-hidden />
-              <p className="text-xs font-extrabold" style={{ color: "var(--teal)" }}>{it.time || "시간 미정"}</p>
-              <p className="mt-0.5 text-[15px] font-medium leading-relaxed">{it.text}</p>
-              {it.publicNote ? <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>{it.publicNote}</p> : null}
+              <p className="text-[13px] font-extrabold" style={{ color: "var(--teal)" }}>{it.time || "시간 미정"}</p>
+              <p className="mt-0.5 text-base font-medium leading-relaxed">{it.text}</p>
+              {it.publicNote ? <p className="mt-1 text-sm leading-relaxed" style={{ color: "var(--muted)" }}>{it.publicNote}</p> : null}
             </li>
           ))}
+          {day.items.length === 0 ? (
+            <li className="pb-4 text-sm" style={{ color: "var(--muted)" }}>이 날은 아직 등록된 일정이 없어요.</li>
+          ) : null}
         </ol>
 
         {MELBOURNE_DAY_NARRATIVES[day.seriesNo]?.closing ? (
@@ -175,13 +167,13 @@ export default async function DayPage({ params }: { params: Promise<Params> }) {
       <nav className="mt-8 grid gap-2 sm:grid-cols-2" aria-label="이전 다음 글">
         {day.prev ? (
           <a href={day.prev.href} className="card flex min-h-11 flex-col gap-0.5 p-4 transition hover:border-[var(--coral)] hover:shadow-md focus-visible:outline-2 focus-visible:outline-[var(--coral)] active:scale-[0.995]">
-            <span className="text-xs" style={{ color: "var(--muted)" }}>← {day.prev.no}일차</span>
+            <span className="text-[13px] font-bold" style={{ color: "var(--muted)" }}>이전 · {day.prev.no}일차</span>
             <b>{day.prev.title}</b>
           </a>
         ) : <span />}
         {day.next ? (
           <a href={day.next.href} className="card flex min-h-11 flex-col items-end gap-0.5 p-4 text-right transition hover:border-[var(--coral)] hover:shadow-md focus-visible:outline-2 focus-visible:outline-[var(--coral)] active:scale-[0.995]">
-            <span className="text-xs" style={{ color: "var(--muted)" }}>{day.next.no}일차 →</span>
+            <span className="text-[13px] font-bold" style={{ color: "var(--muted)" }}>다음 · {day.next.no}일차</span>
             <b>{day.next.title}</b>
           </a>
         ) : null}
@@ -193,11 +185,11 @@ export default async function DayPage({ params }: { params: Promise<Params> }) {
       </div>
 
       {/* 시리즈 목차 */}
-      <details className="card mt-6 p-4" open>
-        <summary className="cursor-pointer text-sm font-extrabold">{day.seriesTitle} 여행기 목차</summary>
+      <details className="card mt-6 p-4">
+        <summary className="flex min-h-11 cursor-pointer items-center text-base font-extrabold">{day.seriesTitle} 여행기 목차</summary>
         <ol className="mt-2 divide-y divide-[var(--line)] text-sm">
           <li className="py-2">
-            <a href={day.hubHref} className="hover:underline">
+            <a href={day.hubHref} className="inline-flex min-h-11 items-center hover:underline">
               <span className="mr-1.5 rounded-full bg-[var(--ink)] px-2 py-0.5 text-xs font-bold text-white">전체</span>
               전체 계획 · 동선 요약
             </a>
@@ -218,9 +210,6 @@ export default async function DayPage({ params }: { params: Promise<Params> }) {
             </li>
           ))}
         </ol>
-        <p className="mt-2 text-xs" style={{ color: "var(--muted)" }}>
-          동선지도 인포그래픽은 <a href={day.hubHref} className="underline underline-offset-2">전체 계획</a>에서 볼 수 있어요.
-        </p>
       </details>
 
       <footer className="mt-8 border-t border-[var(--line)] pt-4 text-xs" style={{ color: "var(--muted)" }}>

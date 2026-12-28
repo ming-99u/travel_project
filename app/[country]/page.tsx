@@ -24,7 +24,7 @@ export default async function CountryIndexPage({ params }: { params: Promise<{ c
   return (
     <main className="mx-auto max-w-3xl px-4 pb-20 pt-6 md:px-6">
       <nav aria-label="breadcrumb" className="text-xs" style={{ color: "var(--muted)" }}>
-        <a href="/" className="hover:underline">홈</a> <span aria-hidden>›</span> <span className="font-bold" style={{ color: "var(--ink)" }}>호주</span>
+        <a href="/" className="inline-flex min-h-11 items-center hover:underline">홈</a> <span aria-hidden>›</span> <span className="font-bold" style={{ color: "var(--ink)" }}>호주</span>
       </nav>
       <h1 className="mt-2 font-serif text-3xl font-extrabold tracking-tight">호주 여행기</h1>
       <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>도시별로 나눈 여행기예요.</p>

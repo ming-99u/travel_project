@@ -179,7 +179,7 @@ export default function CoverUploader({ savedUrl, picked, savedRemoved, disabled
                   : "공개 글 맨 위와 공유 미리보기에 이 이미지가 보여요"}
               </p>
               <div className="mt-2 flex items-center gap-2">
-                <button type="button" className="btn-ghost px-3 py-1 text-xs" onClick={openPicker} disabled={busy} data-testid="post-cover-change">
+                <button type="button" className="btn-ghost px-4 py-1 text-sm" onClick={openPicker} disabled={busy} data-testid="post-cover-change">
                   {processing ? "바꾸는 중…" : "다른 이미지로 바꾸기"}
                 </button>
                 <button type="button" className="text-xs text-red-700 underline" onClick={remove} disabled={busy} data-testid="post-cover-remove">
