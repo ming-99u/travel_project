@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 export const HOME_TABS = [
   { id: "shared", label: "공유한 여행", shortLabel: "공유한 여행", hint: "공개 여행 둘러보기" },
@@ -48,8 +48,16 @@ function TabIcon({ id }: { id: HomeTabId }) {
 function tabFromHash(): HomeTabId {
   if (typeof window === "undefined") return "shared";
   const id = window.location.hash.replace("#", "");
+  if (id === "import") return "plan";
   return HOME_TABS.some((t) => t.id === id) ? (id as HomeTabId) : "shared";
 }
+
+/** PC LNB 구역 이름 — 모바일 하단 알약에서는 숨긴다 */
+const SECTION_BEFORE: Partial<Record<HomeTabId, string>> = {
+  shared: "시작",
+  stay: "알아보기",
+  my: "내 공간",
+};
 
 /**
  * 홈 탭 셸 — 최신 AI 앱 패턴:
@@ -62,7 +70,23 @@ export default function HomeTabs({ panels }: { panels: Record<HomeTabId, ReactNo
 
   useEffect(() => {
     setActive(tabFromHash());
-    const onHash = () => setActive(tabFromHash());
+    if (window.location.hash === "#import") {
+      window.setTimeout(() => {
+        const details = document.getElementById("import-details") as HTMLDetailsElement | null;
+        if (details) details.open = true;
+        document.getElementById("import")?.scrollIntoView({ block: "start" });
+      }, 60);
+    }
+    const onHash = () => {
+      setActive(tabFromHash());
+      if (window.location.hash === "#import") {
+        window.setTimeout(() => {
+          const details = document.getElementById("import-details") as HTMLDetailsElement | null;
+          if (details) details.open = true;
+          document.getElementById("import")?.scrollIntoView({ block: "start" });
+        }, 60);
+      }
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
@@ -94,6 +118,10 @@ export default function HomeTabs({ panels }: { panels: Record<HomeTabId, ReactNo
       <nav className="home-lnb" aria-label="홈 메뉴">
         <div role="tablist" aria-label="홈 탭" className="home-tablist">
           {HOME_TABS.map((tab, i) => (
+            <Fragment key={tab.id}>
+            {SECTION_BEFORE[tab.id] ? (
+              <span key={`section-${tab.id}`} className="home-lnb-section" aria-hidden="true">{SECTION_BEFORE[tab.id]}</span>
+            ) : null}
             <button
               key={tab.id}
               ref={(el) => {
@@ -118,9 +146,10 @@ export default function HomeTabs({ panels }: { panels: Record<HomeTabId, ReactNo
               </span>
               <span className="home-tab-dot" aria-hidden="true" />
             </button>
+            </Fragment>
           ))}
         </div>
-        <a href="/app" className="home-lnb-cta">새 여행 만들기</a>
+        <a href="/app?new=1" className="home-lnb-cta">새 여행 만들기</a>
       </nav>
 
       <div className="home-panels">

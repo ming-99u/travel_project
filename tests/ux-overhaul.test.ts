@@ -6,7 +6,7 @@ const page = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
 const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
 
 test("홈 공유 여행: 카드 캐러셀, 날짜 슬라이드 제거", () => {
-  assert.match(page, /SharedTripCards count=\{3\}/);
+  assert.match(page, /<SharedTripCards/);
   assert.doesNotMatch(page, /home-day-row/);
   assert.doesNotMatch(page, /날짜별 카드 · 옆으로 밀어 보기/);
   assert.match(css, /scroll-snap-type: x mandatory/);

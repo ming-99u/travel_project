@@ -21,9 +21,9 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
         const data = (await res.json()) as { profile?: unknown };
         if (!alive) return;
         if (data.profile) setState("ok");
-        else router.replace(loginUrlFor(pathname));
+        else router.replace(loginUrlFor(pathname + window.location.search + window.location.hash));
       } catch {
-        if (alive) router.replace(loginUrlFor(pathname));
+        if (alive) router.replace(loginUrlFor(pathname + window.location.search + window.location.hash));
       }
     })();
     return () => {

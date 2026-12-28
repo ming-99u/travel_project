@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { AffiliateBadge, AffiliateInline } from "@/components/AffiliateSlot";
 import ReferenceLinks from "@/components/ReferenceLinks";
 import {
@@ -45,6 +45,11 @@ export default function DiscoveryPanel({ kind, templates }: Props) {
   const results = useMemo(() => discoveryLinks(city, entries, templates), [city, entries, templates]);
   const readyLinks = results.flatMap((r) => (r.link ? [r.link] : []));
   const place = normalizeDestination(city);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const goResults = () => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }), 30);
+  };
 
   return (
     <>
@@ -53,8 +58,15 @@ export default function DiscoveryPanel({ kind, templates }: Props) {
         <p>{copy.lead}</p>
       </div>
 
-      <div className="home-discovery-search">
+      <form
+        className="home-discovery-search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (place) goResults();
+        }}
+      >
         <label className="sr-only" htmlFor={`discovery-city-${kind}`}>목적지</label>
+        <div className="home-discovery-row">
         <input
           id={`discovery-city-${kind}`}
           type="search"
@@ -63,7 +75,12 @@ export default function DiscoveryPanel({ kind, templates }: Props) {
           placeholder={copy.placeholder}
           autoComplete="off"
           className="home-discovery-input"
+          enterKeyHint="search"
         />
+        <button type="submit" className="home-discovery-submit" disabled={!place}>
+          {kind === "stay" ? "숙소 검색" : "투어 검색"}
+        </button>
+        </div>
         <div className="home-discovery-chips" aria-label="인기 목적지">
           {POPULAR_DESTINATIONS.map((dest) => (
             <button
@@ -71,15 +88,23 @@ export default function DiscoveryPanel({ kind, templates }: Props) {
               type="button"
               className="home-discovery-chip"
               aria-pressed={place === dest}
-              onClick={() => setCity(dest)}
+              onClick={() => {
+                setCity(dest);
+                goResults();
+              }}
             >
               {dest}
             </button>
           ))}
         </div>
-        <p className="home-stay-note">{copy.howto}</p>
-      </div>
+      </form>
 
+      {!place ? (
+        <p className="home-discovery-empty" role="status">
+          목적지를 입력하거나 위 인기 목적지를 골라주세요. 고르면 바로 아래에 검색 링크가 열려요.
+        </p>
+      ) : null}
+      <div ref={resultsRef} className="home-discovery-results">
       <AffiliateBadge show={readyLinks.length > 0} />
       <div className="home-stay-grid">
         {results.map(({ entry, link, note }) => (
@@ -91,13 +116,9 @@ export default function DiscoveryPanel({ kind, templates }: Props) {
                 <AffiliateInline links={[link]} label={`${place} ${entry.title} 검색하기`} showDisclosure={false} />
                 {note ? <p className="home-stay-note">{note}</p> : null}
               </>
-            ) : (
-              <p className="home-discovery-soon">
-                {place
-                  ? `${place} ${entry.title} 제휴 검색은 준비 중이에요.`
-                  : "목적지를 입력하면 검색 링크가 열려요."}
-              </p>
-            )}
+            ) : place ? (
+              <p className="home-discovery-soon">{place} {entry.title} 제휴 검색은 준비 중이에요.</p>
+            ) : null}
           </article>
         ))}
       </div>
@@ -116,6 +137,8 @@ export default function DiscoveryPanel({ kind, templates }: Props) {
         </section>
       ) : null}
 
+      </div>
+      <p className="home-stay-note">{copy.howto}</p>
       <p className="home-trip-note">가격·재고는 예약 사이트에서 확인하세요. 여기에는 가짜 가격을 표시하지 않아요.</p>
     </>
   );

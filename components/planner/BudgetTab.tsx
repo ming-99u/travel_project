@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { TabProps } from "@/components/planner/types";
 import { expenseKrw, settle } from "@/lib/settle";
 import { formatKrw, formatManwon, formatAud } from "@/lib/format";
@@ -11,6 +11,8 @@ export default function BudgetTab({ state, update }: TabProps) {
   const [form, setForm] = useState({ name: "", amount: "", currency: initialCurrency, categoryId: state.budget[0]?.id ?? "", payer: "본인", spentOn: "", dayId: "", paid: true });
   const [newCat, setNewCat] = useState("");
   const [formErr, setFormErr] = useState("");
+  const nameRef = useRef<HTMLInputElement | null>(null);
+  const amountRef = useRef<HTMLInputElement | null>(null);
   const [newFxCur, setNewFxCur] = useState("EUR");
   const [newFxRate, setNewFxRate] = useState("");
   const rate = state.fx.AUD ?? 900;
@@ -67,7 +69,7 @@ export default function BudgetTab({ state, update }: TabProps) {
             </p>
           </div>
         </div>
-        <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-[var(--line)]">
+        <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-[var(--line)]" role="progressbar" aria-label="예산 사용률" aria-valuemin={0} aria-valuemax={100} aria-valuenow={summary.planKrw ? Math.min(100, Math.round((summary.spentKrw / summary.planKrw) * 100)) : 0}>
           <div
             className={`h-full rounded-full ${summary.spentKrw > summary.planKrw ? "bg-red-600" : "bg-[var(--teal)]"}`}
             style={{ width: `${summary.planKrw ? Math.min(100, Math.round((summary.spentKrw / summary.planKrw) * 100)) : 0}%` }}
@@ -92,7 +94,6 @@ export default function BudgetTab({ state, update }: TabProps) {
             />
             명
           </label>
-          <span>1인당 계획 {formatKrw(summary.planPerPersonKrw)} · 1인당 지출 {formatKrw(summary.spentPerPersonKrw)}</span>
         </div>
       </div>
 
@@ -125,14 +126,14 @@ export default function BudgetTab({ state, update }: TabProps) {
               return (
                 <li key={g.id}>
                   <div className="flex flex-wrap items-center gap-2">
-                    <input className="input w-32 font-bold" value={g.name} aria-label="카테고리 이름" onChange={(e) => update((d) => { d.budget[i].name = e.target.value; })} />
+                    <input className="input w-32 font-bold" value={g.name} aria-label={`${g.name} 카테고리 이름`} onChange={(e) => update((d) => { d.budget[i].name = e.target.value; })} />
                     <label className="flex items-center gap-1 text-sm">
                       <input
                         className="input w-20 text-right"
                         type="number"
                         min={0}
                         value={g.planKrw / 10000}
-                        aria-label="계획 (만원)"
+                        aria-label={`${g.name} 계획 (만원)`}
                         onChange={(e) => update((d) => { d.budget[i].planKrw = Math.round((Number(e.target.value) || 0) * 10000); })}
                       />
                       만원
@@ -149,7 +150,7 @@ export default function BudgetTab({ state, update }: TabProps) {
                   <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[var(--line)]">
                     <div className={`h-full rounded-full ${over ? "bg-red-600" : ""}`} style={{ width: `${w}%`, background: over ? undefined : g.color }} />
                   </div>
-                  <input className="input mt-1 text-sm" value={g.note} aria-label="카테고리 메모" placeholder="메모" onChange={(e) => update((d) => { d.budget[i].note = e.target.value; })} />
+                  <input className="input mt-1 text-sm" value={g.note} aria-label={`${g.name} 카테고리 메모`} placeholder="메모" onChange={(e) => update((d) => { d.budget[i].note = e.target.value; })} />
                 </li>
               );
             })}
@@ -162,7 +163,7 @@ export default function BudgetTab({ state, update }: TabProps) {
               .sort((a, b) => a.no - b.no)
               .map((d) => (
                 <li key={d.id} className="flex items-center justify-between rounded-lg border border-[var(--line)] px-2.5 py-1.5">
-                  <span className="text-xs font-bold">D{d.no} <span className="font-normal" style={{ color: "var(--muted)" }}>{d.date.slice(5)}</span></span>
+                  <span className="text-xs font-bold">{d.no}일차 <span className="font-normal" style={{ color: "var(--muted)" }}>{d.date.slice(5)}</span></span>
                   <b className={summary.byDay[d.id] ? "" : "font-normal"} style={summary.byDay[d.id] ? undefined : { color: "var(--muted)" }}>{summary.byDay[d.id] ? formatKrw(summary.byDay[d.id]) : "–"}</b>
                 </li>
               ))}
@@ -183,7 +184,11 @@ export default function BudgetTab({ state, update }: TabProps) {
             onSubmit={(e) => {
               e.preventDefault();
               const amount = Number(form.amount);
-              if (!form.name.trim() || !Number.isFinite(amount) || amount <= 0) { setFormErr("지출 이름과 0보다 큰 금액을 입력해 주세요."); return; }
+              if (!form.name.trim() || !Number.isFinite(amount) || amount <= 0) {
+                setFormErr("지출 이름과 0보다 큰 금액을 입력해 주세요.");
+                (form.name.trim() ? amountRef : nameRef).current?.focus();
+                return;
+              }
               setFormErr("");
               update((d) => {
                 // 환율을 아직 안 넣은 외화라면 기본 참고 환율을 자동으로 등록해 원화 환산이 1원이 되지 않게 한다
@@ -201,39 +206,61 @@ export default function BudgetTab({ state, update }: TabProps) {
                 });
               });
               setForm({ ...form, name: "", amount: "" });
+              nameRef.current?.focus();
             }}
           >
-            <input className="input col-span-2" placeholder="지출 이름 (예: 저녁 식사)" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} aria-label="지출 이름" />
-            <input className="input" placeholder="금액" inputMode="decimal" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} aria-label="지출 금액" />
-            <select className="input" value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value })} aria-label="통화">
-              {selectableCurrencies.map((cur) => (
-                <option key={cur} value={cur}>{cur}</option>
-              ))}
-            </select>
-            <select className="input" value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })} aria-label="카테고리">
-              {state.budget.map((g) => (
-                <option key={g.id} value={g.id}>{g.name}</option>
-              ))}
-            </select>
-            <input className="input" value={form.payer} placeholder="결제자" list="payer-list" onChange={(e) => setForm({ ...form, payer: e.target.value })} aria-label="결제자" />
+            <label className="col-span-2 text-xs">
+              <span className="label">지출 이름</span>
+              <input ref={nameRef} className="input mt-1" placeholder="예: 저녁 식사" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} aria-invalid={Boolean(formErr && !form.name.trim())} aria-describedby={formErr ? "expense-form-error" : undefined} />
+            </label>
+            <label className="text-xs">
+              <span className="label">금액</span>
+              <input ref={amountRef} className="input mt-1" placeholder="금액" inputMode="decimal" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} aria-invalid={Boolean(formErr && !(Number(form.amount) > 0))} aria-describedby={formErr ? "expense-form-error" : undefined} />
+            </label>
+            <label className="text-xs">
+              <span className="label">통화</span>
+              <select className="input mt-1" value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value })}>
+                {selectableCurrencies.map((cur) => (
+                  <option key={cur} value={cur}>{cur}</option>
+                ))}
+              </select>
+            </label>
+            <label className="text-xs">
+              <span className="label">카테고리</span>
+              <select className="input mt-1" value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })}>
+                {state.budget.map((g) => (
+                  <option key={g.id} value={g.id}>{g.name}</option>
+                ))}
+              </select>
+            </label>
+            <label className="text-xs">
+              <span className="label">결제자</span>
+              <input className="input mt-1" value={form.payer} placeholder="결제자" list="payer-list" onChange={(e) => setForm({ ...form, payer: e.target.value })} />
+            </label>
             <datalist id="payer-list">
               {[...new Set([...byPayerRows.map(([p]) => p), "본인", "동행"])].map((p) => (
                 <option key={p} value={p} />
               ))}
             </datalist>
-            <input className="input" type="date" value={form.spentOn} onChange={(e) => setForm({ ...form, spentOn: e.target.value })} aria-label="날짜" />
-            <select className="input" value={form.dayId} onChange={(e) => setForm({ ...form, dayId: e.target.value })} aria-label="일차">
-              <option value="">일정 외</option>
-              {state.days.map((d) => (
-                <option key={d.id} value={d.id}>D{d.no} {d.date.slice(5)}</option>
-              ))}
-            </select>
+            <label className="text-xs">
+              <span className="label">날짜 (선택)</span>
+              <input className="input mt-1" type="date" value={form.spentOn} onChange={(e) => setForm({ ...form, spentOn: e.target.value })} />
+            </label>
+            <label className="text-xs">
+              <span className="label">일차</span>
+              <select className="input mt-1" value={form.dayId} onChange={(e) => setForm({ ...form, dayId: e.target.value })}>
+                <option value="">일정 외</option>
+                {state.days.map((d) => (
+                  <option key={d.id} value={d.id}>{d.no}일차 {d.date.slice(5)}</option>
+                ))}
+              </select>
+            </label>
             <label className="col-span-2 flex min-h-11 items-center gap-2 text-sm">
               <input type="checkbox" className="h-5 w-5" checked={form.paid} onChange={(e) => setForm({ ...form, paid: e.target.checked })} />
               이미 결제했어요 (체크 해제하면 미결제로 기록)
             </label>
-            {formErr ? <p className="col-span-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{formErr}</p> : null}
-            <button type="submit" className="btn-primary col-span-2">추가</button>
+            {formErr ? <p id="expense-form-error" className="col-span-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{formErr}</p> : null}
+            <button type="submit" className="btn-primary col-span-2">지출 추가</button>
           </form>
 
           <h3 className="label mt-4">지출 내역 {state.expenses.length}건 · 결제 완료 {summary.paidCount} / 미결제 {summary.unpaidCount}</h3>
@@ -249,6 +276,7 @@ export default function BudgetTab({ state, update }: TabProps) {
                       aria-pressed={paid}
                       className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-3 text-xs font-bold ${paid ? "border-emerald-300 bg-emerald-50 text-emerald-900" : "border-amber-300 bg-amber-50 text-amber-900"}`}
                       title="누르면 결제 여부를 바꿔요"
+                      aria-label={`${e.name} ${paid ? "결제완료, 누르면 미결제로" : "미결제, 누르면 결제완료로"}`}
                     >
                       {paid ? "✓ 결제완료" : "○ 미결제"}
                     </button>
@@ -267,7 +295,7 @@ export default function BudgetTab({ state, update }: TabProps) {
                 </li>
               );
             })}
-            {state.expenses.length === 0 ? <li className="text-xs" style={{ color: "var(--muted)" }}>아직 기록한 지출이 없어요.</li> : null}
+            {state.expenses.length === 0 ? <li className="rounded-xl border border-dashed border-[var(--line)] px-3 py-4 text-sm" style={{ color: "var(--muted)" }}>아직 기록한 지출이 없어요. 위에서 이름과 금액을 넣고 추가해 보세요.</li> : null}
           </ul>
         </section>
       </div>

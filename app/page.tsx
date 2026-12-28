@@ -58,58 +58,52 @@ export default function HomePage() {
         <h2>공유한 여행</h2>
         <p>공개된 여행을 넘겨보며 둘러보세요. 로그인 없이 볼 수 있어요.</p>
       </div>
-      <SharedTripCards count={3}>
-        <article className="home-trip-card shared-card">
-          <div className="home-trip-visual home-trip-visual-cover">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/home-trip-cover.png" alt={`${trip.trip.title} 동선 지도 — ${routeCities.join(" → ")}`} width={1200} height={800} loading="lazy" />
-          </div>
-          <div className="home-trip-body">
-            <div className="home-trip-tags">
-              <span className="home-tag home-tag-accent">관리자 공개 여행</span>
-              <span className="home-tag">{nights}박 {days.length}일</span>
-            </div>
-            <h2>{trip.trip.title}</h2>
-            <p className="home-trip-sub">{trip.trip.tagline}</p>
-            <p className="home-trip-route" aria-label="동선">
-              {routeCities.map((c, i) => (
-                <span key={`${c}-${i}`}>
-                  {i > 0 && <span className="home-route-arrow" aria-hidden="true">→</span>}
-                  <span className="home-route-city">{c}</span>
-                </span>
-              ))}
-            </p>
-            <dl className="home-trip-meta">
-              <div><dt>기간</dt><dd className="home-trip-period">{dateRange(trip.trip.startDate, trip.trip.endDate)}</dd></div>
-              <div><dt>숙소</dt><dd>{stays.length}곳</dd></div>
-              <div><dt>일정</dt><dd>{days.length}일 기록</dd></div>
-            </dl>
-            <div className="home-trip-actions">
-              <a href={DEMO_HUB_PATH} className="home-btn-primary">여행기 열기</a>
-            </div>
-          </div>
-        </article>
-        <article className="home-trip-card shared-card shared-card-plain">
-          <div className="home-trip-body">
-            <div className="home-trip-tags"><span className="home-tag">샘플</span></div>
-            <h2>샘플 여행 미리보기</h2>
-            <p className="home-trip-sub">로그인 없이 일정·숙소·동선 한 장을 둘러보고, 마음에 들면 복사해서 내 여행으로 시작하세요.</p>
-            <div className="home-trip-actions">
-              <a href="/sample" className="home-btn-primary">미리보기</a>
-            </div>
-          </div>
-        </article>
-        <article className="home-trip-card shared-card shared-card-plain">
-          <div className="home-trip-body">
-            <div className="home-trip-tags"><span className="home-tag">새 여행</span></div>
-            <h2>내 여행도 카드로 공유하기</h2>
-            <p className="home-trip-sub">계획을 만들면 동선 한 장과 이런 카드가 생겨요. 날짜별 일정은 여행 안에서 봐요.</p>
-            <div className="home-trip-actions">
-              <a href="/app" className="home-btn-primary">여행 만들기</a>
-            </div>
-          </div>
-        </article>
-      </SharedTripCards>
+      <SharedTripCards
+        items={[
+          {
+            id: "admin-public",
+            kind: "public",
+            title: trip.trip.title,
+            sub: trip.trip.tagline,
+            href: DEMO_HUB_PATH,
+            cta: "여행기 열기",
+            tags: ["관리자 공개 여행"],
+            keywords: ["멜버른", "호주", "공개", "여행기"],
+            nights,
+            days: days.length,
+            routeCities,
+            period: dateRange(trip.trip.startDate, trip.trip.endDate),
+            stays: stays.length,
+            cover: { src: "/home-trip-cover.png", alt: `${trip.trip.title} 동선 지도 — ${routeCities.join(" → ")}` },
+          },
+          {
+            id: "sample",
+            kind: "sample",
+            title: "샘플 여행 미리보기",
+            sub: "로그인 없이 일정·숙소·동선 한 장을 둘러보고, 마음에 들면 복사해서 내 여행으로 시작하세요.",
+            href: "/sample",
+            cta: "미리보기",
+            tags: ["샘플"],
+            keywords: ["멜버른", "샘플", "미리보기", "복사"],
+            nights,
+            days: days.length,
+            routeCities,
+          },
+          {
+            id: "create",
+            kind: "create",
+            title: "내 여행도 카드로 공유하기",
+            sub: "계획을 만들면 동선 한 장과 이런 카드가 생겨요. 날짜별 일정은 여행 안에서 봐요.",
+            href: "/app?new=1",
+            cta: "여행 만들기",
+            tags: ["새 여행"],
+            keywords: ["만들기", "새 여행", "공유", "계획"],
+            nights: null,
+            days: null,
+            routeCities: [],
+          },
+        ]}
+      />
       <AdSlot slot="home" className="home-ad" />
     </>
   );
@@ -121,7 +115,7 @@ export default function HomePage() {
           <h1 id="home-title">여행 계획,<br />한눈에 설계하고<br />한 장으로 공유하세요.</h1>
           <p className="home-lead">지도에서 일정을 채우면 동선 한 장이 자동으로 만들어져요. 지출·예약부터 여행기까지 한곳에서요.</p>
           <div className="home-hero-actions">
-            <a href="/app" className="home-btn-primary">내 여행 설계 시작하기</a>
+            <a href="/app?new=1" className="home-btn-primary">내 여행 설계 시작하기</a>
             <a href="/sample" className="home-text-link">샘플 먼저 보기</a>
           </div>
           <p className="home-hero-note">공개 여행은 로그인 없이 볼 수 있어요</p>
@@ -144,8 +138,14 @@ export default function HomePage() {
         ))}
       </div>
       <section id="import" className="home-section home-import" aria-labelledby="import-title">
-        <details>
-          <summary className="home-text-link" id="import-title">이미 만든 계획 불러오기</summary>
+        <details id="import-details" className="home-import-details">
+          <summary className="home-import-summary">
+            <span>
+              <span className="home-import-title" id="import-title">이미 만든 계획 불러오기</span>
+              <span className="home-import-desc">플래너 HTML·JSON 파일을 그대로 이어서 편집해요</span>
+            </span>
+            <span className="home-import-chevron" aria-hidden="true">›</span>
+          </summary>
           <div className="mt-4"><Importer /></div>
         </details>
       </section>
@@ -164,8 +164,9 @@ export default function HomePage() {
       </div>
       <div className="home-my-actions">
         <a href="/app" className="home-btn-primary">내 여행 열기</a>
-        <a href="/login?next=/app" className="home-btn-quiet">Google로 로그인</a>
+        <a href="/#import" className="home-btn-quiet">이미 만든 계획 불러오기</a>
         <a href="/blog" className="home-btn-quiet">여행기 보기</a>
+        <p className="home-hero-note">로그인이 필요하면 로그인 화면으로 먼저 이어져요.</p>
       </div>
     </>
   );

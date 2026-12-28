@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { safeNextPath } from "@/lib/access";
 import { authConfig } from "@/lib/server/auth";
+import BackButton from "@/components/BackButton";
 
 export const dynamic = "force-dynamic";
 
@@ -27,17 +28,18 @@ export default async function LoginPage({
   const params = await searchParams;
   const next = safeNextPath(params.next);
   const cfg = await authConfig();
-  const errorText = params.error ? ERROR_TEXT[params.error] : null;
+  const errorText = params.error ? (ERROR_TEXT[params.error] ?? "로그인에 실패했어요. 다시 시도해 주세요.") : null;
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-5 py-10">
-      <a href="/" className="inline-flex min-h-11 items-center text-sm font-bold" style={{ color: "var(--muted)" }}>
-        ← 트래블모아 홈
-      </a>
+      <div>
+        <BackButton fallback="/" label="홈" />
+      </div>
       <h1 className="mt-6 font-serif text-3xl font-extrabold tracking-tight">로그인하고 내 여행을 설계하세요</h1>
       <p className="mt-3 text-sm leading-6" style={{ color: "var(--muted)" }}>
         내 여행 만들기·편집, 지출·예약 관리, 여행 블로그 작성은 로그인 후 이용할 수 있어요.
         관리자가 공개한 여행과 공유받은 여행은 로그인 없이도 볼 수 있어요.
+        {next !== "/app" ? " 로그인하면 원래 보려던 화면으로 바로 돌아가요." : ""}
       </p>
 
       {errorText ? (
@@ -65,11 +67,11 @@ export default async function LoginPage({
 
       <p className="mt-6 text-center text-xs leading-5" style={{ color: "var(--muted)" }}>
         로그인하면{" "}
-        <a href="/terms" className="font-bold underline">
+        <a href="/terms" className="inline-flex min-h-11 items-center font-bold underline">
           이용약관
         </a>
         과{" "}
-        <a href="/privacy" className="font-bold underline">
+        <a href="/privacy" className="inline-flex min-h-11 items-center font-bold underline">
           개인정보처리방침
         </a>
         에 동의한 것으로 봅니다.

@@ -31,7 +31,7 @@ test("일정 타임라인: 숫자 마커 없이 점이 테두리선에 맞는다
 
 test("홈 카드 링크는 관리자 공개 여행의 실제 공개 주소를 가리킨다", () => {
   assert.equal(DEMO_HUB_PATH, "/au/melbourne/melbourne-2027-7n8d");
-  assert.match(home, /href=\{DEMO_HUB_PATH\} className="home-btn-primary">여행기 열기/);
+  assert.match(home, /href: DEMO_HUB_PATH,\s+cta: "여행기 열기"/);
   assert.doesNotMatch(home, /home-day-row/); // 홈 날짜 슬라이드는 사용자 지시로 제거
   assert.doesNotMatch(home, /\/trips\/public\//);
 });

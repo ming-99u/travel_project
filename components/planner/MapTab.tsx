@@ -14,7 +14,7 @@ export default function MapTab({ state, update }: TabProps) {
         <div className="inline-flex rounded-full border border-[var(--line)] bg-white p-1">
           <button
             type="button"
-            className={`rounded-full px-4 py-1.5 text-sm font-bold ${view === "infographic" ? "bg-[var(--ink)] text-white" : ""}`}
+            className={`inline-flex min-h-11 items-center rounded-full px-4 py-1.5 text-sm font-bold ${view === "infographic" ? "bg-[var(--ink)] text-white" : ""}`}
             aria-pressed={view === "infographic"}
             onClick={() => setView("infographic")}
           >
@@ -22,7 +22,7 @@ export default function MapTab({ state, update }: TabProps) {
           </button>
           <button
             type="button"
-            className={`rounded-full px-4 py-1.5 text-sm font-bold ${view === "map" ? "bg-[var(--ink)] text-white" : ""}`}
+            className={`inline-flex min-h-11 items-center rounded-full px-4 py-1.5 text-sm font-bold ${view === "map" ? "bg-[var(--ink)] text-white" : ""}`}
             aria-pressed={view === "map"}
             onClick={() => setView("map")}
           >

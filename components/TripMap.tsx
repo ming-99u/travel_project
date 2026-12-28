@@ -171,13 +171,14 @@ export default function TripMap({ pins, paths = [], height = 420, onMapClick, on
   }, [focusSig, ready]);
 
   return (
-    <div
-      ref={containerRef}
-      role="application"
-      aria-label={ariaLabel}
-      className={`relative z-0 w-full overflow-hidden rounded-2xl border border-[var(--line)] bg-[#e8eef2] ${className}`}
-      style={{ height }}
-      data-testid="trip-map"
-    />
+    <div className={`trip-map-wrap relative z-0 w-full overflow-hidden rounded-2xl border border-[var(--line)] bg-[#e8eef2] ${className}`} style={{ height }}>
+      <div ref={containerRef} role="application" aria-label={ariaLabel} aria-busy={ready === 0} className="h-full w-full" data-testid="trip-map" />
+      {ready === 0 ? (
+        <p className="trip-map-loading" role="status">
+          <span className="trip-map-spinner" aria-hidden="true" />
+          지도를 불러오는 중이에요
+        </p>
+      ) : null}
+    </div>
   );
 }

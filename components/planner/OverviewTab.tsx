@@ -222,7 +222,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
         }
         d.days[di].items.push(item);
       });
-      showToast(`D${target.no} 일차에 ‘${place.name}’ 추가했어요.`);
+      showToast(`${target.no}일차에 ‘${place.name}’ 추가했어요.`);
       setFocus({ lat: place.lat as number, lng: place.lng as number, zoom: 15, key: Date.now() });
     },
     [state.days, days, update, showToast],
@@ -266,7 +266,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
       if (idx >= 0) d.days[di].items.splice(idx, 1);
     });
     setSelectedPinId(null);
-    showToast(`D${day.no} 일차에서 ‘${label}’을(를) 뺐어요.`);
+    showToast(`${day.no}일차에서 ‘${label}’을(를) 뺐어요.`);
   };
 
   const updatePopupField = (field: "time" | "note", value: string) => {
@@ -322,11 +322,19 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
     );
   }
 
-  const addEmptyRow = () =>
+  const addEmptyRow = () => {
     update((d) => {
       const di = d.days.findIndex((x) => x.id === day.id);
       if (di >= 0) d.days[di].items.push({ id: `i-${Date.now().toString(36)}`, time: "", text: "", note: "", publicNote: "", done: false, isPublic: true });
     });
+    // 새로 생긴 빈 줄로 바로 포커스 — 목록 아래에 생겨 못 보고 또 누르는 일을 막는다
+    window.setTimeout(() => {
+      const inputs = document.querySelectorAll<HTMLInputElement>('[data-testid="overview-item-name"]');
+      const last = inputs[inputs.length - 1];
+      last?.scrollIntoView({ block: "center" });
+      last?.focus();
+    }, 60);
+  };
 
   const EditableDayTitle = (
     <input
@@ -345,7 +353,18 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
   return (
     <div className="space-y-4" data-testid="overview-tab">
       {/* 일차 선택 칩 (한 줄 가로 스크롤 · 각 일차 옆에 숙소 1줄 뱃지) */}
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="일차 선택">
+      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="일차 선택"
+        onKeyDown={(e) => {
+          if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+          const idx = days.findIndex((d) => d.id === day.id);
+          const next = days[(idx + (e.key === "ArrowRight" ? 1 : -1) + days.length) % days.length];
+          if (!next) return;
+          e.preventDefault();
+          setSelectedDayId(next.id);
+          setPending(null);
+          setSelectedPinId(null);
+          window.setTimeout(() => document.querySelector<HTMLButtonElement>(`[data-testid="overview-day-${next.no}"]`)?.focus(), 30);
+        }}>
         {days.map((d) => {
           const active = d.id === day.id;
           const stay = stayByDay[d.id];
@@ -355,6 +374,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
               type="button"
               role="tab"
               aria-selected={active}
+              tabIndex={active ? 0 : -1}
               onClick={() => {
                 setSelectedDayId(d.id);
                 setPending(null);
@@ -366,7 +386,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
               }`}
             >
               <span className="flex items-baseline gap-1.5">
-                <b className="text-sm">D{d.no}</b>
+                <b className="text-sm">{d.no}일차</b>
                 <span className={`text-xs ${active ? "text-white/70" : ""}`} style={active ? undefined : { color: "var(--muted)" }}>
                   {shortDate(d.date)}
                 </span>
@@ -380,19 +400,24 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
       </div>
 
       {toast ? (
-        <p className="rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-900" role="status" data-testid="overview-toast">
-          {toast}
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-emerald-50 px-3 py-1 text-sm text-emerald-900" role="status" data-testid="overview-toast">
+          <span>{toast}</span>
+          <button type="button" className="inline-flex min-h-11 items-center font-bold underline"
+            onClick={() => {
+              const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+              document.getElementById("overview-day-editor")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+            }}>일정 보기</button>
         </p>
       ) : null}
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,370px)_minmax(0,1fr)]">
         {/* 좌측: 선택 일차 일정 카드 */}
         <aside className="order-2 lg:order-1">
-          <div className="card p-4" data-testid="overview-day-editor">
+          <div className="card scroll-mt-20 p-4" id="overview-day-editor" data-testid="overview-day-editor">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0 grow">
                 <p className="text-xs font-bold" style={{ color: "var(--coral)" }}>
-                  D{day.no} · {shortDate(day.date)}
+                  {day.no}일차 · {shortDate(day.date)}
                 </p>
                 {EditableDayTitle}
               </div>
@@ -409,9 +434,9 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                     <div className="flex items-center gap-1.5">
                       <input
                         type="checkbox"
-                        className="h-5 w-5 shrink-0"
+                        className="h-6 w-6 shrink-0"
                         checked={it.done}
-                        aria-label="완료"
+                        aria-label={`${it.text || "일정"} 완료`}
                         onChange={(e) =>
                           update((d) => {
                             if (dayIdx >= 0) d.days[dayIdx].items[ii].done = e.target.checked;
@@ -434,6 +459,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                         value={it.text}
                         placeholder="일정 이름"
                         aria-label="일정 내용"
+                        data-testid="overview-item-name"
                         onChange={(e) =>
                           update((d) => {
                             if (dayIdx >= 0) d.days[dayIdx].items[ii].text = e.target.value;
@@ -461,7 +487,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                       </button>
                     </div>
                     <input
-                      className="mt-1 w-full rounded-md bg-transparent px-1 py-0.5 text-xs outline-none placeholder:text-[var(--muted)]/70 focus:bg-[var(--paper)]"
+                      className="mt-1 min-h-11 w-full rounded-md bg-transparent px-1 py-1 text-sm outline-none placeholder:text-[var(--muted)]/70 focus:bg-[var(--paper)]"
                       value={it.note}
                       placeholder="한 줄 메모 (나만 보기)"
                       aria-label="일정 메모"
@@ -475,10 +501,11 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                 );
               })}
               {day.items.length === 0 ? (
-                <li className="rounded-xl border border-dashed border-[var(--line)] px-3 py-4 text-xs leading-relaxed" style={{ color: "var(--muted)" }}>
-                  아직 일정이 없어요.
-                  <br />
-                  위 검색창에서 장소를 찾아 클릭하면 이 일차에 바로 추가돼요.
+                <li className="rounded-xl border border-dashed border-[var(--line)] px-3 py-4 text-sm leading-relaxed" style={{ color: "var(--muted)" }}>
+                  아직 일정이 없어요. 장소 검색에서 찾아 클릭하면 이 일차에 바로 추가돼요.
+                  <button type="button" className="btn-ghost mt-3 flex w-full text-sm" onClick={addEmptyRow} data-testid="overview-empty-add">
+                    + 일정 직접 추가하기
+                  </button>
                 </li>
               ) : null}
             </ul>
@@ -506,8 +533,14 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                 }}
                 onKeyDown={(e) => {
                   if (e.key === "Escape") setDropdownOpen(false);
+                  else if (e.key === "Enter" && dropdownOpen && results.length > 0) {
+                    e.preventDefault();
+                    onPickResult(results[0]);
+                  }
                 }}
                 aria-label="장소 검색"
+                aria-expanded={dropdownOpen && results.length > 0}
+                aria-controls="place-search-results"
                 autoComplete="off"
                 spellCheck={false}
                 data-testid="place-search-input"
@@ -519,7 +552,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
               ) : q ? (
                 <button
                   type="button"
-                  className="shrink-0 rounded-full px-2 py-1 text-xs hover:bg-[var(--paper)]"
+                  className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full px-2 py-1 text-sm hover:bg-[var(--paper)]"
                   style={{ color: "var(--muted)" }}
                   aria-label="검색어 지우기"
                   onClick={() => {
@@ -534,9 +567,9 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
             </div>
 
             {dropdownOpen && results.length > 0 ? (
-              <div className="absolute left-0 right-0 top-full z-40 mt-1.5 overflow-hidden rounded-2xl border border-[var(--line)] bg-white shadow-xl" data-testid="place-search-results">
+              <div className="absolute left-0 right-0 top-full z-40 mt-1.5 overflow-hidden rounded-2xl border border-[var(--line)] bg-white shadow-xl" id="place-search-results" data-testid="place-search-results">
                 <p className="px-3 pt-2 text-xs" style={{ color: "var(--muted)" }}>
-                  클릭하면 <b style={{ color: "var(--ink)" }}>D{day.no} 일차</b>에 바로 추가돼요
+                  클릭하거나 Enter를 누르면 <b style={{ color: "var(--ink)" }}>{day.no}일차</b>에 바로 추가돼요
                 </p>
                 <ul className="max-h-72 overflow-y-auto py-1">
                   {results.map((r) => {
@@ -546,7 +579,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                         <button
                           type="button"
                           onClick={() => onPickResult(r)}
-                          className="flex w-full items-start gap-2.5 px-3 py-2 text-left hover:bg-[var(--paper)]"
+                          className="flex min-h-11 w-full items-start gap-2.5 px-3 py-2 text-left hover:bg-[var(--paper)]"
                           data-testid="place-result"
                           data-category={cat.key}
                         >
@@ -608,7 +641,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                     <div className="flex items-center gap-1.5">
                       <CategoryBadge label={classifyPlace({ category: popupItem.category }).label} testId="pin-popup-category" />
                       <span className="text-xs font-bold" style={{ color: "var(--muted)" }}>
-                        D{day.no} 일정
+                        {day.no}일차 일정
                       </span>
                       <button
                         type="button"
@@ -659,7 +692,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                     <div className="mt-2 flex items-center gap-2">
                       <button
                         type="button"
-                        className="flex-1 rounded-lg bg-red-50 px-3 py-1.5 text-xs font-bold text-red-800 hover:bg-red-100"
+                        className="min-h-11 flex-1 rounded-lg bg-red-50 px-3 py-1.5 text-sm font-bold text-red-800 hover:bg-red-100"
                         onClick={removePopupItem}
                         data-testid="pin-popup-remove"
                       >
@@ -731,7 +764,7 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
                     ) : null}
                     <div className="mt-2 flex items-center gap-2">
                       <button type="button" className="btn-primary flex-1 text-sm" onClick={confirmPending} data-testid="map-click-add">
-                        여기에 일정 추가 (D{day.no})
+                        {day.no}일차에 일정 추가
                       </button>
                       <button type="button" className="btn-ghost px-4 text-[13px]" onClick={() => setPending(null)}>
                         닫기
@@ -751,24 +784,24 @@ export default function OverviewTab({ state, update, postsCount = 0, onOpenTab }
 
       {/* 하단 아주 얇은 요약 바 — 숫자 클릭 시 해당 탭으로 이동 */}
       <section className="card sticky bottom-20 z-20 md:bottom-2 flex flex-wrap items-center gap-x-5 gap-y-1.5 bg-[var(--card)]/95 px-4 py-2.5 text-xs shadow-sm backdrop-blur" aria-label="여행 요약" data-testid="overview-summary-bar">
-        <button type="button" className="flex items-center gap-1.5 hover:underline" onClick={() => onOpenTab?.("budget")} data-testid="summary-budget">
+        <button type="button" className="flex min-h-11 items-center gap-1.5 hover:underline" onClick={() => onOpenTab?.("budget")} data-testid="summary-budget">
           <span style={{ color: "var(--muted)" }}>예산 · 지출</span>
           <b>{formatManwon(budget.planKrw)}</b>
           <span style={{ color: "var(--muted)" }}>/</span>
           <b className={budget.spentKrw > budget.planKrw ? "text-red-700" : ""}>{formatKrw(budget.spentKrw)}</b>
         </button>
-        <button type="button" className="flex items-center gap-1.5 hover:underline" onClick={() => onOpenTab?.("map")} data-testid="summary-items">
+        <button type="button" className="flex min-h-11 items-center gap-1.5 hover:underline" onClick={() => onOpenTab?.("map")} data-testid="summary-items">
           <span style={{ color: "var(--muted)" }}>일정</span>
           <b>{totalItems}개</b>
         </button>
-        <button type="button" className="flex items-center gap-1.5 hover:underline" onClick={() => onOpenTab?.("prep", "prep-checks")} data-testid="summary-checks">
+        <button type="button" className="flex min-h-11 items-center gap-1.5 hover:underline" onClick={() => onOpenTab?.("prep", "prep-checks")} data-testid="summary-checks">
           <span style={{ color: "var(--muted)" }}>체크리스트</span>
           <b>
             {checkDone}/{checkTotal}
           </b>
         </button>
-        <button type="button" className="flex items-center gap-1.5 hover:underline" onClick={() => onOpenTab?.("posts")} data-testid="summary-posts">
-          <span style={{ color: "var(--muted)" }}>블로그 글</span>
+        <button type="button" className="flex min-h-11 items-center gap-1.5 hover:underline" onClick={() => onOpenTab?.("posts")} data-testid="summary-posts">
+          <span style={{ color: "var(--muted)" }}>여행기</span>
           <b>{postsCount}개</b>
         </button>
       </section>

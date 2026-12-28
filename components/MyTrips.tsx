@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { MyTripSummary } from "@/lib/types";
 import { dday, formatKrw, formatManwon, longDate, tripNights } from "@/lib/format";
@@ -38,6 +38,14 @@ export default function MyTrips() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
+  const [loadFailed, setLoadFailed] = useState(false);
+  const titleRef = useRef<HTMLInputElement | null>(null);
+  const endRef = useRef<HTMLInputElement | null>(null);
+
+  const focusNewTrip = useCallback(() => {
+    document.getElementById("new-trip")?.scrollIntoView({ block: "start" });
+    window.setTimeout(() => titleRef.current?.focus({ preventScroll: true }), 80);
+  }, []);
 
   const today = todayIso();
   const [form, setForm] = useState({ title: "", destination: "", startDate: plusDays(today, 30), endDate: plusDays(today, 33), travelers: 2, currency: "KRW" });
@@ -45,6 +53,7 @@ export default function MyTrips() {
 
   const load = useCallback(async () => {
     setLoading(true);
+    setLoadFailed(false);
     try {
       const res = await fetch("/api/trips");
       const data = (await res.json()) as { ok: boolean; profile?: ProfileLite; trips?: MyTripSummary[]; error?: string };
@@ -55,9 +64,11 @@ export default function MyTrips() {
       } else if (res.status === 401 || data.error === "login_required") {
         router.replace("/login?next=/app");
       } else {
-        setErr("내 여행 목록을 불러오지 못했어요. 잠시 후 새로고침해 주세요.");
+        setLoadFailed(true);
+        setErr("내 여행 목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.");
       }
     } catch {
+      setLoadFailed(true);
       setErr("서버에 연결하지 못했어요. 네트워크를 확인해 주세요.");
     } finally {
       setLoading(false);
@@ -66,12 +77,22 @@ export default function MyTrips() {
 
   useEffect(() => {
     void load();
-  }, [load]);
+    // 홈 "새 여행 만들기"에서 오면 목록을 건너뛰고 만들기 폼으로 바로
+    if (new URLSearchParams(window.location.search).get("new") === "1") {
+      window.setTimeout(focusNewTrip, 120);
+    }
+  }, [load, focusNewTrip]);
 
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.title.trim()) {
       setErr("여행 제목을 입력해 주세요.");
+      titleRef.current?.focus();
+      return;
+    }
+    if (form.endDate < form.startDate) {
+      setErr("종료일이 시작일보다 빨라요. 마지막 날을 다시 골라 주세요.");
+      endRef.current?.focus();
       return;
     }
     setBusy(true);
@@ -142,9 +163,9 @@ export default function MyTrips() {
   return (
     <main className="mx-auto max-w-6xl px-4 pb-20 pt-5 md:px-6" data-testid="my-trips">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <a href="/" className="font-serif text-xl font-extrabold tracking-tight">
+        <h1 className="font-serif text-xl font-extrabold tracking-tight">
           트래블모아 <span className="text-xs font-normal" style={{ color: "var(--muted)" }}>내 여행</span>
-        </a>
+        </h1>
         <span className="flex items-center gap-2"><a href="/" className="back-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg><span>홈</span></a><form method="post" action="/api/auth/logout"><button type="submit" className="btn-ghost text-sm">로그아웃</button></form></span>
       </header>
       {msg ? <p className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900" role="status">{msg}</p> : null}
@@ -154,7 +175,7 @@ export default function MyTrips() {
       <section className="mt-6">
         <div className="flex items-end justify-between gap-2">
           <h2 className="font-serif text-2xl font-extrabold">내 여행 <span className="text-base font-normal" style={{ color: "var(--muted)" }}>{trips.length}개</span></h2>
-          <button type="button" className="btn-ghost text-xs" onClick={() => void load()}>새로고침</button>
+          <button type="button" className="btn-ghost text-sm" onClick={() => void load()}>새로고침</button>
         </div>
         {loading ? (
           <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="내 여행 불러오는 중">
@@ -166,10 +187,23 @@ export default function MyTrips() {
               </div>
             ))}
           </div>
+        ) : loadFailed ? (
+          <div className="card mt-4 border-dashed p-8 text-center">
+            <p className="font-serif text-xl font-extrabold">목록을 불러오지 못했어요</p>
+            <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>여행이 사라진 게 아니에요. 연결을 확인하고 다시 시도해 주세요.</p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <button type="button" className="btn-primary" onClick={() => void load()}>다시 불러오기</button>
+            </div>
+          </div>
         ) : trips.length === 0 ? (
           <div className="card mt-4 border-dashed p-8 text-center">
             <p className="font-serif text-xl font-extrabold">아직 만든 여행이 없어요</p>
-            <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>아래에서 새 여행을 만들거나, 샘플 멜버른 여행을 복사해서 바로 만져 보세요.</p>
+            <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>새 여행을 만들거나, 샘플을 복사하거나, 이미 만든 계획을 불러와 시작하세요.</p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <button type="button" className="btn-primary" onClick={focusNewTrip}>새 여행 만들기</button>
+              <button type="button" className="btn-ghost" disabled={busy} onClick={() => void startDemo()}>샘플 복사해서 시작</button>
+              <a href="/#import" className="btn-ghost">계획 불러오기</a>
+            </div>
           </div>
         ) : (
           <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3" data-testid="trip-list">
@@ -179,9 +213,7 @@ export default function MyTrips() {
               return (
                 <article key={t.id} className="card flex flex-col p-4" data-testid="trip-card">
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-serif text-xl font-extrabold leading-tight">
-                      <a href={`/app/trips/${t.id}`} className="hover:underline">{t.title}</a>
-                    </h3>
+                    <h3 className="font-serif text-xl font-extrabold leading-tight">{t.title}</h3>
                     <span className="shrink-0 rounded-full bg-[var(--ink)] px-2.5 py-1 text-xs font-bold text-white">{badge}</span>
                   </div>
                   <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>
@@ -192,8 +224,8 @@ export default function MyTrips() {
                   </p>
                   <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>최근 수정 {kstDateTime(t.updatedAt)}</p>
                   <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <a href={`/app/trips/${t.id}`} className="btn-primary px-3 py-1.5 text-xs">플래너 열기</a>
-                    <a href={`/app/trips/${t.id}?tab=share`} className="btn-ghost px-3 py-1.5 text-xs">{t.shareEnabled ? "공유 중" : "공유"}</a>
+                    <a href={`/app/trips/${t.id}`} className="btn-primary px-4 py-1.5 text-sm">플래너 열기</a>
+                    <a href={`/app/trips/${t.id}?tab=share`} className="btn-ghost px-4 py-1.5 text-sm">{t.shareEnabled ? "공유 중" : "공유"}</a>
                     <button type="button" className="ml-auto inline-flex min-h-11 items-center px-2 text-sm text-red-700 underline" disabled={busy} onClick={() => void removeTrip(t)}>삭제</button>
                   </div>
                 </article>
@@ -206,15 +238,15 @@ export default function MyTrips() {
 
       <section className="mt-4 grid gap-4 lg:grid-cols-[1.1fr_1fr]">
         {/* 새 여행 만들기 */}
-        <div className="card p-4 md:p-5">
-          <h1 className="font-serif text-2xl font-extrabold">내 여행 설계하기</h1>
+        <div className="card scroll-mt-6 p-4 md:p-5" id="new-trip">
+          <h2 className="font-serif text-2xl font-extrabold">내 여행 설계하기</h2>
           <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>
             여행 제목과 기간을 넣으면 날짜만큼 일차가 생겨요. 만든 뒤 지도에서 장소를 검색해 일정을 넣고, 비용·준비·여행기를 차례로 채우면 돼요.
           </p>
           <form className="mt-3 grid gap-2 sm:grid-cols-2" onSubmit={create}>
             <label className="text-xs sm:col-span-2">
               <span className="label">여행 제목</span>
-              <input className="input mt-1" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="예: 이탈리아 6월 여행" data-testid="new-trip-title" />
+              <input ref={titleRef} className="input mt-1" value={form.title} aria-invalid={Boolean(err && !form.title.trim())} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="예: 이탈리아 6월 여행" data-testid="new-trip-title" />
             </label>
             <label className="text-xs">
               <span className="label">여행지 (도시, 선택)</span>
@@ -234,7 +266,7 @@ export default function MyTrips() {
             </label>
             <label className="text-xs">
               <span className="label">마지막 날 (귀국일)</span>
-              <input type="date" className="input mt-1" value={form.endDate} onChange={(e) => setForm({ ...form, endDate: e.target.value })} />
+              <input ref={endRef} type="date" className="input mt-1" value={form.endDate} aria-invalid={form.endDate < form.startDate} onChange={(e) => setForm({ ...form, endDate: e.target.value })} />
             </label>
             <label className="text-xs">
               <span className="label">여행 인원 (나눠 내기 계산용)</span>
@@ -246,7 +278,7 @@ export default function MyTrips() {
           </form>
           <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--line)] pt-3 text-xs" style={{ color: "var(--muted)" }}>
             <span>아직 감이 안 오면</span>
-            <button type="button" className="btn-ghost text-xs" disabled={busy} onClick={() => void startDemo()} data-testid="start-demo">
+            <button type="button" className="btn-ghost text-sm" disabled={busy} onClick={() => void startDemo()} data-testid="start-demo">
               샘플 “멜버른 7박 8일” 복사해서 시작
             </button>
             <span>· 무료</span>
@@ -279,7 +311,7 @@ export default function MyTrips() {
               </div>
             </form>
           ) : (
-            <p className="mt-3 text-sm" style={{ color: "var(--muted)" }}>{loading ? "불러오는 중…" : "프로필을 불러오지 못했어요."}</p>
+            <p className="mt-3 text-sm" style={{ color: "var(--muted)" }}>{loading ? "불러오는 중…" : loadFailed ? "목록을 다시 불러오면 프로필도 함께 보여요." : "프로필을 불러오지 못했어요."}</p>
           )}
         </div>
       </section>
