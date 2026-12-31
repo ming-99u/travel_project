@@ -10,6 +10,7 @@ import BudgetTab from "@/components/planner/BudgetTab";
 import PrepTab from "@/components/planner/PrepTab";
 import JournalTab from "@/components/planner/JournalTab";
 import ShareModal from "@/components/planner/ShareModal";
+import { isTextEditingTarget, pushSnapshot, shouldSnapshot } from "@/lib/undo";
 import type { ShareState } from "@/components/planner/ShareTab";
 
 type TabKey = "map" | "budget" | "prep" | "posts";
@@ -42,6 +43,10 @@ function storageKey(tripId: string) {
 function secretsKey(tripId: string) {
   return `travel-project:secrets:${tripId}`;
 }
+/** 서버에 아직 못 올린 편집이 이 기기에 남아 있다는 표시 */
+function dirtyKey(tripId: string) {
+  return `travel-project:dirty:${tripId}`;
+}
 
 export default function PlannerWorkspace({ tripId }: { tripId: string }) {
   const router = useRouter();
@@ -66,6 +71,12 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
   const prevSecrets = useRef<BookingSecrets>(EMPTY_SECRETS);
   const noticeTimer = useRef<number | null>(null);
   const optionMenuRef = useRef<HTMLDivElement | null>(null);
+  const undoStack = useRef<TripState[]>([]);
+  const lastSnapshotAt = useRef<number | null>(null);
+  const [canUndo, setCanUndo] = useState(false);
+  const stateRef = useRef<TripState | null>(null);
+  const metaRef = useRef<{ id: string; slug: string } | null>(null);
+  const dirtyRef = useRef(false);
 
   const flash = useCallback((msg: string) => {
     setNotice(msg);
@@ -97,7 +108,19 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
             options: TripOptionSummary[];
           };
           if (!alive) return;
-          setState(data.state);
+          // 지난번에 서버로 못 올리고 떠난 편집이 이 기기에 남아 있으면 그쪽을 살린다
+          let recovered: TripState | null = null;
+          try {
+            if (window.localStorage.getItem(dirtyKey(tripId))) {
+              const raw = window.localStorage.getItem(storageKey(tripId));
+              if (raw && raw !== JSON.stringify(data.state)) recovered = JSON.parse(raw) as TripState;
+              else window.localStorage.removeItem(dirtyKey(tripId));
+            }
+          } catch {
+            /* ignore */
+          }
+          if (recovered) firstSave.current = false;
+          setState(recovered ?? data.state);
           setMeta({ id: data.trip.id, slug: data.trip.slug });
           setShare({
             enabled: Boolean(data.trip.shareEnabled),
@@ -105,10 +128,11 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
             path: data.trip.shareToken ? `/s/${data.trip.shareToken}` : null,
           });
           setOptions(data.options ?? []);
-          setPersist("d1");
+          setPersist(recovered ? "saving" : "d1");
           setHydrated(true);
+          if (recovered) flash("지난번에 저장하지 못하고 떠난 편집을 이 기기에서 되살렸어요. 다시 저장하고 있어요.");
           try {
-            window.localStorage.setItem(storageKey(tripId), JSON.stringify(data.state));
+            window.localStorage.setItem(storageKey(tripId), JSON.stringify(recovered ?? data.state));
           } catch {
             /* ignore */
           }
@@ -157,52 +181,120 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
   }, [tripId, flash]);
 
   const update = useCallback((mutator: (draft: TripState) => void) => {
-    setState((prev) => {
-      if (!prev) return prev;
-      const draft = structuredClone(prev);
-      mutator(draft);
-      return draft;
-    });
+    const prev = stateRef.current;
+    if (!prev) return;
+    const now = Date.now();
+    if (shouldSnapshot(lastSnapshotAt.current, now)) {
+      undoStack.current = pushSnapshot(undoStack.current, prev);
+      lastSnapshotAt.current = now;
+      setCanUndo(true);
+    }
+    const draft = structuredClone(prev);
+    mutator(draft);
+    stateRef.current = draft;
+    setState(draft);
   }, []);
 
-  // ── 자동 저장 (D1 · 800ms 디바운스 + localStorage 미러) ──────────────
+  const undo = useCallback(() => {
+    const prev = undoStack.current.pop();
+    if (!prev) return;
+    lastSnapshotAt.current = null;
+    setCanUndo(undoStack.current.length > 0);
+    setState(prev);
+    flash("되돌렸어요.");
+  }, [flash]);
+
+  // Ctrl/⌘+Z 되돌리기 — 텍스트 입력 중에는 브라우저 기본 동작을 존중한다
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.key.toLowerCase() !== "z") return;
+      if (isTextEditingTarget(e.target)) return;
+      if (undoStack.current.length === 0) return;
+      e.preventDefault();
+      undo();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [undo]);
+
+  // ── 자동 저장 (편집 즉시 localStorage 미러 + 800ms 디바운스 D1) ──────
+  // 미러를 타이머 안에 두면 저장 전에 떠나거나 탭을 닫을 때 편집이 사라진다.
+  const saveNow = useCallback(async (keepalive = false) => {
+    const current = stateRef.current;
+    if (!current || !metaRef.current) return;
+    try {
+      setPersist("saving");
+      const body = JSON.stringify({ state: current });
+      const res = await fetch(`/api/trips/${encodeURIComponent(tripId)}`, {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body,
+        // keepalive 본문은 브라우저 상한(약 64KB)이 있어 클 때는 일반 요청으로 보낸다
+        ...(keepalive && body.length < 60000 ? { keepalive: true } : {}),
+      });
+      if (res.ok) {
+        if (stateRef.current === current) {
+          dirtyRef.current = false;
+          try {
+            window.localStorage.removeItem(dirtyKey(tripId));
+          } catch {
+            /* ignore */
+          }
+        }
+        setPersist("d1");
+      } else if (res.status === 404) {
+        setPersist("error");
+        flash("여행을 찾지 못해 저장하지 못했어요. 내 여행 목록에서 다시 열어 주세요.");
+      } else {
+        setPersist("error");
+      }
+    } catch {
+      setPersist("error");
+    }
+  }, [tripId, flash]);
+
+  useEffect(() => {
+    stateRef.current = state;
+    metaRef.current = meta;
+  }, [state, meta]);
+
   useEffect(() => {
     if (!hydrated || !state) return;
     if (firstSave.current) {
       firstSave.current = false;
       return;
     }
+    try {
+      window.localStorage.setItem(storageKey(tripId), JSON.stringify(state));
+      window.localStorage.setItem(dirtyKey(tripId), String(Date.now()));
+    } catch {
+      /* 저장 공간이 꽉 찼을 때 무시 */
+    }
+    dirtyRef.current = true;
     if (saveTimer.current) window.clearTimeout(saveTimer.current);
-    saveTimer.current = window.setTimeout(async () => {
-      try {
-        window.localStorage.setItem(storageKey(tripId), JSON.stringify(state));
-      } catch {
-        /* 저장 공간이 꽉 찼을 때 무시 */
-      }
-      if (!meta) return;
-      try {
-        setPersist("saving");
-        const res = await fetch(`/api/trips/${encodeURIComponent(tripId)}`, {
-          method: "PUT",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ state }),
-        });
-        if (res.ok) {
-          setPersist("d1");
-        } else if (res.status === 404) {
-          setPersist("error");
-          flash("여행을 찾지 못해 저장하지 못했어요. 내 여행 목록에서 다시 열어 주세요.");
-        } else {
-          setPersist("error");
-        }
-      } catch {
-        setPersist("error");
-      }
-    }, 800);
+    saveTimer.current = window.setTimeout(() => void saveNow(), 800);
     return () => {
       if (saveTimer.current) window.clearTimeout(saveTimer.current);
     };
-  }, [state, hydrated, tripId, meta, flash]);
+  }, [state, hydrated, tripId, saveNow]);
+
+  // 떠나거나 화면이 숨을 때, 연결이 돌아올 때 못 올린 편집을 마저 올린다
+  useEffect(() => {
+    const flush = () => {
+      if (dirtyRef.current) void saveNow(true);
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") flush();
+    };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("online", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("online", flush);
+    };
+  }, [saveNow]);
 
   // ── 예약 민감정보: 바뀐 예약만 별도 테이블(tp_booking_secrets)로 저장 ──
   const setSecrets = useCallback(
@@ -310,6 +402,15 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
         if (saveTimer.current) window.clearTimeout(saveTimer.current);
         setState(data.state);
         firstSave.current = true;
+        undoStack.current = [];
+        lastSnapshotAt.current = null;
+        setCanUndo(false);
+        dirtyRef.current = false;
+        try {
+          window.localStorage.removeItem(dirtyKey(tripId));
+        } catch {
+          /* ignore */
+        }
         if (data.options) setOptions(data.options);
         flash("안을 바꿨어요.");
       } else flash("안을 바꾸지 못했어요.");
@@ -485,6 +586,21 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
             <span className="text-xs" style={{ color: "var(--muted)" }} data-testid="save-status" aria-live="polite">
               {saveLabel}
             </span>
+            {persist === "error" ? (
+              <button type="button" className="btn-ghost px-3 py-1.5 text-sm" onClick={() => void saveNow()} data-testid="save-retry">
+                다시 저장
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className="btn-ghost px-3 py-1.5 text-sm disabled:opacity-40"
+              disabled={!canUndo}
+              onClick={undo}
+              title="마지막 수정을 되돌려요 (Ctrl+Z)"
+              data-testid="undo-button"
+            >
+              되돌리기
+            </button>
             <button type="button" className="btn-primary px-4 py-2 text-sm" onClick={() => setShareOpen(true)} data-testid="share-open-button">
               공유
             </button>
