@@ -72,6 +72,7 @@ function FeedCard({ item }: { item: SharedFeedItem }) {
               {item.nights}박 {item.days}일
             </span>
           ) : null}
+          {item.dday ? <span className="home-tag home-tag-dday">{item.dday}</span> : null}
         </div>
         <h2>{item.title}</h2>
         <p className="home-trip-sub">{item.sub}</p>

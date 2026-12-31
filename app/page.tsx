@@ -5,9 +5,12 @@ import Importer from "@/components/Importer";
 import HomeTabs from "@/components/HomeTabs";
 import DiscoveryPanel from "@/components/DiscoveryPanel";
 import SharedTripCards from "@/components/SharedTripCards";
+import ResumeTrip from "@/components/ResumeTrip";
+import QuickStart from "@/components/QuickStart";
 import { DEMO_HUB_PATH, getDemoTrip } from "@/lib/data/trip";
 import { buildInfographicModel } from "@/lib/infographic/model";
-import { dateRange, tripNights } from "@/lib/format";
+import { dateRange, dday, tripNights } from "@/lib/format";
+import { ddayLabel } from "@/lib/resume";
 import { affiliateSearchTemplates } from "@/lib/monetization";
 
 export const metadata: Metadata = {
@@ -54,6 +57,7 @@ export default function HomePage() {
 
   const sharedPanel = (
     <>
+      <ResumeTrip />
       <div className="home-panel-head">
         <h2>공유한 여행</h2>
         <p>공개된 여행을 넘겨보며 둘러보세요. 로그인 없이 볼 수 있어요.</p>
@@ -73,6 +77,7 @@ export default function HomePage() {
             days: days.length,
             routeCities,
             period: dateRange(trip.trip.startDate, trip.trip.endDate),
+            dday: ddayLabel(dday(trip.trip.startDate), nights),
             stays: stays.length,
             cover: { src: "/home-trip-cover.png", alt: `${trip.trip.title} 동선 지도 — ${routeCities.join(" → ")}` },
           },
@@ -114,6 +119,7 @@ export default function HomePage() {
         <div className="home-hero-copy">
           <h1 id="home-title">여행 계획,<br />한눈에 설계하고<br />한 장으로 공유하세요.</h1>
           <p className="home-lead">지도에서 일정을 채우면 동선 한 장이 자동으로 만들어져요. 지출·예약부터 여행기까지 한곳에서요.</p>
+          <QuickStart />
           <div className="home-hero-actions">
             <a href="/app?new=1" className="home-btn-primary">내 여행 설계 시작하기</a>
             <a href="/sample" className="home-text-link">샘플 먼저 보기</a>
