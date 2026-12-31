@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import type { TripState } from "@/lib/types";
 import ShareTab, { type ShareState } from "@/components/planner/ShareTab";
 import InfographicStudio from "@/components/InfographicStudio";
+import ExportButtons from "@/components/ExportButtons";
+import { buildShareView } from "@/lib/share";
 
 interface Props {
   open: boolean;
@@ -80,7 +82,15 @@ export default function ShareModal({ open, onClose, tripId, tripSlug, share, onC
           </button>
         </div>
 
-        <ShareTab tripId={tripId} tripSlug={tripSlug} share={share} onChange={onChange} />
+        <ShareTab tripId={tripId} tripSlug={tripSlug} share={share} onChange={onChange} tripTitle={state.trip.title} />
+
+        <section className="card mt-4 p-4 md:p-5">
+          <h3 className="font-serif text-xl font-extrabold">오프라인·인쇄용 일정</h3>
+          <p className="mb-3 mt-0.5 text-xs" style={{ color: "var(--muted)" }}>
+            비행기 모드나 현지에서 데이터가 없을 때를 위해 파일로 저장해 두세요. 인쇄용 파일은 열어 인쇄하거나 PDF로 저장할 수 있어요. 예약번호·개인 메모·지출 내역은 들어가지 않아요.
+          </p>
+          <ExportButtons view={buildShareView(state)} />
+        </section>
 
         <section className="card mt-4 p-4 md:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">

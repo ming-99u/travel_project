@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Booking, BookingSecrets, BookingStatus } from "@/lib/types";
 import type { TabProps } from "@/components/planner/types";
+import { parseBookingPaste, type ParsedBooking } from "@/lib/booking-paste";
 
 interface Props extends TabProps {
   secrets: BookingSecrets;
@@ -18,6 +19,10 @@ const STATUS_STYLE: Record<BookingStatus, string> = {
 
 export default function BookingsTab({ state, update, secrets, setSecrets }: Props) {
   const [filter, setFilter] = useState<"all" | "open" | "done">("all");
+  const [paste, setPaste] = useState("");
+  const [parsed, setParsed] = useState<ParsedBooking | null>(null);
+  const [keepSecret, setKeepSecret] = useState(true);
+  const [pasteMsg, setPasteMsg] = useState("");
   const list = state.bookings.filter((b) => (filter === "all" ? true : filter === "done" ? b.status === 2 : b.status < 2));
   const done = state.bookings.filter((b) => b.status === 2).length;
 
@@ -59,6 +64,64 @@ export default function BookingsTab({ state, update, secrets, setSecrets }: Prop
           + 예약 추가
         </button>
       </div>
+
+
+      <details className="card p-4" data-testid="booking-paste">
+        <summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold">예약 메일 붙여넣어 빠르게 추가</summary>
+        <p className="mt-2 text-xs" style={{ color: "var(--muted)" }}>
+          예약 확인 메일 내용을 붙여넣으면 이름·날짜·확인번호만 이 화면에서 읽어 미리 보여 줘요. <b>붙여넣은 원문은 서버로 보내거나 저장하지 않고</b>, 추가하면 입력칸을 비워요.
+        </p>
+        <label className="mt-3 block text-xs">
+          <span className="label">예약 메일 내용</span>
+          <textarea
+            className="input mt-1 min-h-28 text-sm"
+            value={paste}
+            placeholder="예약 확인 메일의 제목과 본문을 붙여넣어 주세요"
+            data-testid="booking-paste-input"
+            onChange={(e) => { setPaste(e.target.value); setParsed(null); setPasteMsg(""); }}
+          />
+        </label>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button type="button" className="btn-ghost text-sm" disabled={!paste.trim()} data-testid="booking-paste-parse"
+            onClick={() => { const r = parseBookingPaste(paste); setParsed(r); setPasteMsg(r.found.length ? `${r.found.join("·")}을(를) 찾았어요. 맞는지 확인해 주세요.` : "날짜·확인번호를 찾지 못했어요. 이름만으로 추가하거나 직접 고쳐 주세요."); }}>
+            내용 읽기
+          </button>
+          {paste ? (
+            <button type="button" className="btn-ghost text-sm" onClick={() => { setPaste(""); setParsed(null); setPasteMsg(""); }}>지우기</button>
+          ) : null}
+        </div>
+        {pasteMsg ? <p className="mt-2 text-xs" role="status">{pasteMsg}</p> : null}
+        {parsed ? (
+          <div className="mt-3 rounded-xl border border-[var(--line)] p-3" data-testid="booking-paste-preview">
+            <div className="grid gap-2 md:grid-cols-2">
+              <label className="text-xs"><span className="label">예약 이름</span>
+                <input className="input mt-1" value={parsed.name} data-testid="booking-paste-name" onChange={(e) => setParsed({ ...parsed, name: e.target.value })} />
+              </label>
+              <label className="text-xs"><span className="label">날짜</span>
+                <input className="input mt-1" value={parsed.dateLabel} placeholder="예: 2027.02.19" onChange={(e) => setParsed({ ...parsed, dateLabel: e.target.value })} />
+              </label>
+            </div>
+            {parsed.confirmationNo ? (
+              <label className="mt-3 flex min-h-11 items-center gap-2 text-sm">
+                <input type="checkbox" className="h-5 w-5" checked={keepSecret} onChange={(e) => setKeepSecret(e.target.checked)} />
+                확인번호 <b>{parsed.confirmationNo}</b>를 민감정보 칸에 따로 보관하기 (공유·여행기에 나가지 않아요)
+              </label>
+            ) : null}
+            <button type="button" className="btn-primary mt-2 text-sm" data-testid="booking-paste-add"
+              onClick={() => {
+                const id = `b-${Date.now().toString(36)}`;
+                update((d) => { d.bookings.push({ id, name: parsed.name.trim() || "예약", dateLabel: parsed.dateLabel.trim(), prio: "2", status: parsed.confirmationNo ? 2 : 1, notePrivate: "" }); });
+                if (parsed.confirmationNo && keepSecret) {
+                  setSecrets({ ...secrets, [id]: { pnr: "", confirmationNo: parsed.confirmationNo, checkinCode: "", passengerNames: "", phone: "", notes: "" } });
+                }
+                setPaste(""); setParsed(null); setFilter("all");
+                setPasteMsg("예약을 추가했어요. 붙여넣은 원문은 비웠어요.");
+              }}>
+              이 예약 추가하기
+            </button>
+          </div>
+        ) : null}
+      </details>
 
       {state.bookings.length === 0 ? (
         <p className="rounded-xl border border-dashed border-[var(--line)] px-4 py-6 text-center text-sm" style={{ color: "var(--muted)" }}>

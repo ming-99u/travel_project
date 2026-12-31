@@ -5,6 +5,7 @@ import { getSharedTrip, listPublishedPosts } from "@/lib/server/store";
 import { buildShareView } from "@/lib/share";
 import TripMap, { type TripMapPin } from "@/components/TripMap";
 import CopyButton from "@/components/CopyButton";
+import ExportButtons from "@/components/ExportButtons";
 import { formatKrw, longDate, shortDate, tripNights, weekdayKo } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -73,6 +74,10 @@ export default async function SharedTripPage({ params }: { params: Promise<{ tok
           <CopyButton text={shareUrl} />
         </div>
         {view.note ? <p className="mt-2 text-xs" style={{ color: "var(--muted)" }}>※ {view.note}</p> : null}
+        <div className="mt-4">
+          <p className="mb-2 text-xs font-bold" style={{ color: "var(--muted)" }}>오프라인·인쇄용으로 저장해 두기 (예약번호·개인 메모는 들어가지 않아요)</p>
+          <ExportButtons view={view} />
+        </div>
       </section>
 
       {/* 동선 지도 */}
