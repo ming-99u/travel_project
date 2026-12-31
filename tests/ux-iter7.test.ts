@@ -82,4 +82,7 @@ test("화면 연결: 공유 모달·공유 페이지 내보내기, 초대 문구
   // 파싱은 로컬 순수 함수 — 네트워크 호출이 없어야 한다
   assert.equal(/fetch\(/.test(read("../lib/booking-paste.ts")), false);
   assert.equal(/fetch\(/.test(read("../lib/itinerary-export.ts")), false);
+  // chip 터치 영역 44px — 모바일 미디어쿼리 덮어쓰기까지 포함
+  const css = read("../app/globals.css");
+  assert.equal(/\.chip \{[^}]*min-height: 40px/.test(css), false);
 });
