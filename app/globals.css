@@ -128,7 +128,7 @@ textarea.input {
   border-radius: 999px;
   border: 1px solid var(--line);
   background: #fff;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0.5rem 0.9375rem;
   font-size: 0.875rem;
   line-height: 1.3;

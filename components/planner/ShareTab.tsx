@@ -13,10 +13,11 @@ interface Props {
   share: ShareState;
   onChange: (next: ShareState) => void;
   tripSlug: string;
+  tripTitle?: string;
 }
 
 /** 여행 전체 공유 — 개인정보 자동 제외 읽기 전용 링크(/s/<token>) ON/OFF + 복사 */
-export default function ShareTab({ tripId, share, onChange, tripSlug }: Props) {
+export default function ShareTab({ tripId, share, onChange, tripSlug, tripTitle }: Props) {
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState("");
   const [error, setError] = useState("");
@@ -43,6 +44,15 @@ export default function ShareTab({ tripId, share, onChange, tripSlug }: Props) {
     }
   };
 
+  const inviteText = `${tripTitle ? `“${tripTitle}” ` : ""}여행 계획을 함께 봐요. 일정·동선·숙소를 한 페이지로 정리했어요 (읽기 전용이라 계획은 바뀌지 않아요).\n${url}`;
+  const nativeShare = async () => {
+    try {
+      await navigator.share({ title: tripTitle || "트래블모아 여행 계획", text: inviteText, url });
+    } catch {
+      /* 사용자가 취소하면 그대로 둔다 */
+    }
+  };
+
   const copy = async (text: string, label: string) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -60,7 +70,7 @@ export default function ShareTab({ tripId, share, onChange, tripSlug }: Props) {
           <div>
             <h3 className="font-serif text-xl font-extrabold">여행 전체 공유</h3>
             <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>
-              한 페이지로 정리된 여행 전체를 읽기 전용 링크로 보여 줘요. 예약번호·이메일·전화번호·개인 메모는 자동으로 빠지고, 남은 문장에서도 이메일·전화·예약번호 형태는 <b>•••</b>로 가려요.
+              동행에게 초대 문구와 함께 보내면 한 페이지로 정리된 여행 전체를 읽기 전용으로 봐요. 상대가 계획을 바꾸지는 못해요. 예약번호·이메일·전화번호·개인 메모는 자동으로 빠지고, 남은 문장에서도 이메일·전화·예약번호 형태는 <b>•••</b>로 가려요.
             </p>
           </div>
           <span className={`rounded-full px-3 py-1 text-xs font-bold ${share.enabled ? "bg-emerald-100 text-emerald-900" : "bg-[var(--paper)] text-[var(--muted)]"}`} data-testid="share-status">
@@ -82,6 +92,14 @@ export default function ShareTab({ tripId, share, onChange, tripSlug }: Props) {
               <button type="button" className="btn-ghost text-sm" onClick={() => void copy(url, "공유 링크를 복사했어요")} data-testid="share-copy">
                 링크 복사
               </button>
+              <button type="button" className="btn-ghost text-sm" onClick={() => void copy(inviteText, "초대 문구를 복사했어요. 메신저에 붙여넣어 보내세요")} data-testid="share-invite-copy">
+                초대 문구 복사
+              </button>
+              {typeof navigator !== "undefined" && "share" in navigator ? (
+                <button type="button" className="btn-ghost text-sm" onClick={() => void nativeShare()} data-testid="share-native">
+                  앱으로 보내기
+                </button>
+              ) : null}
             </>
           ) : null}
           {copied ? <span className="text-xs text-emerald-800" role="status">{copied}</span> : null}
