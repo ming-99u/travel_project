@@ -19,6 +19,8 @@ export interface SharedFeedItem {
   days: number | null;
   routeCities: string[];
   period?: string;
+  /** 출발까지 D-day 라벨 (지난 여행이면 null) */
+  dday?: string | null;
   stays?: number;
   cover?: { src: string; alt: string };
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AffiliateBadge, AffiliateInline } from "@/components/AffiliateSlot";
 import ReferenceLinks from "@/components/ReferenceLinks";
 import {
@@ -42,6 +42,27 @@ export default function DiscoveryPanel({ kind, templates }: Props) {
   const copy = COPY[kind];
   const entries = kind === "stay" ? STAY_ENTRIES : TOUR_ENTRIES;
   const [city, setCity] = useState("");
+  const [recent, setRecent] = useState<string[]>([]);
+  // 최근 목적지 기억 — 다시 왔을 때 한 번에 복귀 (이어하기 패턴)
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem("travel-project:recent-destinations");
+      if (raw) setRecent((JSON.parse(raw) as string[]).slice(0, 4));
+    } catch {
+      setRecent([]);
+    }
+  }, []);
+  const remember = (dest: string) => {
+    setRecent((prev) => {
+      const next = [dest, ...prev.filter((d) => d !== dest)].slice(0, 4);
+      try {
+        window.localStorage.setItem("travel-project:recent-destinations", JSON.stringify(next));
+      } catch {
+        // 저장 실패해도 탐색은 계속
+      }
+      return next;
+    });
+  };
   const results = useMemo(() => discoveryLinks(city, entries, templates), [city, entries, templates]);
   const readyLinks = results.flatMap((r) => (r.link ? [r.link] : []));
   const place = normalizeDestination(city);
@@ -62,7 +83,10 @@ export default function DiscoveryPanel({ kind, templates }: Props) {
         className="home-discovery-search"
         onSubmit={(e) => {
           e.preventDefault();
-          if (place) goResults();
+          if (place) {
+            remember(place);
+            goResults();
+          }
         }}
       >
         <label className="sr-only" htmlFor={`discovery-city-${kind}`}>목적지</label>
@@ -81,6 +105,26 @@ export default function DiscoveryPanel({ kind, templates }: Props) {
           {kind === "stay" ? "숙소 검색" : "투어 검색"}
         </button>
         </div>
+        {recent.length > 0 ? (
+          <div className="home-discovery-chips" aria-label="최근 본 목적지">
+            <span className="home-discovery-recent-label">최근</span>
+            {recent.map((dest) => (
+              <button
+                key={`recent-${dest}`}
+                type="button"
+                className="home-discovery-chip"
+                aria-pressed={place === dest}
+                onClick={() => {
+                  setCity(dest);
+                  remember(dest);
+                  goResults();
+                }}
+              >
+                {dest}
+              </button>
+            ))}
+          </div>
+        ) : null}
         <div className="home-discovery-chips" aria-label="인기 목적지">
           {POPULAR_DESTINATIONS.map((dest) => (
             <button
@@ -90,6 +134,7 @@ export default function DiscoveryPanel({ kind, templates }: Props) {
               aria-pressed={place === dest}
               onClick={() => {
                 setCity(dest);
+                remember(dest);
                 goResults();
               }}
             >

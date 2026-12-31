@@ -78,7 +78,17 @@ export default function MyTrips() {
   useEffect(() => {
     void load();
     // 홈 "새 여행 만들기"에서 오면 목록을 건너뛰고 만들기 폼으로 바로
-    if (new URLSearchParams(window.location.search).get("new") === "1") {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("new") === "1") {
+      // 컴포저 빠른 시작: 목적지 한 줄을 폼에 미리 채운다
+      const dest = params.get("dest")?.trim().slice(0, 40);
+      if (dest) {
+        setForm((f) => ({
+          ...f,
+          destination: f.destination || dest,
+          title: f.title || `${dest} 여행`,
+        }));
+      }
       window.setTimeout(focusNewTrip, 120);
     }
   }, [load, focusNewTrip]);
