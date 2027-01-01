@@ -374,8 +374,38 @@ export async function listMyTrips(db: D1Database, profileId: string): Promise<My
       spentKrw: b?.spentKrw ?? 0,
       shareEnabled: Boolean(r.share_enabled),
       shareToken: (r.share_token as string | null) ?? null,
+      role: "owner",
       updatedAt: String(r.updated_at ?? ""),
       createdAt: String(r.created_at ?? ""),
+    });
+  }
+  return out;
+}
+
+/** 공동 편집자로 참여 중인 여행 요약 (공유 토큰은 소유자 전용이라 비운다) */
+export async function listTripsByIds(db: D1Database, ids: string[]): Promise<MyTripSummary[]> {
+  const out: MyTripSummary[] = [];
+  for (const id of ids) {
+    const row = await getTripRow(db, id);
+    if (!row) continue;
+    const st = parseState(row.state_json);
+    const b = st ? summarizeBudget(st) : null;
+    out.push({
+      id: row.id,
+      slug: row.slug,
+      title: row.title,
+      startDate: row.start_date,
+      endDate: row.end_date,
+      days: st?.days.length ?? 0,
+      items: st?.days.reduce((a, d) => a + d.items.length, 0) ?? 0,
+      nights: tripNights(row.start_date, row.end_date),
+      planKrw: b?.planKrw ?? 0,
+      spentKrw: b?.spentKrw ?? 0,
+      shareEnabled: false,
+      shareToken: null,
+      role: "editor",
+      updatedAt: row.updated_at,
+      createdAt: row.created_at,
     });
   }
   return out;

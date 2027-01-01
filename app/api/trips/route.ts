@@ -1,8 +1,9 @@
 import { getD1 } from "@/lib/db";
 import { requireProfile } from "@/lib/server/auth";
-import {buildBlankState, cloneDemoState, createTripRow, listMyTrips, normalizeState} from "@/lib/server/store";
+import {buildBlankState, cloneDemoState, createTripRow, listMyTrips, listTripsByIds, normalizeState} from "@/lib/server/store";
 import { jsonFail, jsonOk, readJson } from "@/lib/server/route-helpers";
 import type { TripState } from "@/lib/types";
+import { listEditorTripIds, listPendingInvites } from "@/lib/server/members";
 
 export const dynamic = "force-dynamic";
 
@@ -15,8 +16,11 @@ export async function GET(req: Request) {
   const auth = await requireProfile(db, req);
   if (!auth.profile) return auth.response;
   const profile = auth.profile;
-  const trips = await listMyTrips(db, profile.id);
-  return jsonOk({ profile: { id: profile.id, handle: profile.handle, displayName: profile.displayName, email: profile.email, isAdmin: profile.isAdmin, avatarUrl: profile.avatarUrl }, trips });
+  const owned = await listMyTrips(db, profile.id);
+  const editorIds = (await listEditorTripIds(db, profile)).filter((id) => !owned.some((t) => t.id === id));
+  const trips = [...owned, ...(await listTripsByIds(db, editorIds))].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const invites = await listPendingInvites(db, profile);
+  return jsonOk({ invites, profile: { id: profile.id, handle: profile.handle, displayName: profile.displayName, email: profile.email, isAdmin: profile.isAdmin, avatarUrl: profile.avatarUrl }, trips });
 }
 
 interface CreateBody {

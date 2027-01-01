@@ -1,6 +1,7 @@
 import { getD1 } from "@/lib/db";
 import { requireProfile } from "@/lib/server/auth";
-import {getOwnedTripRow, parseState, saveTripState} from "@/lib/server/store";
+import { bumpTripVersion, getTripAccess } from "@/lib/server/members";
+import {parseState, saveTripState} from "@/lib/server/store";
 import { addExpense, deleteExpense, updateExpense } from "@/lib/trip-mutations";
 import { summarizeBudget } from "@/lib/budget";
 import { jsonFail, jsonOk, readJson, searchParam } from "@/lib/server/route-helpers";
@@ -19,8 +20,9 @@ export async function GET(req: Request, ctx: Ctx) {
   const auth = await requireProfile(db, req);
   if (!auth.profile) return auth.response;
   const profile = auth.profile;
-  const row = await getOwnedTripRow(db, id, profile.id);
-  if (!row) return jsonFail("trip_not_found", 404);
+  const access = await getTripAccess(db, id, profile);
+  if (!access) return jsonFail("trip_not_found", 404);
+  const row = access.row;
   const state = parseState(row.state_json);
   if (!state) return jsonFail("state_corrupt", 500);
   return jsonOk({ expenses: state.expenses, budget: state.budget, fx: state.fx, summary: summarizeBudget(state) });
@@ -34,8 +36,9 @@ export async function POST(req: Request, ctx: Ctx) {
   const auth = await requireProfile(db, req);
   if (!auth.profile) return auth.response;
   const profile = auth.profile;
-  const row = await getOwnedTripRow(db, id, profile.id);
-  if (!row) return jsonFail("trip_not_found", 404);
+  const access = await getTripAccess(db, id, profile);
+  if (!access) return jsonFail("trip_not_found", 404);
+  const row = access.row;
   const state = parseState(row.state_json);
   if (!state) return jsonFail("state_corrupt", 500);
   const body = await readJson(req);
@@ -43,6 +46,7 @@ export async function POST(req: Request, ctx: Ctx) {
   const expense = addExpense(state, body);
   if (!expense) return jsonFail("amount_required", 400);
   await saveTripState(db, row, state);
+  await bumpTripVersion(db, row.id);
   return jsonOk({ expense, summary: summarizeBudget(state) }, { status: 201 });
 }
 
@@ -54,8 +58,9 @@ export async function PATCH(req: Request, ctx: Ctx) {
   const auth = await requireProfile(db, req);
   if (!auth.profile) return auth.response;
   const profile = auth.profile;
-  const row = await getOwnedTripRow(db, id, profile.id);
-  if (!row) return jsonFail("trip_not_found", 404);
+  const access = await getTripAccess(db, id, profile);
+  if (!access) return jsonFail("trip_not_found", 404);
+  const row = access.row;
   const state = parseState(row.state_json);
   if (!state) return jsonFail("state_corrupt", 500);
   const body = await readJson<{ expenseId?: string } & Record<string, unknown>>(req);
@@ -63,6 +68,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
   const expense = updateExpense(state, body.expenseId, body);
   if (!expense) return jsonFail("expense_not_found", 404);
   await saveTripState(db, row, state);
+  await bumpTripVersion(db, row.id);
   return jsonOk({ expense, summary: summarizeBudget(state) });
 }
 
@@ -74,8 +80,9 @@ export async function DELETE(req: Request, ctx: Ctx) {
   const auth = await requireProfile(db, req);
   if (!auth.profile) return auth.response;
   const profile = auth.profile;
-  const row = await getOwnedTripRow(db, id, profile.id);
-  if (!row) return jsonFail("trip_not_found", 404);
+  const access = await getTripAccess(db, id, profile);
+  if (!access) return jsonFail("trip_not_found", 404);
+  const row = access.row;
   const state = parseState(row.state_json);
   if (!state) return jsonFail("state_corrupt", 500);
   const expenseId = searchParam(req, "expenseId");
@@ -83,5 +90,6 @@ export async function DELETE(req: Request, ctx: Ctx) {
   const ok = deleteExpense(state, expenseId);
   if (!ok) return jsonFail("expense_not_found", 404);
   await saveTripState(db, row, state);
+  await bumpTripVersion(db, row.id);
   return jsonOk({ deleted: true, summary: summarizeBudget(state) });
 }

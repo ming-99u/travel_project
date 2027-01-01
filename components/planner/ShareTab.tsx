@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import CoeditPanel from "@/components/planner/CoeditPanel";
 
 export interface ShareState {
   enabled: boolean;
@@ -14,10 +15,11 @@ interface Props {
   onChange: (next: ShareState) => void;
   tripSlug: string;
   tripTitle?: string;
+  role?: "owner" | "editor";
 }
 
 /** 여행 전체 공유 — 개인정보 자동 제외 읽기 전용 링크(/s/<token>) ON/OFF + 복사 */
-export default function ShareTab({ tripId, share, onChange, tripSlug, tripTitle }: Props) {
+export default function ShareTab({ tripId, share, onChange, tripSlug, tripTitle, role = "owner" }: Props) {
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState("");
   const [error, setError] = useState("");
@@ -44,6 +46,13 @@ export default function ShareTab({ tripId, share, onChange, tripSlug, tripTitle 
     }
   };
 
+  if (role !== "owner") {
+    return (
+      <div className="space-y-4" data-testid="share-tab">
+        <CoeditPanel tripId={tripId} role={role} />
+      </div>
+    );
+  }
   const inviteText = `${tripTitle ? `“${tripTitle}” ` : ""}여행 계획을 함께 봐요. 일정·동선·숙소를 한 페이지로 정리했어요 (읽기 전용이라 계획은 바뀌지 않아요).\n${url}`;
   const nativeShare = async () => {
     try {
@@ -65,6 +74,7 @@ export default function ShareTab({ tripId, share, onChange, tripSlug, tripTitle 
 
   return (
     <div className="space-y-4" data-testid="share-tab">
+      <CoeditPanel tripId={tripId} role={role} />
       <section className="card p-4 md:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>

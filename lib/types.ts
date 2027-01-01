@@ -196,6 +196,8 @@ export interface MyTripSummary {
   spentKrw: number;
   shareEnabled: boolean;
   shareToken: string | null;
+  /** 공동 편집 역할 (없으면 소유자) */
+  role?: "owner" | "editor";
   updatedAt: string;
   createdAt: string;
 }

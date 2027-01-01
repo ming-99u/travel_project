@@ -5,6 +5,13 @@ import { useRouter } from "next/navigation";
 import type { MyTripSummary } from "@/lib/types";
 import { dday, formatKrw, formatManwon, longDate, tripNights } from "@/lib/format";
 
+interface PendingInvite {
+  id: string;
+  tripId: string;
+  tripTitle: string;
+  ownerName: string;
+}
+
 interface ProfileLite {
   id: string;
   handle: string;
@@ -34,6 +41,7 @@ export default function MyTrips() {
   const router = useRouter();
   const [profile, setProfile] = useState<ProfileLite | null>(null);
   const [trips, setTrips] = useState<MyTripSummary[]>([]);
+  const [invites, setInvites] = useState<PendingInvite[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
@@ -56,10 +64,11 @@ export default function MyTrips() {
     setLoadFailed(false);
     try {
       const res = await fetch("/api/trips");
-      const data = (await res.json()) as { ok: boolean; profile?: ProfileLite; trips?: MyTripSummary[]; error?: string };
+      const data = (await res.json()) as { ok: boolean; profile?: ProfileLite; trips?: MyTripSummary[]; invites?: PendingInvite[]; error?: string };
       if (data.ok && data.profile && data.trips) {
         setProfile(data.profile);
         setTrips(data.trips);
+        setInvites(data.invites ?? []);
         setPf({ handle: data.profile.handle, displayName: data.profile.displayName, email: data.profile.email ?? "" });
       } else if (res.status === 401 || data.error === "login_required") {
         router.replace("/login?next=/app");
@@ -135,6 +144,28 @@ export default function MyTrips() {
     }
   };
 
+  const respondInvite = async (invite: PendingInvite, accept: boolean) => {
+    setBusy(true);
+    setErr("");
+    try {
+      const res = await fetch("/api/invites", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ inviteId: invite.id, accept }),
+      });
+      const data = (await res.json()) as { ok: boolean; tripId?: string };
+      if (data.ok) {
+        setInvites((prev) => prev.filter((x) => x.id !== invite.id));
+        if (accept && data.tripId) router.push(`/app/trips/${data.tripId}`);
+        else setMsg("초대를 거절했어요.");
+      } else setErr("초대를 처리하지 못했어요. 초대받은 Google 계정으로 로그인했는지 확인해 주세요.");
+    } catch {
+      setErr("네트워크 오류로 초대를 처리하지 못했어요.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const removeTrip = async (t: MyTripSummary) => {
     if (!window.confirm(`“${t.title}” 여행과 여행기를 모두 삭제할까요? 되돌릴 수 없어요.`)) return;
     setBusy(true);
@@ -180,6 +211,24 @@ export default function MyTrips() {
       </header>
       {msg ? <p className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900" role="status">{msg}</p> : null}
       {err ? <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{err}</p> : null}
+
+      {invites.length > 0 ? (
+        <section className="card mt-6 p-4 md:p-5" data-testid="pending-invites">
+          <h2 className="font-serif text-xl font-extrabold">함께 편집 초대 {invites.length}개</h2>
+          <ul className="mt-2 divide-y divide-[var(--line)]">
+            {invites.map((invite) => (
+              <li key={invite.id} className="flex flex-wrap items-center gap-2 py-3 text-sm">
+                <span className="min-w-0 grow">
+                  <b>{invite.tripTitle}</b>
+                  <span style={{ color: "var(--muted)" }}> · {invite.ownerName || "동행"} 님이 함께 편집하자고 초대했어요</span>
+                </span>
+                <button type="button" className="btn-primary px-4 py-1.5 text-sm" disabled={busy} onClick={() => void respondInvite(invite, true)} data-testid={`invite-accept-${invite.id}`}>수락하고 편집</button>
+                <button type="button" className="btn-ghost px-4 py-1.5 text-sm" disabled={busy} onClick={() => void respondInvite(invite, false)}>거절</button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {/* 내 여행 목록 */}
       <section className="mt-6">
@@ -235,8 +284,14 @@ export default function MyTrips() {
                   <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>최근 수정 {kstDateTime(t.updatedAt)}</p>
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     <a href={`/app/trips/${t.id}`} className="btn-primary px-4 py-1.5 text-sm">플래너 열기</a>
-                    <a href={`/app/trips/${t.id}?tab=share`} className="btn-ghost px-4 py-1.5 text-sm">{t.shareEnabled ? "공유 중" : "공유"}</a>
-                    <button type="button" className="ml-auto inline-flex min-h-11 items-center px-2 text-sm text-red-700 underline" disabled={busy} onClick={() => void removeTrip(t)}>삭제</button>
+                    {t.role === "editor" ? (
+                      <span className="rounded-full bg-[var(--paper)] px-2.5 py-1 text-xs font-bold" style={{ color: "var(--muted)" }}>함께 편집 중</span>
+                    ) : (
+                      <>
+                        <a href={`/app/trips/${t.id}?tab=share`} className="btn-ghost px-4 py-1.5 text-sm">{t.shareEnabled ? "공유 중" : "공유"}</a>
+                        <button type="button" className="ml-auto inline-flex min-h-11 items-center px-2 text-sm text-red-700 underline" disabled={busy} onClick={() => void removeTrip(t)}>삭제</button>
+                      </>
+                    )}
                   </div>
                 </article>
               );

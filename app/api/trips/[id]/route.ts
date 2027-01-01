@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { getD1 } from "@/lib/db";
 import { requireProfile } from "@/lib/server/auth";
+import { mergeEditorSave, stateForRole } from "@/lib/coedit";
+import { bumpTripVersion, getTripAccess, getTripVersion } from "@/lib/server/members";
 import type { TripState } from "@/lib/types";
-import {deleteTripRow, getOwnedTripRow, listOptions, normalizeState, parseState, saveTripState, tripMetaFromRow} from "@/lib/server/store";
+import { deleteTripRow, listOptions, normalizeState, parseState, saveTripState, tripMetaFromRow } from "@/lib/server/store";
 import { jsonFail, jsonOk, readJson } from "@/lib/server/route-helpers";
 
 export const dynamic = "force-dynamic";
@@ -11,51 +13,67 @@ interface Ctx {
   params: Promise<{ id: string }>;
 }
 
-/** GET /api/trips/:id — 내 여행 전체(상태 문서 + 안 목록 + 공유 상태) */
+/** GET /api/trips/:id — 소유자/편집자 여행 전체. 편집자는 개인 메모·공유 토큰 없이, 안 목록은 소유자만. */
 export async function GET(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
   const db = await getD1();
   if (!db) return jsonFail("db_unavailable", 503);
   const auth = await requireProfile(db, req);
   if (!auth.profile) return auth.response;
-  const profile = auth.profile;
-  const row = await getOwnedTripRow(db, id, profile.id);
-  if (!row) return jsonFail("trip_not_found", 404);
+  const access = await getTripAccess(db, id, auth.profile);
+  if (!access) return jsonFail("trip_not_found", 404);
+  const { row, role } = access;
   const state = parseState(row.state_json);
   if (!state) return jsonFail("state_corrupt", 500);
-  const options = await listOptions(db, row.id);
-  return jsonOk({ trip: tripMetaFromRow(row, state), state, options });
+  const options = role === "owner" ? await listOptions(db, row.id) : [];
+  const meta = tripMetaFromRow(row, state);
+  if (role !== "owner") {
+    meta.shareEnabled = false;
+    meta.shareToken = null;
+    meta.privateMemo = "";
+    meta.budgetNote = "";
+  }
+  return jsonOk({ trip: meta, state: stateForRole(state, role), options, role, version: await getTripVersion(db, row.id) });
 }
 
-/** PUT /api/trips/:id — 플래너 전체 상태 저장(자동 저장 · 문서 단위) */
+/** PUT /api/trips/:id — 플래너 전체 상태 저장. baseVersion이 낡으면 409(동시 편집 충돌). */
 export async function PUT(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
   const db = await getD1();
   if (!db) return jsonFail("db_unavailable", 503);
   const auth = await requireProfile(db, req);
   if (!auth.profile) return auth.response;
-  const profile = auth.profile;
-  const row = await getOwnedTripRow(db, id, profile.id);
-  if (!row) return jsonFail("trip_not_found", 404);
-  const body = await readJson<{ state?: TripState }>(req);
+  const access = await getTripAccess(db, id, auth.profile);
+  if (!access) return jsonFail("trip_not_found", 404);
+  const { row, role } = access;
+  const body = await readJson<{ state?: TripState; baseVersion?: number }>(req);
   if (!body?.state || typeof body.state !== "object" || !body.state.trip) return jsonFail("state_required", 400);
-  const state = normalizeState(body.state);
+  const currentVersion = await getTripVersion(db, row.id);
+  if (typeof body.baseVersion === "number" && body.baseVersion !== currentVersion) {
+    return jsonFail("version_conflict", 409, { version: currentVersion });
+  }
+  let state = normalizeState(body.state);
   if (!state.trip.title) state.trip.title = row.title;
+  if (role === "editor") {
+    const existing = parseState(row.state_json);
+    if (!existing) return jsonFail("state_corrupt", 500);
+    state = mergeEditorSave(state, existing);
+  }
   await saveTripState(db, row, state);
-  const saved = new Date().toISOString();
-  return NextResponse.json({ ok: true, persisted: true, storage: "d1", savedAt: saved });
+  const version = await bumpTripVersion(db, row.id);
+  return NextResponse.json({ ok: true, persisted: true, storage: "d1", savedAt: new Date().toISOString(), version });
 }
 
-/** PATCH /api/trips/:id — 제목·기간·인원 등 메타 수정 */
+/** PATCH /api/trips/:id — 제목·기간·인원 등 메타 수정 (소유자/편집자) */
 export async function PATCH(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
   const db = await getD1();
   if (!db) return jsonFail("db_unavailable", 503);
   const auth = await requireProfile(db, req);
   if (!auth.profile) return auth.response;
-  const profile = auth.profile;
-  const row = await getOwnedTripRow(db, id, profile.id);
-  if (!row) return jsonFail("trip_not_found", 404);
+  const access = await getTripAccess(db, id, auth.profile);
+  if (!access) return jsonFail("trip_not_found", 404);
+  const { row, role } = access;
   const state = parseState(row.state_json);
   if (!state) return jsonFail("state_corrupt", 500);
   const body = await readJson<{ title?: string; startDate?: string; endDate?: string; travelers?: number; subtitle?: string; tagline?: string }>(req);
@@ -73,18 +91,25 @@ export async function PATCH(req: Request, ctx: Ctx) {
     if (Number.isFinite(n) && n >= 1) state.trip.travelers = Math.min(50, Math.floor(n));
   }
   await saveTripState(db, row, state);
-  return jsonOk({ trip: { ...tripMetaFromRow(row, state), title: state.trip.title, startDate: state.trip.startDate, endDate: state.trip.endDate } });
+  await bumpTripVersion(db, row.id);
+  const meta = tripMetaFromRow(row, state);
+  if (role !== "owner") {
+    meta.shareEnabled = false;
+    meta.shareToken = null;
+    meta.privateMemo = "";
+    meta.budgetNote = "";
+  }
+  return jsonOk({ trip: { ...meta, title: state.trip.title, startDate: state.trip.startDate, endDate: state.trip.endDate }, role });
 }
 
-/** DELETE /api/trips/:id */
+/** DELETE /api/trips/:id — 소유자만 */
 export async function DELETE(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
   const db = await getD1();
   if (!db) return jsonFail("db_unavailable", 503);
   const auth = await requireProfile(db, req);
   if (!auth.profile) return auth.response;
-  const profile = auth.profile;
-  const ok = await deleteTripRow(db, id, profile.id);
+  const ok = await deleteTripRow(db, id, auth.profile.id);
   if (!ok) return jsonFail("trip_not_found", 404);
   return jsonOk({ deleted: true });
 }

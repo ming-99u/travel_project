@@ -16,10 +16,11 @@ interface Props {
   onChange: (next: ShareState) => void;
   state: TripState;
   update: (mutator: (draft: TripState) => void) => void;
+  role?: "owner" | "editor";
 }
 
 /** 공유 모달 — 여행 전체 공유 ON/OFF + 링크 복사 + 개인정보 자동 숨김 안내 + 동선 지도 이미지로 저장 */
-export default function ShareModal({ open, onClose, tripId, tripSlug, share, onChange, state, update }: Props) {
+export default function ShareModal({ open, onClose, tripId, tripSlug, share, onChange, state, update, role = "owner" }: Props) {
   const [showImage, setShowImage] = useState(false);
   const dialogRef = useRef<HTMLDivElement | null>(null);
 
@@ -82,7 +83,7 @@ export default function ShareModal({ open, onClose, tripId, tripSlug, share, onC
           </button>
         </div>
 
-        <ShareTab tripId={tripId} tripSlug={tripSlug} share={share} onChange={onChange} tripTitle={state.trip.title} />
+        <ShareTab tripId={tripId} tripSlug={tripSlug} share={share} onChange={onChange} tripTitle={state.trip.title} role={role} />
 
         <section className="card mt-4 p-4 md:p-5">
           <h3 className="font-serif text-xl font-extrabold">오프라인·인쇄용 일정</h3>

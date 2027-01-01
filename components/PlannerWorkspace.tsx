@@ -15,7 +15,7 @@ import type { ShareState } from "@/components/planner/ShareTab";
 
 type TabKey = "map" | "budget" | "prep" | "posts";
 
-const TABS: { key: TabKey; label: string }[] = [
+const ALL_TABS: { key: TabKey; label: string }[] = [
   { key: "map", label: "일정·지도" },
   { key: "budget", label: "비용" },
   { key: "prep", label: "준비" },
@@ -59,6 +59,9 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
   const [meta, setMeta] = useState<{ id: string; slug: string } | null>(null);
   const [options, setOptions] = useState<TripOptionSummary[]>([]);
   const [share, setShare] = useState<ShareState>({ enabled: false, token: null, path: null });
+  const [role, setRole] = useState<"owner" | "editor">("owner");
+  const [conflict, setConflict] = useState(false);
+  const versionRef = useRef<number | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [optionMenuOpen, setOptionMenuOpen] = useState(false);
   const [showCompare, setShowCompare] = useState(false);
@@ -101,11 +104,18 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
       try {
         const res = await fetch(`/api/trips/${encodeURIComponent(tripId)}`);
         if (res.ok) {
+        try {
+          const saved = (await res.clone().json()) as { version?: number };
+          if (typeof saved.version === "number") versionRef.current = saved.version;
+        } catch { /* ignore */ }
+        setConflict(false);
           const data = (await res.json()) as {
             ok: boolean;
             trip: { id: string; slug: string; shareEnabled: boolean; shareToken: string | null };
             state: TripState;
             options: TripOptionSummary[];
+            role?: "owner" | "editor";
+            version?: number;
           };
           if (!alive) return;
           // 지난번에 서버로 못 올리고 떠난 편집이 이 기기에 남아 있으면 그쪽을 살린다
@@ -128,6 +138,8 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
             path: data.trip.shareToken ? `/s/${data.trip.shareToken}` : null,
           });
           setOptions(data.options ?? []);
+          setRole(data.role ?? "owner");
+          versionRef.current = typeof data.version === "number" ? data.version : null;
           setPersist(recovered ? "saving" : "d1");
           setHydrated(true);
           if (recovered) flash("지난번에 저장하지 못하고 떠난 편집을 이 기기에서 되살렸어요. 다시 저장하고 있어요.");
@@ -136,15 +148,15 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
           } catch {
             /* ignore */
           }
-          // 여행기 글 개수 (하단 요약 바용)
-          void fetch(`/api/trips/${encodeURIComponent(tripId)}/posts`)
+          // 여행기 글 개수 (소유자만)
+          if ((data.role ?? "owner") === "owner") void fetch(`/api/trips/${encodeURIComponent(tripId)}/posts`)
             .then((r) => r.json())
             .then((pd: { ok: boolean; posts?: unknown[] }) => {
               if (alive && pd.ok && Array.isArray(pd.posts)) setPostsCount(pd.posts.length);
             })
             .catch(() => undefined);
-          // 예약 민감정보는 별도 경로로만 불러온다
-          try {
+          // 예약 민감정보는 소유자만 별도 경로로 불러온다
+          if ((data.role ?? "owner") === "owner") try {
             const secRes = await fetch(`/api/trips/${encodeURIComponent(tripId)}/bookings?secrets=1`);
             const sd = (await secRes.json()) as { ok: boolean; secrets?: BookingSecrets };
             if (alive && sd.ok && sd.secrets) {
@@ -224,7 +236,7 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
     if (!current || !metaRef.current) return;
     try {
       setPersist("saving");
-      const body = JSON.stringify({ state: current });
+      const body = JSON.stringify({ state: current, ...(versionRef.current !== null ? { baseVersion: versionRef.current } : {}) });
       const res = await fetch(`/api/trips/${encodeURIComponent(tripId)}`, {
         method: "PUT",
         headers: { "content-type": "application/json" },
@@ -233,6 +245,11 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
         ...(keepalive && body.length < 60000 ? { keepalive: true } : {}),
       });
       if (res.ok) {
+        try {
+          const saved = (await res.clone().json()) as { version?: number };
+          if (typeof saved.version === "number") versionRef.current = saved.version;
+        } catch { /* ignore */ }
+        setConflict(false);
         if (stateRef.current === current) {
           dirtyRef.current = false;
           try {
@@ -242,6 +259,10 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
           }
         }
         setPersist("d1");
+      } else if (res.status === 409) {
+        setPersist("error");
+        setConflict(true);
+        flash("다른 사람이 먼저 저장했어요. 새로고침하면 최신 내용을 볼 수 있어요. 이 기기의 편집은 남아 있어요.");
       } else if (res.status === 404) {
         setPersist("error");
         flash("여행을 찾지 못해 저장하지 못했어요. 내 여행 목록에서 다시 열어 주세요.");
@@ -502,6 +523,7 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
     );
   }
 
+  const TABS = role === "owner" ? ALL_TABS : ALL_TABS.filter((t) => t.key !== "posts");
   const activeOption = options.find((o) => o.isActive);
   const optionName = activeOption?.name ?? "기본안";
   const saveLabel = persist === "d1" ? "자동 저장됨" : persist === "saving" ? "저장 중…" : persist === "error" ? "저장 실패 — 연결 확인" : "이 브라우저에만 저장됨";
@@ -520,8 +542,11 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
               </span>
             </div>
 
-            {/* 안 드롭다운: 전환 · + 안 복제 · 안 비교 */}
-            <div className="relative mt-1.5 inline-block" ref={optionMenuRef}>
+            {/* 안 드롭다운: 소유자만 전환·복제·비교 */}
+            {role === "editor" ? (
+              <span className="mt-1.5 inline-flex min-h-11 items-center rounded-full border border-[var(--line)] bg-white px-3.5 text-[13px] font-semibold" data-testid="coedit-badge">함께 편집 중</span>
+            ) : null}
+            <div className={`relative mt-1.5 ${role === "owner" ? "inline-block" : "hidden"}`} ref={optionMenuRef}>
               <button
                 type="button"
                 className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--line)] bg-white px-3.5 py-1.5 text-[13px] font-semibold hover:bg-[var(--paper)]"
@@ -602,7 +627,7 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
               되돌리기
             </button>
             <button type="button" className="btn-primary px-4 py-2 text-sm" onClick={() => setShareOpen(true)} data-testid="share-open-button">
-              공유
+              {role === "owner" ? "공유" : "함께 편집"}
             </button>
           </div>
         </div>
@@ -659,6 +684,12 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
           </div>
         ) : null}
 
+        {conflict ? (
+          <p className="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900" role="alert" data-testid="version-conflict">
+            다른 사람이 먼저 저장했어요. 최신 내용을 보려면 새로고침해 주세요.
+            <button type="button" className="btn-ghost px-3 py-1 text-xs" onClick={() => window.location.reload()}>새로고침</button>
+          </p>
+        ) : null}
         {notice ? (
           <p className="mt-2 rounded-xl bg-[var(--paper)] px-3 py-2 text-xs" role="status" data-testid="workspace-notice">
             {notice}
@@ -686,7 +717,7 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
       {tab === "map" ? <OverviewTab state={state} update={update} postsCount={postsCount} onOpenTab={jumpTab} /> : null}
       {tab === "budget" ? <BudgetTab state={state} update={update} /> : null}
       {tab === "prep" ? <PrepTab state={state} update={update} secrets={secrets} setSecrets={setSecrets} /> : null}
-      {tab === "posts" && meta ? <JournalTab state={state} update={update} tripId={meta.id} tripSlug={meta.slug} onCountChange={setPostsCount} /> : null}
+      {tab === "posts" && role === "owner" && meta ? <JournalTab state={state} update={update} tripId={meta.id} tripSlug={meta.slug} onCountChange={setPostsCount} /> : null}
 
       {meta ? (
         <ShareModal
@@ -705,6 +736,7 @@ export default function PlannerWorkspace({ tripId }: { tripId: string }) {
           onChange={setShare}
           state={state}
           update={update}
+          role={role}
         />
       ) : null}
 
